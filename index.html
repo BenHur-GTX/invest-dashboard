@@ -3247,8 +3247,10 @@ function krUsRateChart(el, d){
       tip.style.opacity=1; const tx=xs(i)/W*r.width; tip.style.left=Math.min(tx+10, r.width-tip.offsetWidth-4)+"px"; tip.style.top="8px"; });
     svg.addEventListener("pointerleave",()=>{ tip.style.opacity=0; ch.setAttribute("opacity",0); });
     el.querySelectorAll("[data-ry]").forEach(b=>b.classList.toggle("on",+b.dataset.ry===yrs));
-    const [ki,kv]=lastOf(KR), [ui,uv]=lastOf(US), spv = kv!=null&&uv!=null? Math.round((kv-uv)*100)/100 : null;
-    el.querySelector(".rfs").innerHTML=`<span><i style="border-color:#2a78d6"></i>한국 <b>${num(kv,2)}%</b>${ki!=null? ` <span class="muted">${M[ki]}</span>`:""}</span><span><i style="border-color:#6250d6"></i>미국 <b>${num(uv,2)}%</b>${ui!=null? ` <span class="muted">${M[ui]}</span>`:""}</span><span><i class="d" style="border-color:#b54708"></i>차이 <b>${spv==null? "–" : (spv>0?"+":"")+num(spv,2)+"%p"}</b></span><span class="muted">${!hasUS? "미국 금리 데이터 대기 중 · 한국만 표시" : "차이 = 한국 − 미국 · 옅은 면 = 0선과의 차이"}</span>`;
+    const [ki,kv]=lastOf(KR), [ui,uv]=lastOf(US);
+    let ic=last; while(ic>=i0 && SP[ic]==null) ic--;   // 두 나라 금리가 모두 있는 마지막 달 — 차이의 기준
+    const spv = ic>=i0? SP[ic] : null;
+    el.querySelector(".rfs").innerHTML=`<span><i style="border-color:#2a78d6"></i>한국 <b>${num(kv,2)}%</b>${ki!=null? ` <span class="muted">${M[ki]}</span>`:""}</span><span><i style="border-color:#6250d6"></i>미국 <b>${num(uv,2)}%</b>${ui!=null? ` <span class="muted">${M[ui]}</span>`:""}</span><span><i class="d" style="border-color:#b54708"></i>차이 <b>${spv==null? "–" : (spv>0?"+":"")+num(spv,2)+"%p"}</b>${spv!=null? ` <span class="muted">${M[ic]}</span>`:""}</span><span class="muted">${!hasUS? "미국 금리 데이터 대기 중 · 한국만 표시" : "차이 = 한국 − 미국 · 옅은 면 = 0선과의 차이"}</span>`;
   }
   el.innerHTML=`<div class="lfc"><div class="lfbar"><button data-ry="5">5년</button><button data-ry="10">10년</button><button data-ry="20">20년</button><button data-ry="0">전체 (1999~)</button></div><div class="lg rfs"></div><div class="lfw rfw"></div></div>`;
   el.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{ yrs=+b.dataset.ry; draw(); });
