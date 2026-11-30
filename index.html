@@ -231,6 +231,8 @@ dl.act{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0} dl.act
 .ddr .symbtn{font-size:13px;font-weight:600;text-align:left;padding:4px 0}
 .ddb{position:relative;height:10px;background:#ece9e2;border-radius:5px} .ddb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .ddb s{position:absolute;top:-3px;width:1px;height:16px;background:#b9b6ae}
+.ddb .rsv{position:absolute;top:-5px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:#2a7fa8;box-shadow:0 0 0 1px rgba(255,255,255,.55)} .ddb .rsvd{position:absolute;top:-10px;border-radius:50%;background:#2a7fa8;box-shadow:0 0 0 1.5px var(--surface)}
+.ddlg{display:flex;flex-wrap:wrap;gap:1px 10px;margin-top:7px;font-size:11px;line-height:1.45;color:var(--ink2)} .ddlg>span{white-space:nowrap} .ddlg .hd{color:var(--ink2)}
 .ddr .ddv{text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .ddax{display:grid;grid-template-columns:76px 1fr 56px;gap:8px} .ddax div{position:relative;height:14px;font-size:10.5px;color:var(--ink2)} .ddax div i{position:absolute;transform:translateX(-50%);font-style:normal}
 .lnx{display:flex;gap:6px} .lnx div{flex:1;background:#f7f6f2;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink2)} .lnx b{display:block;font-size:18px;color:var(--ink)}
@@ -1799,16 +1801,21 @@ function ladderHTML(){   // 11-18 Ben: QQQ 낙폭이 다음 사다리까지 얼�
 }
 // 11-20 Ben: 다른 자산도 나스닥처럼 고점 대비 하락률 (최근 5년 고점, 같은 0~−60% 눈금). 참고용, 매매 판정 미반영
 const DD_CMP = [["QQQ","나스닥100"],["^GSPC","S&P 500"],["^KS11","코스피"],["^KQ11","코스닥"],["BTC-USD","비트코인"],["GLD","금"]];
+// 12-01 저수지 투자법(여운봉) 기준선 [낙폭%, 모은 돈 대비 투입%] — 참고용, 매매 판정 미반영
+const RSV = {"^GSPC":[[-20,40],[-30,40],[-40,20]], "^KS11":[[-30,30],[-45,40],[-55,30]]};
 function ddCompareHTML(){
   const R = DD_CMP.map(([t,n])=>{ const s=E.S[t]; const d=s? (s.dd5y ?? s.dd_ath ?? s.dd52) : null; return d==null? null : {t,n,d}; }).filter(Boolean);
   if(R.length<2) return "";
   const MAX=60, X=v=>Math.min(100, -v/MAX*100), col=d=> d<=-30?"var(--bad)" : d<=-10?"#b77f00" : "#4f7d63", fill=d=> d<=-30?"var(--bad)" : d<=-10?"#d99a00" : "#9bb8a8";
   const tk=[-10,-20,-30,-40,-50];
+  const rsv = t => (RSV[t]||[]).filter(([v])=>-v<=MAX);
+  const rl = R.map(r=>({n:r.n, rv:rsv(r.t)})).filter(r=>r.rv.length);
   return `<div class="panel ddp"><div class="ddh"><span class="muted">고점 대비 하락률 · 5년 고점</span><span class="muted">참고</span></div>
-    ${R.map(r=>`<div class="ddr"><button type="button" class="symbtn" data-chart="${esc(r.t)}" aria-label="${esc(r.n)} 차트 보기">${esc(r.n)}</button>
-      <div class="ddb" role="img" aria-label="${esc(r.n)} 고점 대비 ${num(r.d,1)}%"><i style="width:${Math.max(1.5,X(r.d))}%;background:${fill(r.d)}"></i>${tk.map(v=>`<s style="left:${X(v)}%"></s>`).join("")}</div>
-      <span class="ddv" style="color:${col(r.d)}">${num(r.d,1)}%</span></div>`).join("")}
-    <div class="ddax"><span></span><div>${[0,...tk,-60].map(v=>`<i style="left:${X(v)}%">${v}</i>`).join("")}</div><span></span></div></div>`;
+    ${R.map(r=>{ const rv=rsv(r.t); return `<div class="ddr"><button type="button" class="symbtn" data-chart="${esc(r.t)}" aria-label="${esc(r.n)} 차트 보기">${esc(r.n)}</button>
+      <div class="ddb" role="img" aria-label="${esc(r.n)} 고점 대비 ${num(r.d,1)}%${rv.length? `, 저수지 기준 ${rv.map(([v,p])=>`${v}%(${p}%)`).join(", ")}`:""}"><i style="width:${Math.max(1.5,X(r.d))}%;background:${fill(r.d)}"></i>${tk.map(v=>`<s style="left:${X(v)}%"></s>`).join("")}${rv.map(([v,p])=>{ const w=Math.round(4+p/10); return `<u class="rsv" style="left:${X(v)}%"></u><b class="rsvd" style="left:${X(v)}%;width:${w}px;height:${w}px;margin-left:${-w/2}px"></b>`; }).join("")}</div>
+      <span class="ddv" style="color:${col(r.d)}">${num(r.d,1)}%</span></div>`; }).join("")}
+    <div class="ddax"><span></span><div>${[0,...tk,-60].map(v=>`<i style="left:${X(v)}%">${v}</i>`).join("")}</div><span></span></div>
+    ${rl.length? `<div class="ddlg"><span class="hd">💧 저수지 기준(참고)</span>${rl.map(r=>`<span>${esc(r.n)} ${r.rv.map(([v])=>v).join("/")}% <b>(${r.rv.map(([,p])=>p).join("·")})</b></span>`).join("")}</div>`:""}</div>`;
 }
 function todayActionsHTML(lt, am, irp, bw){
   const A = todayActions(lt, am, irp, bw), act = A.filter(a=>a.k!=="wait"), show = act.slice(0,3);
