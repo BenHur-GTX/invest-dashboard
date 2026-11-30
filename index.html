@@ -161,7 +161,9 @@ th.sortable.on .sortbtn{color:var(--brand);font-weight:700}
 .dot.g{background:var(--ok)} .dot.y{background:#d99a00} .dot.r{background:var(--bad)} .dot.n{background:#b9b6ae}
 .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 /* 금리 한눈에 */
-.rates{display:grid;grid-template-columns:1fr 1fr 2fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+/* 11-30 Ben: 한은·연준·한미차이·10년물 4칸 + 등급은 아래 한 줄 전체 */
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.rates>div:last-child{grid-column:1/-1}
 .rates>div{background:var(--surface);padding:12px 14px}
 .rates .k{font-size:12px;color:var(--ink2)} .rates .v{font-size:24px;font-weight:700;line-height:1.25} .rates .s{font-size:12.5px;color:var(--ink2)}
 .grade{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 4px;position:relative}
@@ -270,6 +272,7 @@ dialog.chartdlg.fb{position:fixed;inset:4vh 3vw auto;margin:0 auto;z-index:50;ov
 .dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;font-size:13px}
 .dstats div{background:#f7f6f2;border-radius:8px;padding:7px 9px} .dstats b{display:block;font-size:15px}
 @media (max-width:860px){.rates{grid-template-columns:1fr 1fr}.rates>div:last-child{grid-column:1/-1}.dstats{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.rates .v{font-size:21px}}
 .light{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .light .t{font-size:13px;color:var(--ink2)}
 .light .st{font-size:17px;font-weight:700;margin:2px 0 4px}
@@ -2693,6 +2696,8 @@ function vMacro(){
   <h2 id="m_tips10">실질 금리 (10년 TIPS) <span class="muted">보조 지표</span></h2>${tipsHTML(m)}
   <h2 id="m_cbgold">중앙은행 금 매입 <span class="muted">(주요 27개국)</span></h2>${cbGoldHTML(m)}
   <h2>기준금리 vs 10년물</h2><div class="panel"><div class="muted">월평균 · FRED (FEDFUNDS·GS10)</div><div id="rfc"><p class="muted">불러오는 중…</p></div></div>
+  <h2 id="m_krus">한·미 기준금리 차이</h2><div class="panel"><div class="muted">월별 · 한국은행 ECOS 722Y001(한국) · 미국 FRED FEDFUNDS(미국)</div><div id="kru"><p class="muted">불러오는 중…</p></div>
+  <details class="mexp sm"><summary>설명 보기</summary><p>실선 두 개가 한국은행 기준금리와 미국 연준 기준금리이고, 점선이 그 차이(한국 − 미국, %p)입니다. 옅은 면은 0선과 차이 사이를 칠해 어느 나라가 더 높은지 한눈에 보이게 한 것입니다. 음수(미국이 더 높음)면 자금이 미국으로 갈 유인이 커져 원화 약세·외국인 이탈 압력으로, 양수(한국이 더 높음)면 그 반대로 읽습니다.</p><p>한국은 ECOS 722Y001 항목 0101000 월별 값(아직 공표 전인 이번 달은 일별 최신값으로 채움), 미국은 FRED FEDFUNDS(연방기금 실효금리 월평균)입니다. 위 카드의 한·미 차이는 연준 기준금리 상단(DFEDTARU)을 빼므로 이 그래프의 마지막 달과 0.1%p 안팎 다를 수 있습니다. 참고용으로, 거시 신호등·수비/매수 규칙에는 넣지 않습니다.</p></details></div>
   <h2>금리 · 통화량 · 물가</h2><div class="panel"><div class="muted">전년 대비 %, 월간 · FRED·한국은행</div><div id="lfc"><p class="muted">불러오는 중…</p></div></div>
   <h2>QQQ 주봉 40주선 (경보)</h2>${w40HTML()}
   <h2 id="m_stage">거시 신호등 · 현재 단계: ${pill(E.ladder.name,E.ladder.c)}</h2>${stageStripHTML()}
@@ -2763,13 +2768,19 @@ function ratesHTML(m){
   const lo=3.5, hi=6.0, posPct = t==null? null : Math.max(0,Math.min(100,(t-lo)/(hi-lo)*100));
   // 눈금 5칸: <4.0 / 4.0~4.5 / 4.5~5.0 / 5.0~5.5 / ≥5.5 → 표시 범위 3.5~6.0을 0.5씩
   const bc=bigCut(m); const lastCh=(m.fedu?.changes||[]).slice(-1)[0];
+  // 11-30 Ben: 한국은행 기준금리(ECOS 722Y001)와 한·미 차이(한국 − 미국). 연준 금리가 null이어도 한국 값은 그대로 보여준다
+  const kr=m.kr_rate||{}, kv = kr.v!=null? kr.v : null, fdm = s => (s||"").slice(2).replace(/-/g,".");
+  const krc=(kr.changes||[]).slice(-1)[0];
+  const sp = kv!=null && f!=null ? Math.round((kv-f)*100)/100 : null;
   return `<div class="rates">
-    <div id="m_rates_fed"><div class="k">연준 기준금리 (상단)</div><div class="v">${num(f,2)}%</div><div class="s">${lastCh? `최근 변경 ${esc(lastCh.date)} ${lastCh.delta>0?"+":""}${num(lastCh.delta*100,0)}bp`:"–"}${bc? ` · <b class="r">빅컷 ${bc.days}일째</b>`:""}</div></div>
+    <div id="m_rates_kr"><div class="k">한국은행 기준금리</div><div class="v">${num(kv,2)}%</div><div class="s">${kv==null? "ECOS 수집 대기" : `${krc? `최근 변경 ${fdm(krc.date)} ${krc.delta>0?"+":""}${num(krc.delta*100,0)}bp` : "최근 변경 없음"} · ${fdm(kr.date)} 기준${kr.stale? " · 지난 값":""}`}</div></div>
+    <div id="m_rates_fed"><div class="k">연준 기준금리 (상단)</div><div class="v">${num(f,2)}%</div><div class="s">${lastCh? `최근 변경 ${fdm(lastCh.date)} ${lastCh.delta>0?"+":""}${num(lastCh.delta*100,0)}bp`:"–"}${bc? ` · <b class="r">빅컷 ${bc.days}일째</b>`:""}</div></div>
+    <div id="m_rates_spread"><div class="k">한·미 기준금리 차이 <span class="muted">(한국 − 미국)</span></div><div class="v${sp==null? "" : sp>0? " up":" dn"}">${sp==null? "–" : (sp>0?"+":"")+num(sp,2)+"%p"}</div><div class="s">${sp==null? (kv==null? "한국·미국 모두 대기" : "미 연준 금리(FRED) 대기 중 · 한국 값만 반영") : `한국 ${num(kv,2)}% − 미국 ${num(f,2)}%<br>${sp<0? "미국이 더 높은 상태": sp>0? "한국이 더 높은 상태": "두 나라가 같은 수준"}`}</div></div>
     <div id="m_rates_t10"><div class="k">미 10년물 국채금리</div><div class="v ${g.c}">${num(t,2)}%</div><div class="s">${esc(m.dgs10?.date||"")} · 2년물 ${num(d2,2)}% · 10Y−2Y ${num(m.t10y2y?.v,2)}%p</div></div>
     <div><div class="k">10년물 등급: <b class="${g.c}">${esc(g.st)}</b></div>
       <div class="grade" role="img" aria-label="10년물 금리 등급 ${esc(g.st)}"><span></span><span></span><span></span><span></span><span></span>${posPct!=null? `<i style="left:${posPct.toFixed(1)}%"></i>`:""}</div>
       <div class="gradelbl">${["~4.0","4.0~4.5","4.5~5.0","5.0~5.5","5.5~"].map((x,i)=>i===g.i?`<b>${x}</b>`:`<span>${x}</span>`).join("")}</div>
-      <details class="mexp sm"><summary>설명 보기</summary><p>5.5%는 박종훈 소장이 "돌파 직후 미국 자산이 다 같이 내렸다"고 짚은 선입니다(매매 규칙 아님). 장기채는 금리와 관계없이 사지 않는다는 것이 화자의 입장입니다.</p></details></div>
+      <details class="mexp sm"><summary>설명 보기</summary><p>5.5%는 박종훈 소장이 "돌파 직후 미국 자산이 다 같이 내렸다"고 짚은 선입니다(매매 규칙 아님). 장기채는 금리와 관계없이 사지 않는다는 것이 화자의 입장입니다.</p><p>한국은행 기준금리는 한국은행 ECOS 722Y001(항목 0101000) 일별 값이고, 한·미 차이는 한국 기준금리에서 미국 연준 기준금리 상단(FRED DFEDTARU)을 뺀 값입니다(음수 = 미국이 더 높음). 미국 쪽이 비어 있으면 차이는 표시하지 않고 한국 값만 보여줍니다.</p></details></div>
   </div>`;
 }
 
@@ -3190,6 +3201,59 @@ function rateCompareChart(el, d){
   el.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{ yrs=+b.dataset.ry; draw(); });
   draw();
 }
+// 11-30 Ben: 한·미 기준금리와 차이(한국 − 미국). 월별 · 한국은행 ECOS 722Y001(kr_rate) vs 미국 FRED FEDFUNDS(ff).
+// 금리 둘과 차이를 같은 % 축에 겹쳐 그린다(차이는 폭이 작다). 점선 = 차이, 옅은 면 = 0선과 차이 사이(어느 쪽이 높은지).
+function krUsRateChart(el, d){
+  const M=d.months||[], KR=d.kr_rate||[], US=d.ff||[];
+  const hasKR=KR.some(v=>v!=null), hasUS=US.some(v=>v!=null);
+  if(!hasKR && !hasUS){ el.innerHTML=`<p class="muted">한·미 기준금리 데이터가 아직 없습니다(다음 갱신부터 표시).</p>`; return; }
+  const spread=i=> (KR[i]!=null && US[i]!=null)? Math.round((KR[i]-US[i])*100)/100 : null;
+  let yrs=10;
+  function draw(){
+    let last=M.length-1; while(last>0 && KR[last]==null && US[last]==null) last--;
+    let f0=0; while(f0<last && KR[f0]==null && US[f0]==null) f0++;
+    const cut=String(+M[last].slice(0,4)-yrs)+M[last].slice(4);
+    const i0 = yrs<=0? f0 : Math.max(f0, Math.max(0, M.findIndex(m=>m>=cut)));
+    const n=Math.max(1,last-i0);
+    const W=Math.max(320,Math.min(900,el.clientWidth||720)), H=W<560?250:310, L=32, R=50, T=16, Bm=24;
+    const xs=i=>L+(i-i0)/n*(W-L-R), SP=Array.from({length:M.length},(_,i)=>spread(i));
+    let lo=0, hi=0;
+    for(let i=i0;i<=last;i++) for(const v of [KR[i],US[i],SP[i]]) if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v); }
+    lo=Math.floor(lo*2)/2; hi=Math.ceil((hi+0.2)*2)/2; if(hi-lo<2) hi=lo+2;
+    const step=(hi-lo)>7?2:1, ys=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
+    let g="";
+    for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}" stroke="${v===0?"#b9b6ad":"#ecebe6"}"/><text x="${L-6}" y="${(ys(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#55534e">${v}</text>`;
+    const yStep= (yrs<=0||yrs>15)? 5 : yrs>6? 2 : 1;
+    for(let i=i0;i<=last;i++){ const y=+M[i].slice(0,4); if(M[i].endsWith("-01") && y%yStep===0) g+=`<text x="${xs(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#55534e">${y}</text>`; }
+    let area="", seg=[];
+    const flush=()=>{ if(seg.length>1) area+=`<path d="M${seg[0][0]},${ys(0).toFixed(1)} `+seg.map(p=>`L${p[0]},${p[1]}`).join(" ")+` L${seg[seg.length-1][0]},${ys(0).toFixed(1)}Z" fill="#b54708" opacity=".10"/>`; seg=[]; };
+    for(let i=i0;i<=last;i++){ const v=SP[i]; if(v==null){ flush(); continue; } seg.push([xs(i).toFixed(1), ys(v).toFixed(1)]); }
+    flush();
+    const path=a=>{ let p="",pen=false; for(let i=i0;i<=last;i++){ const v=a[i]; if(v==null){ pen=false; continue; } p+=(pen?"L":"M")+xs(i).toFixed(1)+","+ys(v).toFixed(1); pen=true; } return p; };
+    let paths="";
+    for(const [a,col,w,dash] of [[KR,"#2a78d6",2], [US,"#6250d6",2], [SP,"#b54708",1.7,"5 3"]]) paths+=`<path d="${path(a)}" fill="none" stroke="${col}" stroke-width="${w}"${dash? ` stroke-dasharray="${dash}"`: ""} stroke-linejoin="round"/>`;
+    const lastOf=a=>{ for(let i=last;i>=i0;i--) if(a[i]!=null) return [i,a[i]]; return [null,null]; };
+    const mk=a=>{ const [i,v]=lastOf(a); return i==null? null : {i,v,y:ys(v)}; };
+    let ends=[{c:"#2a78d6",u:"%",p:mk(KR)},{c:"#6250d6",u:"%",p:mk(US)},{c:"#b54708",u:"%p",p:mk(SP)}].filter(e=>e.p);
+    ends.sort((a,b)=>a.p.y-b.p.y);
+    for(let j=1;j<ends.length;j++) if(ends[j].p.y-ends[j-1].p.y<13) ends[j].p.y=ends[j-1].p.y+13;
+    const lab=ends.map(e=>`<circle cx="${xs(e.p.i).toFixed(1)}" cy="${ys(e.p.v).toFixed(1)}" r="3.5" fill="${e.c}" stroke="#fff" stroke-width="2"/><text x="${Math.min(xs(e.p.i)+7,W-R+8).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="#1c1c1a">${num(e.p.v,2)}${e.u}</text>`).join("");
+    el.querySelector(".rfw").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="한국·미국 기준금리와 차이 추이">${g}${area}${paths}${lab}<line class="ch" y1="${T}" y2="${H-Bm}" stroke="#55534e" opacity="0"/></svg><div class="tip"></div>`;
+    const svg=el.querySelector("svg"), tip=el.querySelector(".tip"), ch=svg.querySelector(".ch");
+    svg.addEventListener("pointermove",ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W; let i=Math.round(i0+(px-L)/(W-L-R)*n); i=Math.max(i0,Math.min(last,i));
+      ch.setAttribute("x1",xs(i)); ch.setAttribute("x2",xs(i)); ch.setAttribute("opacity",".5");
+      const sp=SP[i];
+      tip.innerHTML=`<b>${M[i]}</b><br>한국 ${num(KR[i],2)}% · 미국 ${num(US[i],2)}%<br>차이 ${sp==null? "–" : (sp>0?"+":"")+num(sp,2)+"%p"}`;
+      tip.style.opacity=1; const tx=xs(i)/W*r.width; tip.style.left=Math.min(tx+10, r.width-tip.offsetWidth-4)+"px"; tip.style.top="8px"; });
+    svg.addEventListener("pointerleave",()=>{ tip.style.opacity=0; ch.setAttribute("opacity",0); });
+    el.querySelectorAll("[data-ry]").forEach(b=>b.classList.toggle("on",+b.dataset.ry===yrs));
+    const [ki,kv]=lastOf(KR), [ui,uv]=lastOf(US), spv = kv!=null&&uv!=null? Math.round((kv-uv)*100)/100 : null;
+    el.querySelector(".rfs").innerHTML=`<span><i style="border-color:#2a78d6"></i>한국 <b>${num(kv,2)}%</b>${ki!=null? ` <span class="muted">${M[ki]}</span>`:""}</span><span><i style="border-color:#6250d6"></i>미국 <b>${num(uv,2)}%</b>${ui!=null? ` <span class="muted">${M[ui]}</span>`:""}</span><span><i class="d" style="border-color:#b54708"></i>차이 <b>${spv==null? "–" : (spv>0?"+":"")+num(spv,2)+"%p"}</b></span><span class="muted">${!hasUS? "미국 금리 데이터 대기 중 · 한국만 표시" : "차이 = 한국 − 미국 · 옅은 면 = 0선과의 차이"}</span>`;
+  }
+  el.innerHTML=`<div class="lfc"><div class="lfbar"><button data-ry="5">5년</button><button data-ry="10">10년</button><button data-ry="20">20년</button><button data-ry="0">전체 (1999~)</button></div><div class="lg rfs"></div><div class="lfw rfw"></div></div>`;
+  el.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{ yrs=+b.dataset.ry; draw(); });
+  draw();
+}
 function liqInflChart(el, d, opt={}){
   const M=d.months, yoy=a=>a.map((v,i)=>i<12||v==null||a[i-12]==null? null : (v/a[i-12]-1)*100);
   const S={ff:d.ff, gs10:d.gs10||M.map(()=>null), m2:yoy(d.m2), cpi:yoy(d.cpi), core:yoy(d.core), kr:d.krm2? yoy(d.krm2) : M.map(()=>null)};
@@ -3532,7 +3596,7 @@ function render(){
   if(view==="plan") bindPlan();
   if(view==="market") bindMarket();
   if(view==="trade"){ bindTrade(); bindOversold(); }
-  if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
+  if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); const k=$("#kru"); if(k) krUsRateChart(k,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
   document.querySelectorAll("[data-chart]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openChart(b.dataset.chart); });   // 시세 표는 줄 전체를 눌러도 열림
   if(view==="rules"){
     $("#pkfile").onchange=async e=>{ const f=e.target.files[0]; if(f){ $("#pk").value=(await f.text()).trim(); } };

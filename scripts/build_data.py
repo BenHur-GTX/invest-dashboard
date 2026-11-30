@@ -407,6 +407,70 @@ def naver(code, count=800):
     return out
 
 
+# ---------- 한국은행 ECOS (11-30 Ben) ----------
+# 통계표 722Y001 '한국은행 기준금리 및 여수신금리' 항목 0101000(한국은행 기준금리, 연%).
+# ECOS_API_KEY가 없으면 공개 sample 키로 요청당 최대 10건씩 나눠 받는다(레포의 macro_long.ecos_m2와 같은 방식).
+def ecos_series(stat, item, freq, start, end, timeout=25):
+    """ECOS 통계 조회 → [(YYYY-MM-DD 또는 YYYY-MM, 값)] 오름차순.
+    freq: "M"(월, start/end=YYYY-MM) 또는 "D"(일, YYYY-MM-DD)"""
+    key = os.environ.get("ECOS_API_KEY") or "sample"
+    step = 10 if key == "sample" else 400
+    out = []
+    if freq == "M":
+        sy, sm = int(start[:4]), int(start[5:7])
+        ey, em = int(end[:4]), int(end[5:7])
+        i, i1 = sy * 12 + sm - 1, ey * 12 + em - 1
+        while i <= i1:
+            j = min(i + step - 1, i1)
+            a, b = f"{i // 12}{i % 12 + 1:02d}", f"{j // 12}{j % 12 + 1:02d}"
+            url = f"https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/{step}/{stat}/M/{a}/{b}/{item}"
+            try:
+                for r in (json.loads(http_get(url, timeout=timeout)).get("StatisticSearch") or {}).get("row", []):
+                    out.append((r["TIME"][:4] + "-" + r["TIME"][4:6], float(r["DATA_VALUE"])))
+            except Exception as e:  # noqa
+                print("ecos err", stat, a, b, e, flush=True)
+            i = j + 1
+    else:
+        d0 = datetime.strptime(start, "%Y-%m-%d").date()
+        d1 = datetime.strptime(end, "%Y-%m-%d").date()
+        while d0 <= d1:
+            d2 = min(d0 + timedelta(days=step - 1), d1)
+            url = (f"https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/{step}/{stat}/D/"
+                   f"{d0:%Y%m%d}/{d2:%Y%m%d}/{item}")
+            try:
+                for r in (json.loads(http_get(url, timeout=timeout)).get("StatisticSearch") or {}).get("row", []):
+                    t = r["TIME"]
+                    out.append((t[:4] + "-" + t[4:6] + "-" + t[6:8], float(r["DATA_VALUE"])))
+            except Exception as e:  # noqa
+                print("ecos err", stat, d0, d2, e, flush=True)
+            d0 = d2 + timedelta(days=1)
+    return sorted(out)
+
+
+def kr_base_rate(now=None):
+    """한국은행 기준금리 현재값·최근 변경 이력 (ECOS 722Y001 0101000, 일별).
+    FRED와 무관하게 한국 값만으로 만들고, 미국 금리가 없어도 화면은 이 값만 표시한다.
+    15분마다 도는 빌드에서 ECOS를 과하게 부르지 않게 최근 200일만 받고, 호출 쪽에서 하루 1회 캐시한다."""
+    now = now or datetime.now(timezone.utc)
+    today = now.date()
+    rows = ecos_series("722Y001", "0101000", "D", (today - timedelta(days=200)).isoformat(), today.isoformat())
+    if not rows:
+        raise ValueError("ecos rows empty")
+    d, v = rows[-1]
+    i = len(rows) - 1
+    while i > 0 and abs(rows[i - 1][1] - v) < 1e-9:   # 현재 금리가 시작된 날까지 거슬러 올라간다
+        i -= 1
+    prev_v, prev_d = (rows[i - 1][1], rows[i - 1][0]) if i > 0 else (None, None)
+    changes = [{"date": rows[k][0], "delta": round(rows[k][1] - rows[k - 1][1], 3), "v": rows[k][1]}
+               for k in range(1, len(rows)) if abs(rows[k][1] - rows[k - 1][1]) > 1e-9]
+    sp = rows[-120:]
+    return {"v": v, "date": d, "eff": rows[i][0], "prev_v": prev_v, "prev_date": prev_d,
+            "delta_bp": round((v - prev_v) * 100) if prev_v is not None else None,
+            "changes": changes[-8:], "spark": [x[1] for x in sp],
+            "spark_dates": [sp[0][0], sp[-1][0]],
+            "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
 def fred(series, start):
     key = os.environ.get("FRED_API_KEY")
     if key:  # 공식 API (무료 키) — 러너 IP 차단 회피
@@ -1255,6 +1319,26 @@ def main():
         else:
             macro["valuation"] = None
             print("valuation fail", e, flush=True)
+    # 한국은행 기준금리 (11-30 Ben, ECOS 722Y001). 미국 금리(FRED)가 비어 있어도 이 값은 따로 들어간다.
+    # 15분마다 도는 워크플로가 ECOS를 과하게 부르지 않게 같은 UTC 날짜에 받은 값은 그날 동안 재사용한다.
+    try:
+        old = (prev_market.get("macro") or {}).get("kr_rate") or {}
+        if old.get("v") is not None and str(old.get("updated") or "")[:10] == now.strftime("%Y-%m-%d"):
+            macro["kr_rate"] = old
+            print("kr_rate cached", old["v"], old.get("date"), flush=True)
+        else:
+            macro["kr_rate"] = kr_base_rate(now)
+            kr = macro["kr_rate"]
+            print("kr_rate", kr["v"], kr["date"], kr["eff"], kr["delta_bp"], len(kr["changes"]), flush=True)
+    except Exception as e:  # noqa
+        old = (prev_market.get("macro") or {}).get("kr_rate")
+        if old and old.get("v") is not None:
+            old["stale"] = True
+            macro["kr_rate"] = old
+            print("kr_rate fail(지난 값 유지)", e, flush=True)
+        else:
+            macro["kr_rate"] = None
+            print("kr_rate fail", e, flush=True)
     print("macro done", flush=True)
     fng = cnn_fng()
     print("fng", fng, flush=True)
