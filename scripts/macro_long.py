@@ -4,12 +4,12 @@ FRED 무료. 주 1회 갱신이면 충분 (월간 지표).
 11-30 Ben: 한국은행 기준금리(kr_rate, ECOS 722Y001) 월별을 추가하고, FRED가 막혀도 파일을 비우지 않게
 지난 값(macro_long.json)을 이어 쓰도록 바꿨다. 한국 기준금리는 FRED와 무관하게 ECOS로 따로 받는다.
 11-30 Ben: 원/달러 환율(usdkrw, FRED EXKOUS 월평균)을 추가했다. 이번 달 월평균이 아직 공표 전이면
-FRED 일별 DEXKOUS 최신값으로 그 달을 채운다(한국 기준금리와 같은 방식).
+FRED 일별 DEXKOUS와 야후 KRW=X 최신 종가 중 더 최근 값으로 그 달을 채운다(한국 기준금리와 같은 방식).
 """
 import json, os, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
-from build_data import fred, http_get, ecos_series  # noqa
+from build_data import fred, http_get, ecos_series, yahoo  # noqa
 import datetime
 
 START = "1959-01-01"
@@ -27,21 +27,30 @@ def monthly(rows):
 
 
 def usdkrw(prev):
-    """원/달러 환율 (원). FRED EXKOUS(월평균) 1999-05~ · 이번 달은 일별 DEXKOUS 최신값으로 보충.
-    FRED가 막히면 지난 파일의 usdkrw를 그대로 이어 쓴다."""
+    """원/달러 환율 (원). FRED EXKOUS(월평균) 1999-05~ · 이번 달은 더 최신인 일별 고시값으로 보충.
+    FRED 일별 DEXKOUS와 야후 KRW=X 최신 종가 중 더 최근 날짜를 쓰고, FRED가 막히면 지난 파일 값을 이어 쓴다."""
     out = {}
     try:
         out = monthly(fred("EXKOUS", "1999-05-01"))
     except Exception as e:  # noqa
         print("usdkrw(EXKOUS) 실패", e, flush=True)
+    best = None   # (날짜, 값, 출처) — 이번 달 몫
     try:
         today = datetime.date.today()
         daily = fred("DEXKOUS", (today - datetime.timedelta(days=45)).isoformat())
         if daily:
-            out[daily[-1][0][:7]] = daily[-1][1]   # 이번 달(또는 최신 달)은 최신 고시값
-            print("usdkrw daily", daily[-1], flush=True)
+            best = (daily[-1][0], daily[-1][1], "DEXKOUS")
     except Exception as e:  # noqa
         print("usdkrw(DEXKOUS) 실패", e, flush=True)
+    try:   # FRED H.10은 1주쯤 늦게 나온다 → 야후 원/달러 종가가 더 최근이면 그걸 쓴다
+        rows = yahoo("KRW=X", "1y")
+        if rows and (best is None or rows[-1][0] > best[0]):
+            best = (rows[-1][0], rows[-1][4], "KRW=X")
+    except Exception as e:  # noqa
+        print("usdkrw(KRW=X) 실패", e, flush=True)
+    if best:
+        out[best[0][:7]] = best[1]
+        print("usdkrw 이번 달", best, flush=True)
     if not out:
         out = prev_series(prev, "usdkrw")
     return dict(sorted(out.items()))
