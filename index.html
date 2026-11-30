@@ -546,6 +546,14 @@ td .inline input{width:78px}
 .lfc svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .lfc .tip{position:absolute;pointer-events:none;background:#1c1c1a;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s ease}
 .lfc .lfw{position:relative}
+/* 11-30 Ben: 원/달러 환율 토글 — 캡슬 테두리 대신 글자색·밑줄과 체크로 켜짐을 표시 */
+.lfc .lfbar button.fxt{margin-left:auto;padding:2px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#8a877f;font-weight:500}
+.lfc .lfbar button.fxt:hover{border-color:transparent;border-bottom-color:#b9b6ad;background:none;color:var(--ink2)}
+.lfc .lfbar button.fxt::before{content:"✓";margin-right:4px;opacity:.25}
+.lfc .lfbar button.fxt[aria-pressed="true"]{color:var(--brand);font-weight:700;border-bottom-color:var(--brand)}
+.lfc .lfbar button.fxt[aria-pressed="true"]:hover{border-bottom-color:var(--brand);color:var(--brand)}
+.lfc .lfbar button.fxt[aria-pressed="true"]::before{opacity:1}
+.lfc .lfbar button.fxt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .lfc .rt{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}
 .lfc .rt>div{background:#fff;padding:7px 8px}
 .lfc .rt b{display:block;font-size:16px}
@@ -2696,8 +2704,8 @@ function vMacro(){
   <h2 id="m_tips10">실질 금리 (10년 TIPS) <span class="muted">보조 지표</span></h2>${tipsHTML(m)}
   <h2 id="m_cbgold">중앙은행 금 매입 <span class="muted">(주요 27개국)</span></h2>${cbGoldHTML(m)}
   <h2>기준금리 vs 10년물</h2><div class="panel"><div class="muted">월평균 · FRED (FEDFUNDS·GS10)</div><div id="rfc"><p class="muted">불러오는 중…</p></div></div>
-  <h2 id="m_krus">한·미 기준금리 차이</h2><div class="panel"><div class="muted">월별 · 한국은행 ECOS 722Y001(한국) · 미국 FRED FEDFUNDS(미국)</div><div id="kru"><p class="muted">불러오는 중…</p></div>
-  <details class="mexp sm"><summary>설명 보기</summary><p>실선 두 개가 한국은행 기준금리와 미국 연준 기준금리이고, 점선이 그 차이(한국 − 미국, %p)입니다. 옅은 면은 0선과 차이 사이를 칠해 어느 나라가 더 높은지 한눈에 보이게 한 것입니다. 음수(미국이 더 높음)면 자금이 미국으로 갈 유인이 커져 원화 약세·외국인 이탈 압력으로, 양수(한국이 더 높음)면 그 반대로 읽습니다.</p><p>한국은 ECOS 722Y001 항목 0101000 월별 값(아직 공표 전인 이번 달은 일별 최신값으로 채움), 미국은 FRED FEDFUNDS(연방기금 실효금리 월평균)입니다. 위 카드의 한·미 차이는 연준 기준금리 상단(DFEDTARU)을 빼므로 이 그래프의 마지막 달과 0.1%p 안팎 다를 수 있습니다. 참고용으로, 거시 신호등·수비/매수 규칙에는 넣지 않습니다.</p></details></div>
+  <h2 id="m_krus">한·미 기준금리 차이</h2><div class="panel"><div class="muted">월별 · 한국은행 ECOS 722Y001(한국) · 미국 FRED FEDFUNDS(미국) · 원/달러 환율 FRED EXKOUS</div><div id="kru"><p class="muted">불러오는 중…</p></div>
+  <details class="mexp sm"><summary>설명 보기</summary><p>실선 두 개가 한국은행 기준금리와 미국 연준 기준금리이고, 점선이 그 차이(한국 − 미국, %p)입니다. 옅은 면은 0선과 차이 사이를 칠해 어느 나라가 더 높은지 한눈에 보이게 한 것입니다. 음수(미국이 더 높음)면 자금이 미국으로 갈 유인이 커져 원화 약세·외국인 이탈 압력으로, 양수(한국이 더 높음)면 그 반대로 읽습니다.</p><p>한국은 ECOS 722Y001 항목 0101000 월별 값(아직 공표 전인 이번 달은 일별 최신값으로 채움), 미국은 FRED FEDFUNDS(연방기금 실효금리 월평균)입니다. 위 카드의 한·미 차이는 연준 기준금리 상단(DFEDTARU)을 빼므로 이 그래프의 마지막 달과 0.1%p 안팎 다를 수 있습니다. 참고용으로, 거시 신호등·수비/매수 규칙에는 넣지 않습니다.</p><p>원/달러 환율(FRED EXKOUS 월평균, 오른쪽 축·단위 원)을 같은 기간 겹쳐 기본으로 보여 주고, 범례 옆 <b>원/달러 환율</b>을 눌러 끄고 켤 수 있습니다. 5·10·20년·전체를 바꾸면 오른쪽 축 범위도 그 기간에 맞게 다시 잡습니다. 이번 달 월평균이 아직 공표 전이면 FRED 일별 DEXKOUS 최신 고시값으로 그 달을 채웁니다.</p></details></div>
   <h2>금리 · 통화량 · 물가</h2><div class="panel"><div class="muted">전년 대비 %, 월간 · FRED·한국은행</div><div id="lfc"><p class="muted">불러오는 중…</p></div></div>
   <h2>QQQ 주봉 40주선 (경보)</h2>${w40HTML()}
   <h2 id="m_stage">거시 신호등 · 현재 단계: ${pill(E.ladder.name,E.ladder.c)}</h2>${stageStripHTML()}
@@ -3203,12 +3211,14 @@ function rateCompareChart(el, d){
 }
 // 11-30 Ben: 한·미 기준금리와 차이(한국 − 미국). 월별 · 한국은행 ECOS 722Y001(kr_rate) vs 미국 FRED FEDFUNDS(ff).
 // 금리 둘과 차이를 같은 % 축에 겹쳐 그린다(차이는 폭이 작다). 점선 = 차이, 옅은 면 = 0선과 차이 사이(어느 쪽이 높은지).
+// 11-30 Ben: 오른쪽 보조 축(원)에 원/달러 환율(FRED EXKOUS, usdkrw)을 겹친다. 기본 켜짐 · 범례 옆 글자 토글로 끄고 켠다.
 function krUsRateChart(el, d){
-  const M=d.months||[], KR=d.kr_rate||[], US=d.ff||[];
-  const hasKR=KR.some(v=>v!=null), hasUS=US.some(v=>v!=null);
-  if(!hasKR && !hasUS){ el.innerHTML=`<p class="muted">한·미 기준금리 데이터가 아직 없습니다(다음 갱신부터 표시).</p>`; return; }
+  const M=d.months||[], KR=d.kr_rate||[], US=d.ff||[], FX=d.usdkrw||[];
+  const hasKR=KR.some(v=>v!=null), hasUS=US.some(v=>v!=null), hasFX=FX.some(v=>v!=null);
+  if(!hasKR && !hasUS && !hasFX){ el.innerHTML=`<p class="muted">한·미 기준금리 데이터가 아직 없습니다(다음 갱신부터 표시).</p>`; return; }
   const spread=i=> (KR[i]!=null && US[i]!=null)? Math.round((KR[i]-US[i])*100)/100 : null;
-  let yrs=10;
+  const FXC="#1baf7a";   // 원/달러 환율 선 색
+  let yrs=10, fxOn=hasFX;
   function draw(){
     let last=M.length-1; while(last>0 && KR[last]==null && US[last]==null) last--;
     // 11-30 Ben: '전체'는 한국 기준금리가 시작되는 달부터(1999-05~). 한국 값이 없으면 미국 시작점
@@ -3216,16 +3226,35 @@ function krUsRateChart(el, d){
     const cut=String(+M[last].slice(0,4)-yrs)+M[last].slice(4);
     const i0 = yrs<=0? f0 : Math.max(f0, Math.max(0, M.findIndex(m=>m>=cut)));
     const n=Math.max(1,last-i0);
-    const W=Math.max(320,Math.min(900,el.clientWidth||720)), H=W<560?250:310, L=32, R=50, T=16, Bm=24;
+    // 이 구간에 환율 값이 있을 때만 오른쪽 축을 연다
+    const fxShow = fxOn && (()=>{ for(let i=i0;i<=last;i++) if(FX[i]!=null) return true; return false; })();
+    const W=Math.max(320,Math.min(900,el.clientWidth||720)), H=W<560?250:310, L=32, R=fxShow?62:50, T=16, Bm=24;
     const xs=i=>L+(i-i0)/n*(W-L-R), SP=Array.from({length:M.length},(_,i)=>spread(i));
     let lo=0, hi=0;
     for(let i=i0;i<=last;i++) for(const v of [KR[i],US[i],SP[i]]) if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v); }
     lo=Math.floor(lo*2)/2; hi=Math.ceil((hi+0.2)*2)/2; if(hi-lo<2) hi=lo+2;
     const step=(hi-lo)>7?2:1, ys=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
+    // 원/달러 환율 오른쪽 축: 구간 최소·최대에 여유를 두고 1,000~1,600 같은 둥근 눈금으로 맞춘다
+    let flo=null, fhi=null, fstep=null, fys=()=>0;
+    if(fxShow){
+      let mn=Infinity, mx=-Infinity;
+      for(let i=i0;i<=last;i++){ const v=FX[i]; if(v!=null){ mn=Math.min(mn,v); mx=Math.max(mx,v); } }
+      const pad=Math.max(10,(mx-mn)*0.06), nice=s=>{ const A=[10,20,25,50,100,200,250,500,1000,2000], c=A.filter(x=>x<=s); return c.length? c[c.length-1] : 10; };
+      fstep=nice((mx-mn+2*pad)/3); if(!(fstep>0)) fstep=100;
+      flo=Math.floor((mn-pad)/fstep)*fstep; fhi=Math.ceil((mx+pad)/fstep)*fstep; if(fhi<=flo) fhi=flo+fstep;
+      fys=v=>T+(fhi-v)/(fhi-flo)*(H-T-Bm);
+    }
     let g="";
     for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}" stroke="${v===0?"#b9b6ad":"#ecebe6"}"/><text x="${L-6}" y="${(ys(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#55534e">${v}</text>`;
     const yStep= (yrs<=0||yrs>15)? 5 : yrs>6? 2 : 1;
     for(let i=i0;i<=last;i++){ const y=+M[i].slice(0,4); if(M[i].endsWith("-01") && y%yStep===0) g+=`<text x="${xs(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#55534e">${y}</text>`; }
+    let fxPath="", fxEnd=null;
+    if(fxShow){ let pen=false; for(let i=i0;i<=last;i++){ const v=FX[i]; if(v==null){ pen=false; continue; } fxPath+=(pen?"L":"M")+xs(i).toFixed(1)+","+fys(v).toFixed(1); pen=true; fxEnd=[i,v]; }
+      g+=`<text x="${(W-R+6).toFixed(1)}" y="${(T-5).toFixed(1)}" font-size="10" fill="#8a877f">원</text>`;
+      const ey= fxEnd? fys(fxEnd[1]) : null;
+      for(let v=flo; v<=fhi+1e-6; v+=fstep){ const y=fys(v); if(ey!=null && Math.abs(y-ey)<11) continue;   // 끝값 라벨과 겹치면 눈금 생략
+        g+=`<line x1="${W-R}" x2="${W-R+3}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8d5cc"/><text x="${(W-R+6).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" fill="#55534e">${num(v,0)}</text>`; }
+    }
     let area="", seg=[];
     const flush=()=>{ if(seg.length>1) area+=`<path d="M${seg[0][0]},${ys(0).toFixed(1)} `+seg.map(p=>`L${p[0]},${p[1]}`).join(" ")+` L${seg[seg.length-1][0]},${ys(0).toFixed(1)}Z" fill="#b54708" opacity=".10"/>`; seg=[]; };
     for(let i=i0;i<=last;i++){ const v=SP[i]; if(v==null){ flush(); continue; } seg.push([xs(i).toFixed(1), ys(v).toFixed(1)]); }
@@ -3238,23 +3267,27 @@ function krUsRateChart(el, d){
     let ends=[{c:"#2a78d6",u:"%",p:mk(KR)},{c:"#6250d6",u:"%",p:mk(US)},{c:"#b54708",u:"%p",p:mk(SP)}].filter(e=>e.p);
     ends.sort((a,b)=>a.p.y-b.p.y);
     for(let j=1;j<ends.length;j++) if(ends[j].p.y-ends[j-1].p.y<13) ends[j].p.y=ends[j-1].p.y+13;
-    const lab=ends.map(e=>`<circle cx="${xs(e.p.i).toFixed(1)}" cy="${ys(e.p.v).toFixed(1)}" r="3.5" fill="${e.c}" stroke="#fff" stroke-width="2"/><text x="${Math.min(xs(e.p.i)+7,W-R+8).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="#1c1c1a">${num(e.p.v,2)}${e.u}</text>`).join("");
-    el.querySelector(".rfw").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="한국·미국 기준금리와 차이 추이">${g}${area}${paths}${lab}<line class="ch" y1="${T}" y2="${H-Bm}" stroke="#55534e" opacity="0"/></svg><div class="tip"></div>`;
+    const lab=ends.map(e=>{ const cx=xs(e.p.i).toFixed(1), cy=ys(e.p.v).toFixed(1), dot=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="${e.c}" stroke="#fff" stroke-width="2"/>`;   // 환율 축이 열리면 겹치지 않게 끝값을 선 안쪽에 붙인다
+      return fxShow? `${dot}<text x="${(xs(e.p.i)-6).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="#1c1c1a" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${num(e.p.v,2)}${e.u}</text>`
+        : `${dot}<text x="${Math.min(xs(e.p.i)+7,W-R+8).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="#1c1c1a">${num(e.p.v,2)}${e.u}</text>`; }).join("")
+      + (fxEnd? `<circle cx="${xs(fxEnd[0]).toFixed(1)}" cy="${fys(fxEnd[1]).toFixed(1)}" r="3.5" fill="${FXC}" stroke="#fff" stroke-width="2"/><text x="${(W-R+6).toFixed(1)}" y="${(fys(fxEnd[1])+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="${FXC}">${num(fxEnd[1],0)}</text>` : "");
+    el.querySelector(".rfw").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="한국·미국 기준금리와 차이${fxShow? " · 원/달러 환율":""} 추이">${g}${area}${fxPath? `<path d="${fxPath}" fill="none" stroke="${FXC}" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>`:""}${paths}${lab}<line class="ch" y1="${T}" y2="${H-Bm}" stroke="#55534e" opacity="0"/></svg><div class="tip"></div>`;
     const svg=el.querySelector("svg"), tip=el.querySelector(".tip"), ch=svg.querySelector(".ch");
     svg.addEventListener("pointermove",ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W; let i=Math.round(i0+(px-L)/(W-L-R)*n); i=Math.max(i0,Math.min(last,i));
       ch.setAttribute("x1",xs(i)); ch.setAttribute("x2",xs(i)); ch.setAttribute("opacity",".5");
       const sp=SP[i];
-      tip.innerHTML=`<b>${M[i]}</b><br>한국 ${num(KR[i],2)}% · 미국 ${num(US[i],2)}%<br>차이 ${sp==null? "–" : (sp>0?"+":"")+num(sp,2)+"%p"}`;
+      tip.innerHTML=`<b>${M[i]}</b><br>한국 ${num(KR[i],2)}% · 미국 ${num(US[i],2)}%<br>차이 ${sp==null? "–" : (sp>0?"+":"")+num(sp,2)+"%p"}${fxShow && FX[i]!=null? ` · 환율 ${num(FX[i],1)}원`:""}`;
       tip.style.opacity=1; const tx=xs(i)/W*r.width; tip.style.left=Math.min(tx+10, r.width-tip.offsetWidth-4)+"px"; tip.style.top="8px"; });
     svg.addEventListener("pointerleave",()=>{ tip.style.opacity=0; ch.setAttribute("opacity",0); });
     el.querySelectorAll("[data-ry]").forEach(b=>b.classList.toggle("on",+b.dataset.ry===yrs));
-    const [ki,kv]=lastOf(KR), [ui,uv]=lastOf(US);
+    const [ki,kv]=lastOf(KR), [ui,uv]=lastOf(US), [fi,fv]=lastOf(FX);
     let ic=last; while(ic>=i0 && SP[ic]==null) ic--;   // 두 나라 금리가 모두 있는 마지막 달 — 차이의 기준
     const spv = ic>=i0? SP[ic] : null;
-    el.querySelector(".rfs").innerHTML=`<span><i style="border-color:#2a78d6"></i>한국 <b>${num(kv,2)}%</b>${ki!=null? ` <span class="muted">${M[ki]}</span>`:""}</span><span><i style="border-color:#6250d6"></i>미국 <b>${num(uv,2)}%</b>${ui!=null? ` <span class="muted">${M[ui]}</span>`:""}</span><span><i class="d" style="border-color:#b54708"></i>차이 <b>${spv==null? "–" : (spv>0?"+":"")+num(spv,2)+"%p"}</b>${spv!=null? ` <span class="muted">${M[ic]}</span>`:""}</span><span class="muted">${!hasUS? "미국 금리 데이터 대기 중 · 한국만 표시" : "차이 = 한국 − 미국 · 옅은 면 = 0선과의 차이"}</span>`;
+    el.querySelector(".rfs").innerHTML=`<span><i style="border-color:#2a78d6"></i>한국 <b>${num(kv,2)}%</b>${ki!=null? ` <span class="muted">${M[ki]}</span>`:""}</span><span><i style="border-color:#6250d6"></i>미국 <b>${num(uv,2)}%</b>${ui!=null? ` <span class="muted">${M[ui]}</span>`:""}</span><span><i class="d" style="border-color:#b54708"></i>차이 <b>${spv==null? "–" : (spv>0?"+":"")+num(spv,2)+"%p"}</b>${spv!=null? ` <span class="muted">${M[ic]}</span>`:""}</span>${fxShow? `<span><i style="border-color:${FXC}"></i>환율 <b>${num(fv,0)}원</b>${fi!=null? ` <span class="muted">${M[fi]}</span>`:""}</span>`:""}<span class="muted">${!hasUS? "미국 금리 데이터 대기 중 · 한국만 표시" : "차이 = 한국 − 미국 · 옅은 면 = 0선과의 차이 · 환율 = 오른쪽 축(원)"}</span>`;
   }
-  el.innerHTML=`<div class="lfc"><div class="lfbar"><button data-ry="5">5년</button><button data-ry="10">10년</button><button data-ry="20">20년</button><button data-ry="0">전체 (1999~)</button></div><div class="lg rfs"></div><div class="lfw rfw"></div></div>`;
+  el.innerHTML=`<div class="lfc"><div class="lfbar"><button data-ry="5">5년</button><button data-ry="10">10년</button><button data-ry="20">20년</button><button data-ry="0">전체 (1999~)</button>${hasFX? `<button class="fxt" data-fx="1" aria-pressed="${fxOn}">원/달러 환율</button>`:""}</div><div class="lg rfs"></div><div class="lfw rfw"></div></div>`;
   el.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{ yrs=+b.dataset.ry; draw(); });
+  const ft=el.querySelector(".fxt"); if(ft) ft.onclick=()=>{ fxOn=!fxOn; ft.setAttribute("aria-pressed",fxOn? "true":"false"); draw(); };
   draw();
 }
 function liqInflChart(el, d, opt={}){
