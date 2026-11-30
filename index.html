@@ -3228,7 +3228,8 @@ function krUsRateChart(el, d){
     const n=Math.max(1,last-i0);
     // 이 구간에 환율 값이 있을 때만 오른쪽 축을 연다
     const fxShow = fxOn && (()=>{ for(let i=i0;i<=last;i++) if(FX[i]!=null) return true; return false; })();
-    const W=Math.max(320,Math.min(900,el.clientWidth||720)), H=W<560?250:310, L=32, R=fxShow?62:50, T=16, Bm=24;
+    const W=Math.max(320,Math.min(900,el.clientWidth||720)), H=W<560?250:310, L=32, T=16, Bm=24;
+    const R= fxShow? (W<560? 64:76) : 50;   // 오른쪽 환율 축 자리
     const xs=i=>L+(i-i0)/n*(W-L-R), SP=Array.from({length:M.length},(_,i)=>spread(i));
     let lo=0, hi=0;
     for(let i=i0;i<=last;i++) for(const v of [KR[i],US[i],SP[i]]) if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v); }
@@ -3250,10 +3251,10 @@ function krUsRateChart(el, d){
     for(let i=i0;i<=last;i++){ const y=+M[i].slice(0,4); if(M[i].endsWith("-01") && y%yStep===0) g+=`<text x="${xs(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#55534e">${y}</text>`; }
     let fxPath="", fxEnd=null;
     if(fxShow){ let pen=false; for(let i=i0;i<=last;i++){ const v=FX[i]; if(v==null){ pen=false; continue; } fxPath+=(pen?"L":"M")+xs(i).toFixed(1)+","+fys(v).toFixed(1); pen=true; fxEnd=[i,v]; }
-      g+=`<text x="${(W-R+6).toFixed(1)}" y="${(T-5).toFixed(1)}" font-size="10" fill="#8a877f">원</text>`;
-      const ey= fxEnd? fys(fxEnd[1]) : null;
+      const ey= fxEnd? fys(fxEnd[1]) : null, vtop=flo+Math.round((fhi-flo)/fstep)*fstep;
       for(let v=flo; v<=fhi+1e-6; v+=fstep){ const y=fys(v); if(ey!=null && Math.abs(y-ey)<11) continue;   // 끝값 라벨과 겹치면 눈금 생략
-        g+=`<line x1="${W-R}" x2="${W-R+3}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8d5cc"/><text x="${(W-R+6).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" fill="#55534e">${num(v,0)}</text>`; }
+        const ut= Math.abs(v-vtop)<1e-6? `<tspan font-size="9.5" fill="#8a877f">원</tspan>`:"";   // 맨 위 눈금에만 단위
+        g+=`<line x1="${W-R}" x2="${W-R+3}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8d5cc"/><text x="${(W-4).toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#55534e">${num(v,0)}${ut}</text>`; }
     }
     let area="", seg=[];
     const flush=()=>{ if(seg.length>1) area+=`<path d="M${seg[0][0]},${ys(0).toFixed(1)} `+seg.map(p=>`L${p[0]},${p[1]}`).join(" ")+` L${seg[seg.length-1][0]},${ys(0).toFixed(1)}Z" fill="#b54708" opacity=".10"/>`; seg=[]; };
@@ -3270,7 +3271,7 @@ function krUsRateChart(el, d){
     const lab=ends.map(e=>{ const cx=xs(e.p.i).toFixed(1), cy=ys(e.p.v).toFixed(1), dot=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="${e.c}" stroke="#fff" stroke-width="2"/>`;   // 환율 축이 열리면 겹치지 않게 끝값을 선 안쪽에 붙인다
       return fxShow? `${dot}<text x="${(xs(e.p.i)-6).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="#1c1c1a" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${num(e.p.v,2)}${e.u}</text>`
         : `${dot}<text x="${Math.min(xs(e.p.i)+7,W-R+8).toFixed(1)}" y="${(e.p.y+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="#1c1c1a">${num(e.p.v,2)}${e.u}</text>`; }).join("")
-      + (fxEnd? `<circle cx="${xs(fxEnd[0]).toFixed(1)}" cy="${fys(fxEnd[1]).toFixed(1)}" r="3.5" fill="${FXC}" stroke="#fff" stroke-width="2"/><text x="${(W-R+6).toFixed(1)}" y="${(fys(fxEnd[1])+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="${FXC}">${num(fxEnd[1],0)}</text>` : "");
+      + (fxEnd? `<circle cx="${xs(fxEnd[0]).toFixed(1)}" cy="${fys(fxEnd[1]).toFixed(1)}" r="3.5" fill="${FXC}" stroke="#fff" stroke-width="2"/><text x="${(W-4).toFixed(1)}" y="${(fys(fxEnd[1])+4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${FXC}">${num(fxEnd[1],0)}원</text>` : "");
     el.querySelector(".rfw").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="한국·미국 기준금리와 차이${fxShow? " · 원/달러 환율":""} 추이">${g}${area}${fxPath? `<path d="${fxPath}" fill="none" stroke="${FXC}" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>`:""}${paths}${lab}<line class="ch" y1="${T}" y2="${H-Bm}" stroke="#55534e" opacity="0"/></svg><div class="tip"></div>`;
     const svg=el.querySelector("svg"), tip=el.querySelector(".tip"), ch=svg.querySelector(".ch");
     svg.addEventListener("pointermove",ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W; let i=Math.round(i0+(px-L)/(W-L-R)*n); i=Math.max(i0,Math.min(last,i));
