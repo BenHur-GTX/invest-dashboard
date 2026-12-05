@@ -555,6 +555,29 @@ def week40(rows):
             "weeks": None if kx is None else len(c) - 1 - kx, "live_up": live > lma, "live_gap": r2((live / lma - 1) * 100)}
 
 
+def week200(rows):
+    """주봉 종가 vs 200주 이동평균 (12-05 Ben: '주봉 200일선'=200주선, 경보 표시용, 매매 규칙 아님).
+    week40과 같은 방식: 마감한 주 기준 값 + 이번 주 진행 중 값(live_ma·live_price·live_gap), 이번 주 저가가 200주선 1% 이내면 touch."""
+    wk = {}
+    for r in rows:
+        k = datetime.strptime(r[0], "%Y-%m-%d").isocalendar()[:2]
+        lo = min(r[3], wk[k][2]) if k in wk else r[3]
+        wk[k] = (r[0], r[4], lo)   # 그 주 마지막 거래일 종가, 그 주 최저가
+    items = [wk[k] for k in sorted(wk)]
+    done = items if datetime.strptime(rows[-1][0], "%Y-%m-%d").weekday() == 4 else items[:-1]
+    if len(done) < 200:
+        return None
+    c = [x[1] for x in done]
+    ma = sum(c[-200:]) / 200
+    live = items[-1][1]
+    lma = sum([x[1] for x in (done[-200:-1] if items[-1] is done[-1] else done[-199:])] + [live]) / 200
+    wk_low = items[-1][2]
+    return {"week_end": done[-1][0], "close": r2(c[-1], 2), "ma": r2(ma, 2), "gap": r2((c[-1] / ma - 1) * 100),
+            "up": c[-1] > ma, "weeks": len(c),
+            "live_ma": r2(lma, 2), "live_price": r2(live, 2), "live_gap": r2((live / lma - 1) * 100), "live_up": live > lma,
+            "touch": wk_low <= lma * 1.01, "week_low": r2(wk_low, 2)}
+
+
 def r2(x, n=2):
     return None if x is None else round(x, n)
 
@@ -615,7 +638,7 @@ def summarize(sym, name, group, cur, rows):
                "hist": [{"month": done[j], "below": mc[done[j]] < sum(mc[k] for k in done[j - 9:j + 1]) / 10}
                         for j in range(max(9, len(done) - 6), len(done))]}
     return {
-        "name": name, "group": group, "cur": cur, "date": rows[-1][0], "w40": w40, "x50": x50, "m10": m10,
+        "name": name, "group": group, "cur": cur, "date": rows[-1][0], "w40": w40, "w200": week200(rows), "x50": x50, "m10": m10,
         "bb_lo": r2(bb_lo, 4), "bb_pctb": r2(pctb, 0), "bb_break": bool(bb_lo is not None and last < bb_lo),
         "price": r2(last, 4), "prev": r2(prev, 4), "chg": r2((last / prev - 1) * 100),
         "ath": r2(ath, 4), "dd_ath": r2((last / ath - 1) * 100),
