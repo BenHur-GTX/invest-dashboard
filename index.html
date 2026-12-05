@@ -772,6 +772,10 @@ function engine(D){
   if(hy!=null && hy>=6) alerts.push({c:"bad", t:`하이일드 스프레드 <b>${num(hy,2)}%</b> ≥ 6% — 신규 레버리지 중단 (7~8% + VIX 30~50에서 재개).`});
   const ks = S["^KS11"];
   if(ks?.chg!=null && ks.chg<=-3) alerts.push({c:"", t:`코스피 <b>${pct(ks.chg)}</b> — IRP KODEX 200 음봉 매수 규칙 확인.`});
+  // 12-05 Ben: QQQ 주봉 200주선(사용자가 말한 '주봉 200일선' = 주봉 200주 이동평균) 경보. 1% 이내·이번 주 저가 터치 = 빨강, 5% 이내 = 노랑
+  const Xr = Xe && Xe.asof && (!M.generated || new Date(Xe.asof) > new Date(M.generated)) ? Xe : null;
+  const w200 = w200Calc(q, Xr, "QQQ");
+  if(w200 && w200.lvl>0) alerts.unshift({c: w200.lvl>=2? "bad":"", t: w200Alert(w200)});
   if(state===3||state===4) alerts.push({c:"info", t:`QQQ ${RULES.states[state].name} 상태: 장투 계좌 QLD는 −2% 하락일 매수를 끄고, 월 QLD 몫을 매주 1번씩 4번 나눠 삽니다. 1배 지수는 계속 삽니다.`});
   const bc = bigCut(mac);
   if(bc) alerts.push({c:"bad", t:`<b>연준 빅컷</b> ${esc(bc.date)} ${num(bc.delta*100,0)}bp 인하 후 <b>${bc.days}일째</b> (45일 경보 구간). 과거 2001·2007·2020년 빅컷 뒤 큰 하락이 이어졌고, 2024년은 헛경보였습니다. 첫 반등에 현금 투입 금지, 안전장치 규칙은 확정 대기.`});
@@ -782,7 +786,7 @@ function engine(D){
   if(flee.on) alerts.push({c:"bad", t:`<b>대피 경보 ${flee.months}개월째</b> QQQ 월말 10개월선 아래 + 실업률 12개월 평균 위. 이번 달 장투 QLD·TQQQ <b>${flee.sellTxt}</b> 매도 → SGOV (3개월 분할, 경보 꺼지면 중단). 신규 적립은 규칙대로(신규 레버리지는 멈춤), 1배·연금저축 매도 없음.`});
   if(acc.directTotal >= (H?.settings?.cash_trigger_krw||1e8)) alerts.push({c:"info", t:`직투 자산 1억 도달 — 스윙 계좌 현금 50% 규칙 적용.`});
 
-  return {M,S,H,fx,q,vix,fng,dd,state,stage,aux,auxN,L,mode,noLev,hy,acc,alerts,flee,ladder,defP};
+  return {M,S,H,fx,q,vix,fng,dd,state,stage,aux,auxN,L,mode,noLev,hy,acc,alerts,flee,ladder,defP,w200};
 }
 
 // 11-18 Ben: 대피 경보 = QQQ 월말 종가 10개월선 아래 AND 실업률 > 최근 12개월 평균. 기존 수비 모드와 별개.
@@ -1828,6 +1832,7 @@ function todayActionsHTML(lt, am, irp, bw){
   const rep = (n,c) => Array(Math.max(0,n)).fill(c);
   const chips = [];
   if(x) chips.push(`<span class="tchip ${x.w.up?"g":"y"}">40주선 ${x.w.up?"위":"아래"}${x.w.cross&&x.w.weeks!=null? ` · ${x.w.cross==="golden"?"골든":"데드"} ${x.w.weeks}주`:""}</span>`);
+  { const w2=E.w200; if(w2) chips.push(`<span class="tchip ${w2.lvl>=2?"r":w2.lvl===1?"y":"g"}" title="주봉 200주 이동평균(200주선) 이격도 · ${w2.lvl>0? (w2.lvl>=2? "도달·이탈":"근접(5% 이내)")+" 경보 중":"경보 대기(5% 이내 근접 · 1% 이내면 도달)"} · 경보 전용, 매매 규칙은 그대로">200주선 ${pct(w2.gap,1)} (${usd(w2.ma,0)})</span>`); }
   hs.forEach(r=>chips.push(`<span class="tchip y">${esc(r.k.split(" (")[0])} 과열</span>`));
   const auxT = E.aux?.length || 6;
   return `${ladderHTML()}${ddCompareHTML()}
@@ -1863,12 +1868,15 @@ function vToday(){
   if(lt.below) todo.push("장투 계좌 QLD: QQQ가 200일선 아래라 'QQQ −2% 하락일에 산다' 조건을 끄고, 이번 달 QLD 몫을 살 수 있는 주수만큼 최대 4주에 나눠 삽니다(예: 2주면 1·3주차에 1주씩). 이번 달 매수 탭에 주차별로 나옵니다.");
   todo.unshift(tradeTodayLine(E));   // 11-16 Ben: 트레이딩 요약 한 줄, 상세는 트레이딩 탭
   { const x=w40Info(); if(x) todo.push(x.fresh? `<b>40주선 ${x.w.cross==="golden"? "골든 크로스":"데드 크로스"}</b> (경보): ${x.txt}. ${x.w.cross==="golden"? "추세 회복 신호, 규칙대로 적립을 이어갑니다." : "하락 추세 경계, 규칙(낙폭 사다리)은 그대로입니다."}` : x.long? `<b>40주선 하락 지속 경계</b>: ${x.txt}. 과거 11번 중 4번은 이후 10% 넘게 더 빠졌고 7번은 바닥 근처였습니다. 규칙(낙폭 사다리)은 그대로입니다.` : `40주선: ${x.txt}.`); }
+  { const w2=E.w200; if(w2) todo.push(w2.lvl>0? `<b>200주선 ${w2.lvl>=2? "도달·이탈":"근접(5% 이내)"}</b> (경보): QQQ ${usd(w2.px,2)} · 200주선 ${usd(w2.ma,2)} · 이격 ${pct(w2.gap,1)}${w2.touch? " · 이번 주 저가 터치":""}. 장기 추세선이라 지켜보되 매매 규칙은 그대로입니다.` : `<b>200주선</b>: QQQ ${usd(w2.px,2)} · 200주선 ${usd(w2.ma,2)} · 이격 ${pct(w2.gap,1)} — 5% 이내면 근접, 1% 이내·이번 주 저가 터치면 도달·이탈 경보가 뜨고 위쪽에 고정됩니다.`); }
   { const oh=overheat(E); todo.push(oh.score>=2? `<b>과열 신호 ${oh.score}개</b>: ${esc(oh.lt)} · ${esc(oh.sw)}` : `과열 신호 ${oh.score}개 — 현금화 없음.`); }
   { const pk=candPicks().picks; if(pk.length) todo.push(`<b>계좌별 추천</b>: ${pk.map(p=>`${esc(p.a)} ${esc(tName(p.t))}`).join(" · ")}`); }
   { const bc=bigCut(E.M.macro||{}); if(bc) todo.push(`<b>빅컷 ${bc.days}일째</b>: 아래 '빅컷 안전장치' 단계대로 계좌별 주식 비중을 낮춥니다.`); }
   if(irp){ todo.push(irp.kodexOn ? `IRP KODEX 200 슬리브 가동 중 (코스피 고점 대비 ${pct(irp.ksDD,0)}, RSI ${num(irp.ks.rsi,1)}). ${irp.todayBuy? `<b>오늘 음봉 매수일</b>: ${won(irp.tick)}` : "다음 -1.5% 음봉일에 매수."}` : "IRP KODEX 200: 가동 조건 미충족."); }
 
   const alerts = E.alerts.map(a=>`<div class="alert ${a.c}">${a.t}</div>`).join("");
+  // 12-05 Ben: QQQ 200주선 경보는 오늘 탭 맨 위에 고정(경보 목록에도 같은 내용이 들어갑니다)
+  const w2 = E.w200, w2box = w2 && w2.lvl>0? `<div class="alert ${w2.lvl>=2?"bad":""}">${w200Alert(w2)}</div>` : "";
   // 11-21 Ben: 오늘 할 일을 맨 위로. 상황·경보 설명 블록(경보·인간지표·거시 신호등·보조지표)은 탭 맨 아래로 내리고,
   // 맨 끝에 조던 룰·말뚝박기 적용 원칙을 따로 둡니다(경보 카드 안에는 넣지 않음).
   // 11-22 Ben: 경보·인간지표 요약은 보조지표·조던 룰보다도 아래, 탭 맨 끝으로 이동(오늘 할 일·거시 신호등 다음에
@@ -1881,6 +1889,7 @@ function vToday(){
   return `
   ${E.M.snapshot? `<div class="alert info">${esc(E.M.snapshot_note)}</div>`:""}
   ${!DATA.owner? `<div class="alert info">보유 내역 없이 시장 판단과 추천 금액만 보여줍니다. 월 저축액과 계좌 비율은 <a href="#plan">이번 달 매수</a> 탭 맨 위에서 바꾸세요.${DATA.locked? " 보유 내역 키가 있으면 규칙 탭 맨 아래에서 등록하세요.":""}</div>`:""}
+  ${w2box}
   <h2>오늘 할 일</h2>
   ${todayActionsHTML(lt, am, irp, bw)}
   <details class="mexp sm"><summary>상세 점검 ${todo.length}줄 보기</summary><ol class="steps">${todo.map(t=>`<li>${t}</li>`).join("")}</ol></details>
@@ -2493,7 +2502,9 @@ async function openChart(t){
     dlg.addEventListener("click", e=>{ if(e.target===dlg) dlgClose(); }); }
   const b = buySig(t,s), w=s.w40;
   const wtxt = w? `40주선 ${w.up?"위":"아래"} · ${w.cross? (w.cross==="golden"?"골든":"데드")+" "+(w.weeks? w.weeks+"주째":"신규") : ""}` : "";
-  dlg.innerHTML = `<div class="dlghead"><div><h3 id="dlgttl">${esc(t.replace("^",""))} <span class="muted" style="font-weight:400">${esc(s.name!==t? s.name:"")}</span> ${sigTag(b)}</h3><div class="muted">${b? esc(b.why)+" · ":""}${wtxt? `<b class="${w.up?"up":"dn"}">${wtxt}</b> · `:""}${esc(s.date||"")} 종가 기준</div></div><button type="button" class="ghost" id="dlgclose" aria-label="닫기">닫기</button></div>
+  const w20 = s.w200? w200Calc(s, null, t) : null;
+  const w2txt = w20? `200주선 ${usd(w20.ma,0)} (${pct(w20.gap,1)})` : "";
+  dlg.innerHTML = `<div class="dlghead"><div><h3 id="dlgttl">${esc(t.replace("^",""))} <span class="muted" style="font-weight:400">${esc(s.name!==t? s.name:"")}</span> ${sigTag(b)}</h3><div class="muted">${b? esc(b.why)+" · ":""}${wtxt? `<b class="${w.up?"up":"dn"}">${wtxt}</b> · `:""}${w2txt? `${w2txt} · `:""}${esc(s.date||"")} 종가 기준</div></div><button type="button" class="ghost" id="dlgclose" aria-label="닫기">닫기</button></div>
   <div class="dlgbody"><div class="seg" role="group" aria-label="기간">${DLG_RANGES.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==="3y"}">${l}</button>`).join("")}</div>
   <div class="legend" id="dlglegend"></div>
   <div id="dlgchart"><p class="muted">차트 불러오는 중…</p></div><div class="tip" id="dlgtip" aria-live="polite"></div>
@@ -2635,6 +2646,7 @@ function vMarket(){
       <li><b>고점 대비</b> 상장 이후 최고 종가 대비 하락률(스냅샷은 1년 고점 대비).</li>
       <li><b>볼린저 %B</b> 20일 밴드 안 위치. 0 아래면 하단 이탈.</li>
       <li><b>40주선</b> 주봉 종가와 40주 이동평균의 마지막 골든(위로 돌파)/데드(아래로 이탈)와 경과 주수(마감 주 기준). 1주 이내면 굵게, (이번 주 ↑/↓)는 진행 중인 주에 반대로 넘어간 상태(금요일 종가로 확정).</li>
+      <li><b>200주선</b> 주봉 200주 이동평균(장기 추세선). QQQ가 200주선 5% 이내로 들어오면 노란색, 1% 이내거나 이번 주 저가가 터치하면 빨간색 경보하고 오늘 탭 맨 위에 고정합니다. 2003·2008·2022년 바닥에서 울렸고, 경보일 뿐 매매 규칙은 바꾸지 않습니다.</li>
       <li><b>차트</b> 기본 3년 주봉 + 40주선, 골든▲·데드▼ 지점, 이격도·RSI 패널. 6개월·1년은 일봉 50·200일선. 뒤로 가기로 닫힙니다.</li>
       <li><b>매수 우선순위 (기본 정렬)</b> 신호 배지가 있는 종목이 맨 위(강력 매수 찬스 → 드문 기회·매수 적기·스윙 진입 → 분할 매수 고려 → 관찰), 과열·보류는 맨 아래. 같은 단계 안에서는 '얼마나 싼가' 점수 0~100 순서. 1년 고점 대비 낙폭 30 · RSI 30 · 200일선 이격 25 · 볼린저 %B 15 (낙폭 만점 기준: 빅테크 −35%, 성장주 −70%, 금·비트 −50%, 그 외 −25~30%). 매수 적기·드문 기회 +25, 분할 매수·관찰 +12, 과열·보류 −30. 레버리지는 낙폭 만점 기준이 스윙 진입선(QLD −40%, TQQQ·SOXL −55%), 40주선 위면 +10(추세 회복), 3배는 QQQ −30% 전까지 −15(QLD 먼저), 거시 수비·HY 6%↑·과열 2개↑면 '보류'로 맨 아래. BITU(매수 제외)·IBIT·비트코인 현물(참고용)도 맨 아래. 지수·환율·현금·채권 표는 순위 없음. 번호에 마우스를 올리면 점수와 이유. 순위는 '같은 그룹 안에서 상대적으로 더 싼 것'이지, 사도 된다는 판정이 아닙니다. 실제 금액은 이번 달 매수 표를 따릅니다.</li>
       <li><b>정렬</b> 고점 대비·200일선·RSI·볼린저 제목을 누르면 내림차순 → 오름차순 → 다시 매수 우선순위.</li>
@@ -2675,6 +2687,25 @@ function w40Info(){
   const gs = w.gap<=-20? "<b>이격 극단(−20%↓)</b>" : w.gap<=-10? "<b>과매도 경계(−10%↓)</b>" : "";   // 11-14 Ben: 이격도 단계(경보), 반등 스윙 신호와 연동
   const stage = [!dead? "" : long? `<b>하락 지속 경계 (데드 ${w.weeks}주째)</b>` : `데드 ${w.weeks}/8주`, gs].filter(Boolean).join(" · ");
   return {w, fresh, long, stage, txt: txt + (stage? ` · ${stage}` : ""), c: w.up? "g":"r"};
+}
+/* 12-05 Ben: QQQ 주봉 200주선(주봉 200주 이동평균). 사용자가 말한 '주봉 200일선' = 이 200주선입니다.
+   실시간 이격은 장외 최신가(ext)가 정규장 종가와 같은 세션 기준일 때만 그 가격으로 계산하고, 아니면 정규장 종가로 계산합니다.
+   경보만 하고 매매 규칙(낙폭 사다리·적립)은 바꾸지 않습니다. lvl 2 = 도달·이탈(1% 이내 또는 이번 주 저가 터치), 1 = 근접(5% 이내), 0 = 평상 */
+function w200Calc(s, X, t){
+  const w = s?.w200; if(!w) return null;
+  const xq = X?.q?.[t||"QQQ"];
+  const useExt = !!(xq && xq.p!=null && s.price!=null && xq.base && Math.abs(xq.base/s.price-1) <= 0.0005 && Math.abs(xq.chg) >= 0.05);
+  const px = useExt? xq.p : s.price, ma = w.live_ma ?? w.ma;
+  if(px==null || ma==null) return null;
+  const gap = (px/ma-1)*100, touch = !!w.touch;
+  return {w, px, ma, gap, touch, ext:useExt, lvl: (gap<=1.0 || touch)? 2 : gap<=5.0? 1 : 0};
+}
+function w200Alert(x){
+  const head = x.lvl>=2? "QQQ 200주선 도달·이탈" : "QQQ 200주선 근접";
+  const tail = x.lvl>=2
+    ? "주봉 200주선까지 내려왔습니다. 장기 추세선이 무너지는지 지켜보는 구간 — 1배 적립은 규칙대로, 신규 레버리지는 한 번 더 확인(규칙 변경 없음)."
+    : "5% 이내로 들어왔습니다. 장기 추세선 근처라 지켜볼 구간이고, 매매 규칙은 그대로입니다.";
+  return `<b>${head}</b> — QQQ ${usd(x.px,2)} · 200주선 ${usd(x.ma,2)} · 이격 ${pct(x.gap,1)}${x.touch? " · 이번 주 저가 터치":""}${x.ext? " (장외 최신가 기준)":""}. ${tail}`;
 }
 function fngGauge(v, F){
   // 11-15 Ben: CNN식 반원 게이지 (0~100, 구간 25·45·55·75)
