@@ -597,6 +597,16 @@ body.share-clean nav{display:none}
 .shnote{font-size:12.5px;color:var(--ink2);margin:4px 0 14px}
 .shfloat{position:fixed;top:10px;right:10px;z-index:9;font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:0;background:rgba(15,61,62,.85);color:#fff;cursor:pointer;transition:opacity .15s ease}
 .shfloat:hover{opacity:.85}
+.shitem{width:min(100%,460px);display:flex;flex-direction:column;gap:8px}
+.shitem .shc{width:100%}
+.shcap{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.shcap p{margin:0;flex:1;font-size:14px;line-height:1.5;color:var(--ink)}
+.shcap button,.shpost button{font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--brand);background:var(--surface);color:var(--brand);cursor:pointer;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.shcap button:hover,.shpost button:hover{background:var(--brand);color:#fff}
+.shcap button:focus-visible,.shpost button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shpost{max-width:460px;margin:0 auto 22px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.shpost .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:13.5px}
+.shpost pre{margin:0;white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;color:var(--ink2);max-height:180px;overflow:auto}
 .shlist{display:flex;flex-direction:column;align-items:center;gap:28px}
 .shc{--sbg:#0f3d3e;--sink:#ffffff;--sink2:#bcd3d3;--sline:rgba(255,255,255,.14);--sacc:#f4b37a;
   container-type:inline-size;width:min(100%,460px);aspect-ratio:4/5;background:var(--sbg);color:var(--sink);border-radius:14px;overflow:hidden;
@@ -3729,6 +3739,45 @@ function shareData(){
   const red = macro.filter(x=>x.c==="r").map(x=>x.t.toLowerCase()), l3 = `VIX ${enNum(E.vix,1)} (${vixR(E.vix).toLowerCase()}), Fear & Greed ${enNum(E.fng,0)} (${fngR(E.fng).toLowerCase()}). ` + (red.length? `Macro red flags: ${red.join(", ")}.` : "No red macro lights.");
   return {dd, asof, macro, sent, sum:[l1,l2,l3]};
 }
+// 12-06 Ben: 카드별 영어 해석 코멘트(1~2문장) + 게시글 캡션. 규칙 기반 문장이라 매일 자동으로 바뀜.
+// 원칙: 데이터 해석·맥락만. 사라/팔라·목표가·전망 단정 금지. 구간 이름은 통상 정의(조정 −10%, 약세장 −20%)
+function shareComments(D){
+  const S=E.S, m=E.M.macro||{}, f=v=>enNum(v,1), abs=v=>enNum(Math.abs(v),1);
+  const zone = d => d>-5? "near its high" : d>-10? "in a pullback" : d>-20? "in correction territory" : d>-30? "in a bear market" : "in a deep bear market";
+  const by = t => D.dd.find(x=>x.t===t);
+  const out = [];
+  // 1. 그날 흐름: 폭·방향·한미 비교
+  { const ch=[["QQQ","Nasdaq 100"],["^GSPC","S&P 500"],["^KS11","KOSPI"],["^KQ11","KOSDAQ"]].map(([t,n])=>({n,c:S[t]?.chg})).filter(x=>x.c!=null);
+    const dn=ch.filter(x=>x.c<0).length, up=ch.filter(x=>x.c>0).length, avg=a=>a.reduce((s,x)=>s+x.c,0)/a.length;
+    const us=avg(ch.slice(0,2)), kr=avg(ch.slice(2));
+    let s1 = dn===ch.length? (Math.min(...ch.map(x=>x.c))<=-3? "A broad risk-off day: all four indexes fell, led by " : "All four indexes closed lower, led by ") : up===ch.length? "A clean up day: all four indexes closed higher, led by " : "A split session. The biggest mover was ";
+    const lead = ch.slice().sort((a,b)=>Math.abs(b.c)-Math.abs(a.c))[0];
+    s1 += `${lead.n} (${enPct(lead.c,1)}).`;
+    if(ch.every(x=>Math.abs(x.c)<0.3)) s1 = "A quiet session: none of the four indexes moved more than 0.3%.";
+    const ratio = Math.abs(us)>0.2? Math.abs(kr/us) : null;
+    const s2 = ratio!=null && Math.sign(us)===Math.sign(kr) && ratio>=1.5? `Korea ${kr<0?"fell":"rose"} about ${enNum(ratio,1)}x as much as the US.` : ratio!=null && Math.sign(us)!==Math.sign(kr)? "The US and Korea moved in opposite directions." : "";
+    out.push([s1,s2].filter(Boolean).join(" ")); }
+  // 2. 고점 대비: 구간 이름 + 가장 깊은 자산
+  { const nq=by("QQQ"), sp=by("^GSPC"), ks=by("^KS11"), deep=D.dd.slice().sort((a,b)=>a.d-b.d)[0];
+    let s1 = nq&&sp? `Nasdaq 100 is ${zone(nq.d)} (${enPct(nq.d,1)})${zone(nq.d)!==zone(sp.d)? `, while the S&P 500 is only ${zone(sp.d)} (${enPct(sp.d,1)})` : `, and so is the S&P 500 (${enPct(sp.d,1)})`}.` : "";
+    const s2 = ks && ks.d<=-20? `KOSPI is in a far deeper hole, down ${abs(ks.d)}% from its high${deep&&deep.t!=="^KS11"&&deep.t!=="^KQ11"? `; ${deep.n} is the deepest at ${enPct(deep.d,1)}` : ""}.` : deep? `${deep.n} has the deepest drawdown of the six at ${enPct(deep.d,1)}.` : "";
+    out.push([s1,s2].filter(Boolean).join(" ")); }
+  // 3. 거시: 빨강·노랑 이름 + 신용 확인
+  { const R=D.macro.filter(x=>x.c==="r"), Y=D.macro.filter(x=>x.c==="y"), cr=D.macro.find(x=>x.t==="Credit"), lc=x=>(x.t==="Fed policy"? "Fed policy" : x.t==="10-year yield"? "the 10-year yield" : x.t.toLowerCase())+(x.c!=="r"? ` (${x.st.toLowerCase()})` : "");
+    const list=a=>a.length<=1? a.map(lc).join("") : a.slice(0,-1).map(lc).join(", ")+" and "+lc(a[a.length-1]);
+    let s1 = R.length? `${R.length===1? "The only red light is" : "Red lights:"} ${list(R)}${R.some(x=>x.t==="10-year yield")&&m.dgs10?.v!=null? `, now ${enNum(m.dgs10.v,2)}%` : ""}.` : Y.length? `No red lights, but ${list(Y)} ${Y.length===1?"is":"are"} yellow.` : "All five macro lights are green.";
+    if(R.length && Y.length) s1 += ` ${list(Y).replace(/^./,c=>c.toUpperCase())} ${Y.length===1?"is":"are"} yellow.`;
+    const s2 = cr? (cr.c==="g"? `Credit is calm (HY spread ${enNum(m.hy?.v,2)}%), so stress has not spread to corporate borrowing.` : `Credit is flashing ${cr.c==="r"?"red":"caution"} (HY spread ${enNum(m.hy?.v,2)}%), the light that usually confirms real stress.`) : "";
+    out.push([s1,s2].filter(Boolean).join(" ")); }
+  // 4. 심리: 공포탐욕 1주 변화 + VIX 수준 + RSI
+  { const F=E.M.fng, fd = F?.score!=null&&F?.prev_week!=null? F.score-F.prev_week : null, v=E.vix, q=S.QQQ?.rsi;
+    const s1 = fd!=null && Math.abs(fd)>=5? `Fear & Greed ${fd>0?"climbed":"fell"} from ${enNum(F.prev_week,0)} to ${enNum(F.score,0)} in a week${v!=null? `, ${(fd>0)===(v<20)? "and" : "but"} VIX at ${f(v)} is ${v>=30?"in fear territory": v>=20?"still above 20, where volatility counts as elevated": v>=15?"in its normal range":"unusually calm"}` : ""}.` : `Fear & Greed is ${enNum(F?.score,0)}${v!=null? ` and VIX is ${f(v)}`:""}.`;
+    const s2 = q==null? "" : q<=30? `Nasdaq 100 RSI at ${f(q)} is oversold: recent selling has been unusually one-sided.` : q>=70? `Nasdaq 100 RSI at ${f(q)} is overbought, which says momentum is stretched, not that a drop is due.` : `Nasdaq 100 RSI at ${f(q)} is neutral: neither oversold nor stretched.`;
+    out.push([s1,s2].filter(Boolean).join(" ")); }
+  const tags = "#stockmarket #nasdaq #sp500 #kospi #investing #marketupdate";
+  const caption = `Market snapshot · ${enDate(D.asof)} close\n\n` + out.map((t,i)=>`${i+1}/ ${t}`).join("\n\n") + `\n\nData: Yahoo Finance, FRED, CNN, AAII. Not financial advice.\n\n${tags}`;
+  return {cards:out, caption};
+}
 function shareCard(i, n, title, sub, body, asof){
   return `<article class="shc" id="sh${i}" aria-label="${esc(title)}"><div class="shin">
     <div class="shtop"><span>${esc(SHARE_TXT.brand)} · ${esc(enDate(asof))}</span><span><b>${i}</b> / ${n}</span></div>
@@ -3752,13 +3801,17 @@ function vShare(){
   const sumBody = `<ol class="shsum">${D.sum.map((t,i)=>`<li><span>0${i+1}</span><div>${esc(t)}</div></li>`).join("")}</ol>`;
   let r = "4:5"; try{ r = localStorage.getItem("share_ratio") || "4:5"; }catch(e){}
   const clean = document.body.classList.contains("share-clean");
+  const C = shareComments(D);
+  const cap = (i,t) => `<div class="shcap"><p>${esc(t)}</p><button type="button" data-copy="${i}">Copy</button></div>`;
+  window.__shareCap = [C.caption, ...C.cards];
   return `<div class="shbar" role="toolbar" aria-label="캡처 비율"><span class="lb">비율</span>${["4:5","1:1","9:16"].map(k=>`<button type="button" data-ratio="${k}" aria-pressed="${k===r}">${k}</button>`).join("")}<span class="sp"></span><button type="button" id="shclean" aria-pressed="${clean}">메뉴 숨기기</button></div>
   <p class="shnote">카드 1장씩 캡처하세요. 4:5 인스타 피드 · 1:1 X/스레드 · 9:16 스토리·쇼츠. 기준일 ${esc(D.asof)} 종가, 본 화면과 같은 판정값.</p>
+  <div class="shpost"><div class="hd"><b>게시글 캡션 (영어)</b><button type="button" data-copy="0">Copy caption</button></div><pre>${esc(C.caption)}</pre></div>
   <div class="shlist" data-r="${esc(r)}">
-    ${shareCard(1,n,"Markets today", enDate(D.asof)+" close", sumBody, D.asof)}
-    ${shareCard(2,n,"How far from the top?", "Drawdown from 5-year high", ddBody, D.asof)}
-    ${shareCard(3,n,"Macro traffic lights", "Rates · Jobs · Liquidity · Credit", mBody, D.asof)}
-    ${shareCard(4,n,"Market mood", "Volatility, sentiment and momentum", sBody, D.asof)}
+    <div class="shitem">${shareCard(1,n,"Markets today", enDate(D.asof)+" close", sumBody, D.asof)}${cap(1,C.cards[0])}</div>
+    <div class="shitem">${shareCard(2,n,"How far from the top?", "Drawdown from 5-year high", ddBody, D.asof)}${cap(2,C.cards[1])}</div>
+    <div class="shitem">${shareCard(3,n,"Macro traffic lights", "Rates · Jobs · Liquidity · Credit", mBody, D.asof)}${cap(3,C.cards[2])}</div>
+    <div class="shitem">${shareCard(4,n,"Market mood", "Volatility, sentiment and momentum", sBody, D.asof)}${cap(4,C.cards[3])}</div>
   </div>${clean? `<button type="button" class="shfloat" id="shshow">메뉴 보기</button>`:""}`;
 }
 function bindShare(){
@@ -3767,6 +3820,8 @@ function bindShare(){
   const tog = on => { document.body.classList.toggle("share-clean", on); render(); };
   const c=$("#shclean"); if(c) c.onclick=()=>tog(!document.body.classList.contains("share-clean"));
   const s=$("#shshow"); if(s) s.onclick=()=>tog(false);
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{ const t=(window.__shareCap||[])[+b.dataset.copy]||""; const old=b.textContent;
+    try{ await navigator.clipboard.writeText(t); b.textContent="Copied"; }catch(e){ b.textContent="복사 실패"; } setTimeout(()=>b.textContent=old,1400); });
 }
 
 /* ---------- 11-20 Ben: 상단 지표 → 상세 이동 + 뒤로 가기(탭·스크롤 위치) 복원 ---------- */
