@@ -583,6 +583,80 @@ td .inline input{width:78px}
 .lcx{position:relative;height:15px;margin-top:3px;font-size:11px;color:var(--ink2)}
 .lcx i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;white-space:nowrap}
 .lcx i:first-child{transform:none} .lcx i:last-child{transform:translateX(-100%)}
+/* 12-06 공유용(SNS 캡처) 탭 — 시장 상태만, 영어 라벨. 개인 매매·추천·단계·매수 지시 문구 없음 */
+body.share-mode header{display:none}
+body.share-clean nav{display:none}
+.shbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 4px}
+.shbar .lb{font-size:13px;color:var(--ink2);margin-right:2px}
+.shbar button{font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.shbar button:hover{border-color:var(--brand)}
+.shbar button:active{background:var(--brand-soft)}
+.shbar button:focus-visible,.shfloat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shbar button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.shbar .sp{flex:1}
+.shnote{font-size:12.5px;color:var(--ink2);margin:4px 0 14px}
+.shfloat{position:fixed;top:10px;right:10px;z-index:9;font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:0;background:rgba(15,61,62,.85);color:#fff;cursor:pointer;transition:opacity .15s ease}
+.shfloat:hover{opacity:.85}
+.shlist{display:flex;flex-direction:column;align-items:center;gap:28px}
+.shc{--sbg:#0f3d3e;--sink:#ffffff;--sink2:#bcd3d3;--sline:rgba(255,255,255,.14);--sacc:#f4b37a;
+  container-type:inline-size;width:min(100%,460px);aspect-ratio:4/5;background:var(--sbg);color:var(--sink);border-radius:14px;overflow:hidden;
+  font-family:"Inter","Noto Sans KR",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;scroll-margin-top:60px}
+.shlist[data-r="1:1"] .shc{aspect-ratio:1/1}
+.shlist[data-r="9:16"] .shc{aspect-ratio:9/16}
+.shlist[data-r="9:16"] .shbody{gap:4.5cqw}
+.shlist[data-r="9:16"] .shml{padding:3.4cqw 0}
+.shin{height:100%;display:flex;flex-direction:column;padding:6.5cqw 6.5cqw 5cqw}
+.shtop{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;font-size:2.9cqw;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase;color:var(--sink2);font-weight:600}
+.shtop b{color:var(--sacc);font-weight:700}
+.shh{font-size:7.4cqw;line-height:1.12;font-weight:700;letter-spacing:-.02em;margin:3.2cqw 0 1cqw}
+.shsub{font-size:3.4cqw;color:var(--sink2);margin:0}
+.shbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.4cqw;min-height:0;padding:3cqw 0}
+.shlist[data-r="1:1"] .shbody{gap:.8cqw;padding:1.6cqw 0}
+.shlist[data-r="1:1"] .shh{font-size:6.2cqw;margin-top:2.4cqw}
+.shlist[data-r="1:1"] .shsub{display:none}
+.shlist[data-r="1:1"] .shin{padding:5.5cqw 6cqw 4.4cqw}
+.shft{display:flex;justify-content:space-between;gap:3cqw;font-size:2.6cqw;white-space:nowrap;color:var(--sink2);border-top:1px solid var(--sline);padding-top:2.6cqw}
+.shft b{color:var(--sink);font-weight:600}
+/* 요약 3줄 */
+.shsum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4.2cqw}
+.shsum li{display:grid;grid-template-columns:7cqw 1fr;font-size:4.5cqw;line-height:1.38}
+.shsum li>span{font-size:3.4cqw;font-weight:700;color:var(--sacc);padding-top:.7cqw}
+.shlist[data-r="1:1"] .shsum{gap:2.8cqw} .shlist[data-r="1:1"] .shsum li{font-size:4.1cqw}
+/* 하락률 막대 */
+.shdd{display:grid;grid-template-columns:23cqw 1fr 13cqw;align-items:center;column-gap:2.6cqw;font-size:3.7cqw}
+.shdd .nm{font-weight:600;white-space:nowrap}
+.shdd .trk{position:relative;height:4.4cqw;background:rgba(255,255,255,.08);border-radius:1cqw;overflow:hidden}
+.shdd .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:1cqw}
+.shdd .trk s{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.16)}
+.shdd .v{text-align:right;font-weight:700}
+.shax{display:grid;grid-template-columns:23cqw 1fr 13cqw;column-gap:2.6cqw;font-size:2.7cqw;color:var(--sink2)}
+.shax div{position:relative;height:3.4cqw}
+.shax i{position:absolute;transform:translateX(-50%);font-style:normal}
+.shax i:first-child{transform:none}
+/* 거시 신호등 */
+.shml{display:grid;grid-template-columns:4.2cqw 1fr auto;column-gap:3cqw;align-items:start;padding:2.1cqw 0;border-bottom:1px solid var(--sline)}
+.shml:last-child{border-bottom:0}
+.shml .lamp{width:4.2cqw;height:4.2cqw;border-radius:50%;margin-top:.5cqw}
+.shml .t{font-size:4.1cqw;font-weight:600;line-height:1.25}
+.shml .d{font-size:3cqw;color:var(--sink2);margin-top:.4cqw;line-height:1.35}
+.shml .s{font-size:3.6cqw;font-weight:700;text-align:right;white-space:nowrap;padding-top:.3cqw}
+.shlist[data-r="1:1"] .shml{padding:1cqw 0}
+/* 심리 게이지 */
+.shg{padding:1.4cqw 0}
+.shg .row{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw}
+.shg .t{font-size:3.9cqw;font-weight:600}
+.shg .t small{font-size:2.9cqw;color:var(--sink2);font-weight:400;margin-left:1.2cqw}
+.shg .v{font-size:4.4cqw;font-weight:700;white-space:nowrap}
+.shg .v em{font-style:normal;font-size:3.2cqw;margin-left:1.6cqw}
+.shg .gt{position:relative;height:1.6cqw;border-radius:2cqw;margin:2cqw 0 .9cqw;background:rgba(255,255,255,.16)}
+.shg .gt b{position:absolute;top:50%;width:3.8cqw;height:3.8cqw;margin:-1.9cqw 0 0 -1.9cqw;border-radius:50%;box-shadow:0 0 0 .7cqw var(--sbg),0 0 0 1.1cqw rgba(255,255,255,.85)}
+.shg .gt s{position:absolute;top:-.9cqw;bottom:-.9cqw;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}
+.shg .ends{position:relative;height:3.2cqw;font-size:2.6cqw;color:var(--sink2)}
+.shlist[data-r="1:1"] .shg{padding:0} .shlist[data-r="1:1"] .shg .gt{position:relative;height:1.6cqw;border-radius:2cqw;margin:2cqw 0 .9cqw;background:rgba(255,255,255,.16)}
+.shg .ends span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.shg .ends span.el{transform:none}.shg .ends span.er{transform:translateX(-100%)}
+.shml .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shml>div{min-width:0}
 </style>
 </head>
 <body>
@@ -1699,7 +1773,7 @@ function bindTrade(){
 /* ============================================================
    렌더
    ============================================================ */
-const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"]];
+const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"],["share","공유용"]];
 const NAV_GROUP = new Set(["market","macro"]);   // 11-21 Ben: 시세·거시 점검은 글자색만 청록으로 구분
 // 탭 바 HTML. 그룹 탭은 이웃끼리 한 span으로 묶어 색만 다르게 준다(모양은 나머지 탭과 같다)
 function navHTML(view){
@@ -3598,6 +3672,103 @@ function stackTables(root){
     t.classList.add("stack");
   });
 }
+/* ============================================================
+   12-06 공유용(SNS 캡처) 탭 — 영어권 채널용. 시장 상태만 보여 준다.
+   제외: 보유·매매내역, 계좌별 추천, 금액, 레버리지 경보, 거시 단계(공격/중립/수비), 보조지표 충족 개수 등 매수 지시 문구
+   문구는 SHARE_TXT 한 곳에서 바꾼다. 판정 색은 기존 macroLights() 그대로(본 화면과 같은 값)
+   ============================================================ */
+const SHARE_HANDLE = "";   // 채널 핸들 (예: "@yourchannel"). 비어 있으면 표시 안 함
+const SHARE_DD = [["QQQ","Nasdaq 100"],["^GSPC","S&P 500"],["^KS11","KOSPI"],["^KQ11","KOSDAQ"],["BTC-USD","Bitcoin"],["GLD","Gold"]];
+const SHARE_TXT = {
+  brand:"Market Snapshot", src:"Data: Yahoo · FRED · CNN · AAII", nfa:"Not financial advice",
+  rate:{"긴급 인하":"Emergency cut","인상기":"Hiking","침체형 인하":"Recession cut","인하기":"Cutting","고점 동결":"Hold at peak","동결":"On hold"},
+  t10:{"안정":"Low","보통":"Normal","주의":"Elevated","경고 (5%↑)":"High (5%+)","위험 (5.5%↑)":"Very high"},
+  emp:{"양호":"Healthy","둔화":"Cooling","침체 신호":"Recession signal"},
+  cred:{"위기 (≥6%)":"Crisis","경계":"Stressed","주의":"Watch","안정":"Calm"},
+};
+const SH_COL = {g:"#3ecf8e", y:"#f5c02e", r:"#ff6b5e", n:"#8a9a9a"};
+const enNum = (v,d=1) => v==null||isNaN(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const enPct = (v,d=1) => v==null||isNaN(v) ? "–" : (v>0?"+":v<0?"−":"") + enNum(Math.abs(v),d) + "%";
+const enDate = s => { if(!s) return "–"; const d=new Date(s.slice(0,10)+"T12:00:00Z"); return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}); };
+function shareData(){
+  const S=E.S, m=E.M.macro||{};
+  const dd = SHARE_DD.map(([t,n])=>{ const s=S[t]; const d=s? (s.dd5y ?? s.dd_ath ?? s.dd52) : null; return d==null? null : {t,n,d,chg:s.chg,date:s.date}; }).filter(Boolean);
+  const asof = ["QQQ","^GSPC"].map(t=>S[t]?.date).filter(Boolean).sort().pop() || (E.M.generated||"").slice(0,10);
+  // 거시 신호등: 본 화면 macroLights() 결과를 영어로 옮김 (판정 로직 재사용, 표시 색 기준)
+  const LL = Object.fromEntries(E.L.map(l=>[l.t,l]));
+  const tr = (map,st) => st==="데이터 대기"? "Awaiting data" : (map[st] || st);
+  const rc=LL["금리 사이클"], ty=LL["장기금리 (미 10년물)"], em=LL["고용"], lq=LL["유동성"], cr=LL["신용"];
+  const nl=m.netliq, ic=m.icsa?.avg4 ?? m.icsa?.v, si=m.sofr_iorb;
+  const lqSt = !lq||lq.st==="데이터 대기"? "Awaiting data" : /(\d+)주 연속 감소/.test(lq.st)? `Down ${RegExp.$1} wks straight` : lq.st==="단기 압력"? "Funding stress" : lq.st==="4주 감소"? "Shrinking (4 wks)" : lq.st==="증가"? "Expanding" : lq.st;
+  const sp=m.dgs10?.spark||[], t6=sp.length>126? sp[sp.length-127] : null, d6=m.dgs10?.v!=null&&t6!=null? m.dgs10.v-t6 : null;
+  const macro = [
+    {t:"Fed policy", c:rc?.c||"n", st:tr(SHARE_TXT.rate,rc?.st), d:`Upper bound ${enNum(m.fedu?.v,2)}% · 2Y ${enNum(m.dgs2?.v,2)}%`},
+    {t:"10-year yield", c:ty?.c||"n", st:tr(SHARE_TXT.t10,ty?.st), d:`${enNum(m.dgs10?.v,2)}%${d6!=null? ` · 6-mo ${d6>=0?"+":"−"}${enNum(Math.abs(d6),2)} pts`:""}`},
+    {t:"Jobs", c:em?.c||"n", st:tr(SHARE_TXT.emp,em?.st), d:`Unemployment ${enNum(m.unrate?.v,1)}%${ic!=null? ` · Claims ${enNum(ic/1000,0)}K`:""}`},
+    {t:"Liquidity", c:lq?.c||"n", st:lqSt, d: nl?.v!=null? `Net $${enNum(nl.v/1000,2)}T · 4-wk ${nl.chg4w>=0?"+":"−"}$${enNum(Math.abs(nl.chg4w),0)}B` : "Fed balance sheet − TGA − RRP"},
+    {t:"Credit", c:cr?.c||"n", st:tr(SHARE_TXT.cred,cr?.st), d:`HY spread ${enNum(m.hy?.v,2)}%${m.hy?.chg4w!=null? ` · 4-wk ${m.hy.chg4w>=0?"+":"−"}${enNum(Math.abs(m.hy.chg4w),2)} pts`:""}`},
+  ];
+  // 심리 지표
+  const fngR = s => s==null? "" : s<25? "Extreme fear" : s<45? "Fear" : s<=55? "Neutral" : s<=75? "Greed" : "Extreme greed";
+  const vixR = v => v==null? "" : v>=30? "Fear" : v>=20? "Elevated" : v>=15? "Normal" : "Calm";
+  const rsiR = v => v==null? "" : v<=30? "Oversold" : v>=70? "Overbought" : "Neutral";
+  const q=S.QQQ||{}, sp5=S["^GSPC"]||{}, aa=E.M.sentiment?.aaii, F=E.M.fng;
+  const sent = [
+    {t:"VIX", sub:"S&P 500 volatility", v:E.vix, txt:enNum(E.vix,1), r:vixR(E.vix), c:E.vix>=30?"r":E.vix>=20?"y":"g", lo:10, hi:50, ticks:[[20,"20"],[30,"30 fear"]], ends:["10","50"]},
+    {t:"Fear & Greed", sub:F?.prev_week!=null? `CNN · 1 wk ago ${enNum(F.prev_week,0)}`:"CNN", v:E.fng, txt:enNum(E.fng,0), r:fngR(E.fng), c:E.fng==null?"n":E.fng<25||E.fng>75?"r":E.fng<45||E.fng>55?"y":"g", lo:0, hi:100, ticks:[[25,"25"],[50,"50"],[75,"75"]], ends:["0 fear","100 greed"]},
+    {t:"Nasdaq 100 RSI", sub:`14d · S&P 500 ${enNum(sp5.rsi,1)}`, v:q.rsi, txt:enNum(q.rsi,1), r:rsiR(q.rsi), c:q.rsi==null?"n":q.rsi<=30||q.rsi>=70?"r":"g", lo:0, hi:100, ticks:[[30,"30 oversold"],[70,"70 overbought"]], ends:["",""]},
+    aa? {t:"AAII bull − bear", sub:`Bulls ${enNum(aa.bull,0)}% · Bears ${enNum(aa.bear,0)}%`, v:aa.value, txt:(aa.value>0?"+":aa.value<0?"−":"")+enNum(Math.abs(aa.value),1), r:aa.value<=-20?"Bearish":aa.value>=20?"Bullish":"Mixed", c:Math.abs(aa.value)>=20?"y":"g", lo:-50, hi:50, ticks:[[0,"0"]], ends:["−50 bearish","+50 bullish"]} : null,
+  ].filter(Boolean);
+  // 요약 3줄 (사실만, 지시 문구 없음)
+  const g = t => dd.find(x=>x.t===t);
+  const mv = (t,n) => { const s=S[t]; return s?.chg!=null? `${n} ${enPct(s.chg,1)}` : null; };
+  const us=[mv("QQQ","Nasdaq 100"),mv("^GSPC","S&P 500")].filter(Boolean), kr=[mv("^KS11","KOSPI"),mv("^KQ11","KOSDAQ")].filter(Boolean);
+  const l1 = [us.length? "US: "+us.join(", ") : "", kr.length? "Korea: "+kr.join(", ") : ""].filter(Boolean).join(". ") + ".";
+  const deep = dd.slice().sort((a,b)=>a.d-b.d)[0], nq=g("QQQ");
+  const l2 = nq? `Nasdaq 100 sits ${enNum(-nq.d,1)}% below its 5-year high` + (deep && deep.t!=="QQQ"? `; ${deep.n} is the deepest at ${enPct(deep.d,1)}.` : ", the deepest of the six.") : deep? `${deep.n} is the deepest at ${enPct(deep.d,1)} from its 5-year high.` : "";
+  const red = macro.filter(x=>x.c==="r").map(x=>x.t.toLowerCase()), l3 = `VIX ${enNum(E.vix,1)} (${vixR(E.vix).toLowerCase()}), Fear & Greed ${enNum(E.fng,0)} (${fngR(E.fng).toLowerCase()}). ` + (red.length? `Macro red flags: ${red.join(", ")}.` : "No red macro lights.");
+  return {dd, asof, macro, sent, sum:[l1,l2,l3]};
+}
+function shareCard(i, n, title, sub, body, asof){
+  return `<article class="shc" id="sh${i}" aria-label="${esc(title)}"><div class="shin">
+    <div class="shtop"><span>${esc(SHARE_TXT.brand)} · ${esc(enDate(asof))}</span><span><b>${i}</b> / ${n}</span></div>
+    <div class="shh">${title}</div>${sub? `<p class="shsub">${sub}</p>`:""}
+    <div class="shbody">${body}</div>
+    <div class="shft"><span>${esc(SHARE_TXT.src)}</span><b>${SHARE_HANDLE? esc(SHARE_HANDLE) : esc(SHARE_TXT.nfa)}</b></div>
+  </div></article>`;
+}
+function vShare(){
+  const D = shareData(), n = 4;
+  const ddMax = Math.max(60, Math.ceil(-Math.min(...D.dd.map(r=>r.d))/10)*10), X = v => Math.min(100, -v/ddMax*100);
+  const ddFill = d => d<=-30? "#ff6b5e" : d<=-10? "#f5c02e" : "#3ecf8e";
+  const tk = []; for(let v=-10; v>-ddMax; v-=10) tk.push(v);
+  const ddBody = D.dd.map(r=>`<div class="shdd" role="img" aria-label="${esc(r.n)} ${enNum(r.d,1)}% from 5-year high"><span class="nm">${esc(r.n)}</span><div class="trk"><i style="width:${Math.max(1.5,X(r.d))}%;background:${ddFill(r.d)}"></i>${tk.map(v=>`<s style="left:${X(v)}%"></s>`).join("")}</div><span class="v" style="color:${ddFill(r.d)}">${enPct(r.d,1)}</span></div>`).join("")
+    + `<div class="shax"><span></span><div>${[0,...tk.filter(v=>v%20===0 && v>-ddMax+10),-ddMax].map(v=>`<i style="left:${X(v)}%">${v===0?"0":"−"+(-v)}%</i>`).join("")}</div><span></span></div>`;
+  const mBody = D.macro.map(x=>`<div class="shml"><span class="lamp" style="background:${SH_COL[x.c]}"></span><div><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div></div><span class="s" style="color:${SH_COL[x.c]}">${esc(x.st)}</span></div>`).join("")
+    ;
+  const gp = (x,v) => Math.max(0, Math.min(100, (v-x.lo)/(x.hi-x.lo)*100));
+  const sBody = D.sent.map(x=>`<div class="shg"><div class="row"><span class="t">${esc(x.t)}<small>${esc(x.sub)}</small></span><span class="v">${esc(x.txt)}<em style="color:${SH_COL[x.c]}">${esc(x.r)}</em></span></div>
+    <div class="gt">${x.ticks.map(([v])=>`<s style="left:${gp(x,v)}%"></s>`).join("")}${x.v!=null? `<b style="left:${gp(x,x.v)}%;background:${SH_COL[x.c]}"></b>`:""}</div><div class="ends"><span class="el" style="left:0">${esc(x.ends[0])}</span>${x.ticks.map(([v,l])=>`<span style="left:${gp(x,v)}%">${esc(l)}</span>`).join("")}<span class="er" style="left:100%">${esc(x.ends[1])}</span></div></div>`).join("");
+  const sumBody = `<ol class="shsum">${D.sum.map((t,i)=>`<li><span>0${i+1}</span><div>${esc(t)}</div></li>`).join("")}</ol>`;
+  let r = "4:5"; try{ r = localStorage.getItem("share_ratio") || "4:5"; }catch(e){}
+  const clean = document.body.classList.contains("share-clean");
+  return `<div class="shbar" role="toolbar" aria-label="캡처 비율"><span class="lb">비율</span>${["4:5","1:1","9:16"].map(k=>`<button type="button" data-ratio="${k}" aria-pressed="${k===r}">${k}</button>`).join("")}<span class="sp"></span><button type="button" id="shclean" aria-pressed="${clean}">메뉴 숨기기</button></div>
+  <p class="shnote">카드 1장씩 캡처하세요. 4:5 인스타 피드 · 1:1 X/스레드 · 9:16 스토리·쇼츠. 기준일 ${esc(D.asof)} 종가, 본 화면과 같은 판정값.</p>
+  <div class="shlist" data-r="${esc(r)}">
+    ${shareCard(1,n,"Markets today", enDate(D.asof)+" close", sumBody, D.asof)}
+    ${shareCard(2,n,"How far from the top?", "Drawdown from 5-year high", ddBody, D.asof)}
+    ${shareCard(3,n,"Macro traffic lights", "Rates · Jobs · Liquidity · Credit", mBody, D.asof)}
+    ${shareCard(4,n,"Market mood", "Volatility, sentiment and momentum", sBody, D.asof)}
+  </div>${clean? `<button type="button" class="shfloat" id="shshow">메뉴 보기</button>`:""}`;
+}
+function bindShare(){
+  document.querySelectorAll(".shbar [data-ratio]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("share_ratio", b.dataset.ratio); }catch(e){}
+    $(".shlist").dataset.r = b.dataset.ratio; document.querySelectorAll(".shbar [data-ratio]").forEach(x=>x.setAttribute("aria-pressed", x===b)); });
+  const tog = on => { document.body.classList.toggle("share-clean", on); render(); };
+  const c=$("#shclean"); if(c) c.onclick=()=>tog(!document.body.classList.contains("share-clean"));
+  const s=$("#shshow"); if(s) s.onclick=()=>tog(false);
+}
+
 /* ---------- 11-20 Ben: 상단 지표 → 상세 이동 + 뒤로 가기(탭·스크롤 위치) 복원 ---------- */
 const METRICS = {
   stage:{view:"macro", id:"m_stage"},      // 거시 단계 → 거시 점검 · 거시 신호등(4단계·신호등)
@@ -3663,11 +3834,14 @@ function render(){
   renderedView = view;
   if(view!==h && location.hash) history.replaceState(null,"",location.pathname+location.search+"#"+view);   // 없어진 탭 주소(#settings 등) 정리
   $("#nav").innerHTML = navHTML(view);
-  const fn = {today:vToday, plan:vPlan, trade:vTrade, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules}[view];
+  const fn = {today:vToday, plan:vPlan, trade:vTrade, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules, share:vShare}[view];
+  document.body.classList.toggle("share-mode", view==="share");
+  if(view!=="share") document.body.classList.remove("share-clean");
   try{ $("#app").innerHTML = fn() + footer(); }catch(err){ $("#app").innerHTML = `<div class="alert bad">화면 계산 오류: ${esc(err.message)}</div>`; console.error(err); }
   stackTables($("#app"));
   if(view==="plan") bindPlan();
   if(view==="market") bindMarket();
+  if(view==="share") bindShare();
   if(view==="trade"){ bindTrade(); bindOversold(); }
   if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); const k=$("#kru"); if(k) krUsRateChart(k,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
   document.querySelectorAll("[data-chart]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openChart(b.dataset.chart); });   // 시세 표는 줄 전체를 눌러도 열림
