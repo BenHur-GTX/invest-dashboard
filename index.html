@@ -819,8 +819,8 @@ function jordanWait(ix){
     upStreak: ix.minus3_up_streak || 0, vix: ix.minus3_vix,
   };
 }
-// 대기 상태 짧은 표기: 남은 거래일 / 조기 복귀 / 종료
-const jordanDday = jw => jw.active ? `${jw.remaining}거래일 남음` : jw.early ? "조기 복귀 — 재매수 구간" : "대기 종료 — 재매수 구간";
+// 대기 상태 짧은 표기: 남은 거래일 / 조기 복귀 / 만료
+const jordanDday = jw => jw.active ? `${jw.remaining}거래일 남음` : jw.early ? "조기 복귀 — 재매수 구간" : "만료 — 재매수 구간";
 
 function engine(D){
   const M = D.market, S = M.symbols, H = D.H;
@@ -1994,7 +1994,7 @@ function vToday(){
   const jx = E.S["^IXIC"];
   const jw = jordanWait(jx);
   // 12-11 Ben: 고정 설명 아래에 현재 대기 상태(리셋 기준일·회차·남은 거래일)를 붙인다
-  const jrWait = jw?.show? `<div class="alert ${jw.panic?"bad":""}" style="margin:10px 0 0"><b>현재 대기 상태</b>: ${jw.total}거래일 대기 중 (${jw.n}회차 누적) · <b>${jordanDday(jw)}</b> (최근 ${jw.latest}${jw.latestChg!=null? ` ${pct(jw.latestChg)}`: ""} 발생으로 리셋, ${jw.elapsed}일 경과)
+  const jrWait = jw?.show? `<div class="alert ${jw.panic?"bad":""}" style="margin:10px 0 0"><b>현재 대기 상태</b>: ${jw.total}거래일 대기${jw.active? " 중": ""} (${jw.n}회차 누적) · <b>${jordanDday(jw)}</b> (최근 ${jw.latest}${jw.latestChg!=null? ` ${pct(jw.latestChg)}`: ""} 발생으로 리셋, ${jw.elapsed}일 경과)
     <div class="muted" style="margin-top:4px">하락일: ${jw.labels.join(" → ")} · 조기 복귀 조건: 8일 연속 상승 ${jw.upStreak}/8 또는 VIX ≤ 15${jw.vix!=null? ` (현재 ${num(jw.vix,1)})`: ""}${jw.early? " — <b>조기 복귀 충족</b>": ""}</div></div>` : "";
   const jrBox = ((jx?.chg!=null && jx.chg<=-3) || jw?.show)
     ? `<h2>조던 룰 · 말뚝박기</h2>
