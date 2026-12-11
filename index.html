@@ -497,6 +497,38 @@ td .inline input{width:78px}
 .gseg span.on.g{background:var(--ok)} .gseg span.on.y{background:#d99a00} .gseg span.on.r{background:var(--bad)}
 .gsegl{display:flex;gap:3px;font-size:11px;color:var(--ink2)} .gsegl i{flex:1;font-style:normal;text-align:center} .gsegl i.on{color:var(--ink);font-weight:700}
 .gzrow .d{font-size:12px;color:var(--ink2);margin-top:2px}
+/* 12-11 Ben: 조던 룰 · 말뚝박기 위젯 — 카운트다운·회차·조기 복귀 조건을 그림으로 (오늘 탭) */
+.jr{padding:12px 14px 10px}
+.jrhd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.jrhd .jt{font-size:14px;font-weight:700} .jrhd .jt .muted{font-weight:400;font-size:12px}
+.jrhd .jdday{margin-left:auto;font-size:20px;font-weight:800;line-height:1.2;color:var(--bad);white-space:nowrap}
+.jrhd .jdday.ok{color:var(--ok)}
+.jrbarw{position:relative;margin:30px 2px 8px}
+.jrbar{position:relative;height:12px;border-radius:6px;background:#ece9e2}
+.jrbar .f{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#a9c2bb,var(--brand))}
+.jrbar .f.ok{background:var(--ok)}
+.jrbar .mk{position:absolute;top:-5px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.jrbarw .ml{position:absolute;top:-23px;font-size:11px;font-weight:700;color:var(--brand);white-space:nowrap}
+.jrbarw .ml.lo{left:0}
+.jrscale{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--ink2)}
+.jrscale span:nth-child(2){color:var(--ink)} .jrscale b{font-variant-numeric:tabular-nums}
+.jrgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:10px}
+.jrcell{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.jrk{font-size:12px;font-weight:700;color:var(--ink)} .jrk .muted{font-weight:400;font-size:11.5px}
+.jrcond{margin-top:8px}
+.jl{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink2)}
+.jl b{margin-left:auto;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums} .jl b.g{color:var(--ok)}
+.jr .gseg{margin:7px 0 2px} .jr .gsegl i{font-size:10.5px;line-height:1.3;padding:0 1px}
+.jrall{font-size:10.5px;color:var(--ink2);margin-top:3px}
+.jrv{position:relative;height:10px;border-radius:5px;background:#ece9e2;margin:7px 0 0}
+.jrv .z{position:absolute;left:0;top:0;bottom:0;border-radius:5px 0 0 5px;background:#cfe6d9}
+.jrv .m{position:absolute;top:-3px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.jrt{position:relative;height:14px;font-size:10.5px;color:var(--ink2)}
+.jrt i{position:absolute;top:0;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+.jrt i:first-child{left:0;transform:none} .jrt i:last-child{left:100%;transform:translateX(-100%)} .jrt .z15{color:var(--ok);font-weight:700}
+.jrnote{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;word-break:keep-all}
+.jrnote b{color:var(--ink);font-weight:700}
+@media (max-width:640px){.jrgrid{grid-template-columns:1fr}.jrhd .jdday{font-size:18px}}
 .msum{display:flex;align-items:center;gap:14px;padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .tlamp{display:flex;flex-direction:column;gap:4px;background:#2b2a27;padding:6px;border-radius:10px;flex:none}
 .tlamp i{width:18px;height:18px;border-radius:50%;background:#4a4843}
@@ -821,6 +853,58 @@ function jordanWait(ix){
 }
 // 대기 상태 짧은 표기: 남은 거래일 / 조기 복귀 / 만료
 const jordanDday = jw => jw.active ? `${jw.remaining}거래일 남음` : jw.early ? "조기 복귀 — 재매수 구간" : "만료 — 재매수 구간";
+
+/* 12-11 Ben: 조던 룰 · 말뚝박기 위젯. 헤더·카운트다운·회차·조기 복귀 조건을 그림으로 보여주고
+   원조 룰 설명은 아래 muted로 내린다. jordanWait()의 필드만 쓴다. */
+function jordanWidget(jw, note){
+  if(!jw) return "";
+  const cp = p => Math.max(0, Math.min(100, p));
+  const pos = cp(jw.total > 0 ? jw.elapsed / jw.total * 100 : 0);
+  const fillP = jw.early || jw.done ? 100 : pos;
+  const dday = jw.active ? `${jw.remaining}거래일 남음` : jw.early ? "조기 복귀" : "만료";
+  const resetLb = `${jw.labels[jw.labels.length-1] || jw.latest}${jw.latestChg!=null ? " " + pct(jw.latestChg) : ""} 리셋`;
+  const segs = [0,1,2,3].map(i => `<span class="${jw.n>i ? "on r" : ""}"></span>`).join("");
+  const segLb = [0,1,2,3].map(i => {
+    const on = jw.n > i, txt = i===3 ? `${Math.max(4, jw.n)}회·공황(42일)` : (jw.labels[i] || `${i+1}회`);
+    return `<i class="${on ? "on" : ""}">${esc(txt)}</i>`;
+  }).join("");
+  const steps = Array.from({length:8}, (_,i)=>`<span class="${i<jw.upStreak ? "on g" : ""}"></span>`).join("");
+  const VMIN = 10, VMAX = 40, zP = cp((15-VMIN)/(VMAX-VMIN)*100);
+  const vP = jw.vix!=null ? cp((jw.vix-VMIN)/(VMAX-VMIN)*100) : null;
+  return `<h2>조던 룰 · 말뚝박기</h2>
+  <div class="panel jr">
+    <div class="jrhd">
+      <div class="jt">${jw.total}거래일 대기${jw.active? " 중":""}${jw.panic? " · 공황":""} <span class="muted">· ${jw.n}회차 누적</span></div>
+      <div class="jdday${jw.active? "":" ok"}">${dday}</div>
+    </div>
+    <div class="jrbarw">
+      <div class="ml lo">${esc(resetLb)}</div>
+      <div class="jrbar"><i class="f${jw.early||jw.done? " ok":""}" style="width:${fillP.toFixed(1)}%"></i>${jw.active? `<s class="mk" style="left:${pos.toFixed(1)}%"></s>`:""}</div>
+      <div class="jrscale"><span>0일</span><span><b>${jw.elapsed}</b>일 경과${jw.active? ` · <b>${jw.remaining}</b>일 남음` : jw.early? " · 조기 복귀 조건 충족" : " · 대기 만료"}</span><span>${jw.total}거래일</span></div>
+    </div>
+    <div class="jrgrid">
+      <div class="jrcell">
+        <div class="jrk">누적 하락 회차 <span class="muted">· 23거래일 안 4회면 42거래일</span></div>
+        <div class="gseg">${segs}</div>
+        <div class="gsegl">${segLb}</div>
+        ${jw.labels.length>3? `<div class="jrall">하락일: ${esc(jw.labels.join(" → "))}</div>`:""}
+      </div>
+      <div class="jrcell">
+        <div class="jrk">조기 복귀 조건 <span class="muted">· 하나만 충족해도 종료</span></div>
+        <div class="jrcond">
+          <div class="jl"><span>8일 연속 상승</span><b>${jw.upStreak}/8</b></div>
+          <div class="gseg">${steps}</div>
+        </div>
+        <div class="jrcond">
+          <div class="jl"><span>VIX ≤ 15</span><b class="${jw.vix!=null && jw.vix<=15? "g":""}">${jw.vix!=null? num(jw.vix,1) : "–"}</b></div>
+          <div class="jrv"><i class="z" style="width:${zP.toFixed(1)}%"></i>${vP!=null? `<s class="m" style="left:${vP.toFixed(1)}%"></s>`:""}</div>
+          <div class="jrt"><i>10</i><i class="z15" style="left:${zP.toFixed(1)}%">15</i><i>40</i></div>
+        </div>
+      </div>
+    </div>
+    ${note || ""}
+  </div>`;
+}
 
 function engine(D){
   const M = D.market, S = M.symbols, H = D.H;
@@ -1993,12 +2077,12 @@ function vToday(){
   // 바로 오던 것을 맨 끝으로).
   const jx = E.S["^IXIC"];
   const jw = jordanWait(jx);
-  // 12-11 Ben: 고정 설명 아래에 현재 대기 상태(리셋 기준일·회차·남은 거래일)를 붙인다
-  const jrWait = jw?.show? `<div class="alert ${jw.panic?"bad":""}" style="margin:10px 0 0"><b>현재 대기 상태</b>: ${jw.total}거래일 대기${jw.active? " 중": ""} (${jw.n}회차 누적) · <b>${jordanDday(jw)}</b> (최근 ${jw.latest}${jw.latestChg!=null? ` ${pct(jw.latestChg)}`: ""} 발생으로 리셋, ${jw.elapsed}일 경과)
-    <div class="muted" style="margin-top:4px">하락일: ${jw.labels.join(" → ")} · 조기 복귀 조건: 8일 연속 상승 ${jw.upStreak}/8 또는 VIX ≤ 15${jw.vix!=null? ` (현재 ${num(jw.vix,1)})`: ""}${jw.early? " — <b>조기 복귀 충족</b>": ""}</div></div>` : "";
+  // 12-11 Ben: 글 설명은 위젯 아래 muted로 내리고, 현황(헤더·카운트다운·회차·조기 복귀)을 그림으로 먼저 보여준다
+  const jrNote = `<p class="muted jrnote"><b>원조 조던 룰</b> −3% 마감 뒤 23거래일 대기(23일 내 4회면 42거래일), 8일 연속 상승·VIX ≤15면 조기 복귀. 대기 중 −3%가 또 나오면 그날부터 다시 23거래일을 셉니다.<br><b>말뚝박기</b>(업그레이드) 전량 현금 대기 대신 고점 대비 −5%마다 10%씩 분할 매수(제로금리 −2.5%마다), 2구간 상승(V자) 시 재진입.</p>`;
   const jrBox = ((jx?.chg!=null && jx.chg<=-3) || jw?.show)
-    ? `<h2>조던 룰 · 말뚝박기</h2>
-  <div class="panel"><p style="margin-top:0"><b>원조 조던 룰</b> −3% 마감 뒤 23거래일 대기(23일 내 4회면 42거래일), 8일 연속 상승·VIX ≤15면 조기 복귀. 대기 중 −3%가 또 나오면 그날부터 다시 23거래일을 셉니다.<br><b>말뚝박기</b>(업그레이드) 전량 현금 대기 대신 고점 대비 −5%마다 10%씩 분할 매수(제로금리 −2.5%마다), 2구간 상승(V자) 시 재진입.</p>${jrWait}</div>`
+    ? (jw ? jordanWidget(jw, jrNote)
+      : `<h2>조던 룰 · 말뚝박기</h2>
+  <div class="panel"><div class="alert bad" style="margin:0"><b>나스닥 ${pct(jx.chg)}</b> — -3% 룰 발생. 장투는 매도하지 않음. 스윙 레버리지 신규 비중 절반, 현금은 보조지표 확인 후 분할.</div>${jrNote}</div>`)
     : "";
   return `
   ${E.M.snapshot? `<div class="alert info">${esc(E.M.snapshot_note)}</div>`:""}
