@@ -800,6 +800,28 @@ async function load(){
 /* ============================================================
    엔진: 시장 상태, 신호등, 추천
    ============================================================ */
+/* 12-11 Ben: 조던 -3% 룰 대기 현황. 대기는 최근 -3% 마감일부터 다시 23거래일(회차 4 이상이면 공황 42거래일).
+   elapsed = 최근 -3%일 이후 지난 거래일(당일 0). build_data.py의 minus3_cycle과 같은 규칙. */
+function jordanWait(ix){
+  if(!ix || !(ix.minus3_23d>=1)) return null;
+  const dates = ix.minus3_dates || [];
+  const total = ix.minus3_wait_total || 23;
+  const elapsed = ix.minus3_elapsed || 0;
+  const early = !!ix.minus3_early;
+  const done = elapsed >= total;
+  const remaining = !early && !done ? (ix.minus3_remaining!=null? ix.minus3_remaining : Math.max(0, total-elapsed)) : 0;
+  // 보이는 구간: 대기 중이거나, 막 끝난 뒤(동기 안내)만. 몇 달 전 -3%를 지금도 대기처럼 띄우지 않는다.
+  const show = !done || (!early ? elapsed <= total + 5 : elapsed <= 5);
+  return {
+    n: ix.minus3_23d, dates, labels: dates.map(d=>String(d).slice(5).replace("-", "/")),
+    latest: ix.minus3_latest || dates[dates.length-1] || "최근", latestChg: ix.minus3_latest_chg,
+    total, elapsed, remaining, panic: ix.minus3_23d>=4, early, done, show, active: !early && !done,
+    upStreak: ix.minus3_up_streak || 0, vix: ix.minus3_vix,
+  };
+}
+// 대기 상태 짧은 표기: 남은 거래일 / 조기 복귀 / 종료
+const jordanDday = jw => jw.active ? `${jw.remaining}거래일 남음` : jw.early ? "조기 복귀 — 재매수 구간" : "대기 종료 — 재매수 구간";
+
 function engine(D){
   const M = D.market, S = M.symbols, H = D.H;
   // 11-21 Ben: ext.json(15분 갱신)의 원/달러를 우선. 단 ext가 market.json보다 새로울 때만 — 미국 정규장에는 ext가 쉬고 update-data가 최신이다.
@@ -845,7 +867,11 @@ function engine(D){
   const ix = S["^IXIC"];
   // 11-21 Ben: 경보 카드는 간결하게. 조던 룰·말뚝박기 설명은 오늘 탭 맨 아래 설명 카드로 분리
   if(ix?.chg!=null && ix.chg<=-3) alerts.push({c:"bad", t:`<b>나스닥 ${pct(ix.chg)}</b> — -3% 룰 발생. 장투는 매도하지 않음. 스윙 레버리지 신규 비중 절반, 현금은 보조지표 확인 후 분할.`});
-  if(ix?.minus3_23d>=1) alerts.push({c: ix.minus3_23d>=4?"bad":"", t:`최근 23거래일 나스닥 -3% 하락일 <b>${ix.minus3_23d}회</b>${ix.minus3_23d>=4?" — 공황 구간(4회↑): 스윙 신규 레버리지 중단":""}${ix.minus3_dates?.length? " ("+ix.minus3_dates.join(", ")+")":""}${ix.proxy_note? " · "+esc(ix.proxy_note):""}`});
+  if(ix?.minus3_23d>=1){
+    const jw = jordanWait(ix);
+    // 12-11 Ben: 횟수만 찍던 경보를 '언제 발생으로 며칠 대기가 다시 시작됐고 며칠 남았는지'까지 표시
+    if(jw.show) alerts.push({c: jw.panic?"bad":"", t:`최근 나스닥 -3% 하락일 <b>${jw.n}회</b> (${jw.dates.join(", ")}) — ${jw.latest} 발생으로 ${jw.total}거래일 대기 ${jw.active? `리셋 (<b>${jw.remaining}거래일 남음</b> / ${jw.elapsed}일 경과)` : jordanDday(jw)}${jw.panic?" — <b>공황 구간(4회↑): 42거래일 대기 및 스윙 신규 중단</b>":""}${ix.proxy_note? " · "+esc(ix.proxy_note):""}`});
+  }
   const sx = S.SOXL;
   if(sx?.chg!=null && sx.chg<=-10) alerts.push({c:"bad", t:`<b>SOXL ${pct(sx.chg)}</b> 급락 — 스윙 단기 매수 조건(-10%) 충족. 현금의 3~5%만.`});
   if(sx?.dd52!=null && sx.dd52<=-70) alerts.push({c:"", t:`SOXL 1년 고점 대비 <b>${pct(sx.dd52,0)}</b>. 3배 반도체는 -90% 사례가 있어 1회 투입 상한을 지킬 것.`});
@@ -1378,7 +1404,7 @@ function planSwing(E){
   const ix = E.S["^IXIC"];
   const scale = E.mode.name==="수비"? 0.5 : 1;   // 11-16: 시나리오표 '거시 수비 = 1회 금액 절반'과 일치시킴
   const sig = swingSignals(E).map(s=>{ const u=(SWING_UNIT[s.m]||0.25)*scale; return {...s, unit:a.val*u, buy:`계좌 ${num(u*100,1)}% (${won(a.val*u)})`}; });
-  return {a, unit:a.val*0.25*scale, scale, panic: ix?.minus3_23d>=4, m3: ix?.chg!=null && ix.chg<=-3, sig};
+  return {a, unit:a.val*0.25*scale, scale, panic: !!(ix?.minus3_23d>=4 && ix.minus3_active!==false), m3: ix?.chg!=null && ix.chg<=-3, sig};
 }
 
 /* ---------- 오늘 주문표: IRP·스윙 ---------- */
@@ -1966,9 +1992,13 @@ function vToday(){
   // 11-22 Ben: 경보·인간지표 요약은 보조지표·조던 룰보다도 아래, 탭 맨 끝으로 이동(오늘 할 일·거시 신호등 다음에
   // 바로 오던 것을 맨 끝으로).
   const jx = E.S["^IXIC"];
-  const jrBox = (jx?.chg!=null && jx.chg<=-3) || (jx?.minus3_23d>=1)
+  const jw = jordanWait(jx);
+  // 12-11 Ben: 고정 설명 아래에 현재 대기 상태(리셋 기준일·회차·남은 거래일)를 붙인다
+  const jrWait = jw?.show? `<div class="alert ${jw.panic?"bad":""}" style="margin:10px 0 0"><b>현재 대기 상태</b>: ${jw.total}거래일 대기 중 (${jw.n}회차 누적) · <b>${jordanDday(jw)}</b> (최근 ${jw.latest}${jw.latestChg!=null? ` ${pct(jw.latestChg)}`: ""} 발생으로 리셋, ${jw.elapsed}일 경과)
+    <div class="muted" style="margin-top:4px">하락일: ${jw.labels.join(" → ")} · 조기 복귀 조건: 8일 연속 상승 ${jw.upStreak}/8 또는 VIX ≤ 15${jw.vix!=null? ` (현재 ${num(jw.vix,1)})`: ""}${jw.early? " — <b>조기 복귀 충족</b>": ""}</div></div>` : "";
+  const jrBox = ((jx?.chg!=null && jx.chg<=-3) || jw?.show)
     ? `<h2>조던 룰 · 말뚝박기</h2>
-  <div class="panel"><p style="margin-top:0"><b>원조 조던 룰</b> −3% 마감 뒤 23거래일 대기(23일 내 4회면 42거래일), 8일 연속 상승·VIX ≤15면 조기 복귀.<br><b>말뚝박기</b>(업그레이드) 전량 현금 대기 대신 고점 대비 −5%마다 10%씩 분할 매수(제로금리 −2.5%마다), 2구간 상승(V자) 시 재진입.</p></div>`
+  <div class="panel"><p style="margin-top:0"><b>원조 조던 룰</b> −3% 마감 뒤 23거래일 대기(23일 내 4회면 42거래일), 8일 연속 상승·VIX ≤15면 조기 복귀. 대기 중 −3%가 또 나오면 그날부터 다시 23거래일을 셉니다.<br><b>말뚝박기</b>(업그레이드) 전량 현금 대기 대신 고점 대비 −5%마다 10%씩 분할 매수(제로금리 −2.5%마다), 2구간 상승(V자) 시 재진입.</p>${jrWait}</div>`
     : "";
   return `
   ${E.M.snapshot? `<div class="alert info">${esc(E.M.snapshot_note)}</div>`:""}

@@ -1159,6 +1159,50 @@ def sp500_forward_pe():
             "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
+def minus3_cycle(ix_rows, vix=None):
+    """조던 -3% 룰 현재 대기 사이클 (12-11 Ben).
+
+    최근 -3% 마감일(기준일)부터 대기를 재기산한다. 기준일과 그 앞 23거래일(양 끝 포함) 안에
+    -3% 마감이 몇 번 있었는지를 회차로 세고, 회차가 4 이상이면 공황으로 보고 42거래일 대기로 늘린다.
+    elapsed = 기준일 이후 지난 거래일수(기준일 당일 0, 익영업일부터 1). remaining = 대기일수 - elapsed (최소 0).
+    원조 룰의 조기 복귀(8거래일 연속 상승 또는 VIX ≤ 15)도 함께 판정한다.
+
+    이전 구현은 '오늘 기준 최근 23거래일'을 세어서, 새 -3% 없이 날짜만 흐르면 횟수가 줄고
+    대기 중인데도 경보가 사라졌다. 기준일을 고정하면 대기 기간 내내 회차·남은 날짜가 유지된다.
+    """
+    c = [r[4] for r in ix_rows]
+    if len(c) < 2:
+        return {"minus3_23d": 0, "minus3_dates": []}
+    chg = [None] + [(c[i] / c[i - 1] - 1) * 100 for i in range(1, len(c))]
+    drops = [i for i in range(1, len(c)) if chg[i] <= -3.0]
+    if not drops:
+        return {"minus3_23d": 0, "minus3_dates": []}
+    last = drops[-1]
+    cyc = [i for i in drops if last - i < 23]
+    total = 42 if len(cyc) >= 4 else 23
+    elapsed = len(c) - 1 - last
+    up = 0
+    for i in range(len(c) - 1, last, -1):
+        if chg[i] > 0:
+            up += 1
+        else:
+            break
+    early = elapsed >= 1 and (up >= 8 or (vix is not None and vix <= 15))
+    active = elapsed < total and not early
+    return {
+        "minus3_23d": len(cyc),
+        "minus3_dates": [ix_rows[i][0] for i in cyc],
+        "minus3_latest": ix_rows[last][0],
+        "minus3_latest_chg": round(chg[last], 2),
+        "minus3_wait_total": total,
+        "minus3_elapsed": elapsed,
+        "minus3_remaining": max(0, total - elapsed) if active else 0,
+        "minus3_active": active,
+        "minus3_early": early,
+        "minus3_up_streak": up,
+    }
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -1239,10 +1283,11 @@ def main():
         pk = max(range(len(c)), key=lambda i: c[i])
         q["ath_date"] = hist["QQQ"][pk][0]
     if "^IXIC" in hist:
-        c = [r[4] for r in hist["^IXIC"]]
-        chg = [(c[i] / c[i - 1] - 1) * 100 for i in range(len(c) - 23, len(c))]
-        symbols["^IXIC"]["minus3_23d"] = sum(1 for x in chg if x <= -3)
-        symbols["^IXIC"]["minus3_dates"] = [hist["^IXIC"][len(c) - 23 + i][0] for i, x in enumerate(chg) if x <= -3]
+        # 12-11 Ben: 최근 -3% 마감일 기준으로 대기 리셋·회차·남은 거래일 계산
+        ix_last_date = hist["^IXIC"][-1][0]
+        ix_vix = symbols.get("^VIX", {}).get("price") or vix_by_date.get(ix_last_date)
+        symbols["^IXIC"].update(minus3_cycle(hist["^IXIC"], ix_vix))
+        symbols["^IXIC"]["minus3_vix"] = round(ix_vix, 2) if ix_vix else None
 
     print("prices done", len(symbols), flush=True)
     start = (now - timedelta(days=800)).strftime("%Y-%m-%d")
