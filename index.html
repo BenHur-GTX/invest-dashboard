@@ -166,6 +166,17 @@ th.sortable.on .sortbtn{color:var(--brand);font-weight:700}
 .rates>div:last-child{grid-column:1/-1}
 .rates>div{background:var(--surface);padding:12px 14px}
 .rates .k{font-size:12px;color:var(--ink2)} .rates .v{font-size:24px;font-weight:700;line-height:1.25} .rates .s{font-size:12.5px;color:var(--ink2)}
+/* 12-14 Ben: 한국 국고채 10년물 — 4% 임계·속도 카드는 한 줄 전체 */
+.rates>.kr10{grid-column:1/-1}
+.kr10hd{display:grid;grid-template-columns:1.05fr 1fr 1.15fr;gap:10px 18px;align-items:start}
+.kr10hd .k{font-size:12px;color:var(--ink2)} .kr10hd .v{font-size:24px;font-weight:700;line-height:1.25}
+.kr10hd .s{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.kr10st{display:inline-block;font-size:13px;font-weight:700}
+.kr10st.r{color:var(--bad)} .kr10st.y{color:var(--warn)} .kr10st.g{color:var(--ok)} .kr10st.n{color:var(--ink2)}
+.spd{font-weight:700} .spd.r{color:var(--bad)} .spd.y{color:var(--warn)} .spd.g{color:var(--ok)} .spd.n{color:var(--ink2)}
+.krlag{margin-top:10px;padding:8px 10px;border-radius:6px;background:#f7f6f1;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.krlag b{color:var(--ink)}
+@media (max-width:860px){.kr10hd{grid-template-columns:1fr 1fr;gap:8px 12px}.kr10hd>div:last-child{grid-column:1/-1}}
 .grade{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 4px;position:relative}
 .grade span{height:10px;display:block}
 .grade span:nth-child(1){background:#2e8b57;border-radius:99px 0 0 99px}.grade span:nth-child(2){background:#8cbf5a}.grade span:nth-child(3){background:#e0b028}.grade span:nth-child(4){background:#e07a28}.grade span:nth-child(5){background:#b42318;border-radius:0 99px 99px 0}
@@ -378,6 +389,20 @@ dialog.chartdlg.fb{position:fixed;inset:4vh 3vw auto;margin:0 auto;z-index:50;ov
 .btb.up{background:#e6f2eb;color:#1d5c3a} .btb.dn{background:#f6ece5;color:#8a4b2a} .btb.flat{background:#f0efea;color:#6b6963} .btb.new{background:var(--accent-soft);color:var(--accent)}
 .btsub{display:block;font-size:10.5px;font-weight:600;color:var(--ink2);margin-top:1px;white-space:nowrap;line-height:1.5}
 .btsub .mc{font-variant-numeric:tabular-nums;color:var(--ink)}
+/* 12-14 Ben: 차세대 주도주 스크리너 — 층 태그·점수·위험·세일 배지 */
+.moatline{font-size:13px;line-height:1.65;margin:2px 0 8px;color:var(--ink2)} .moatline b{color:var(--ink)}
+.moatseg{margin:0 0 8px;flex-wrap:wrap}
+.mtag{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;line-height:15px;white-space:nowrap}
+.mtag.t1{background:var(--brand-soft);color:var(--brand)} .mtag.t2{background:var(--accent-soft);color:var(--accent)} .mtag.t3{background:#eef0f4;color:#42506b}
+.mtier{display:block;font-size:10.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.mtbl td.mscore{white-space:nowrap}
+.msc{font-size:15px;font-weight:800;line-height:1.2}
+.msc .g{font-size:10.5px;font-weight:700;color:var(--ink2);margin-left:2px}
+.mrisk{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;line-height:15px;margin-top:2px}
+.mrisk.fail{background:#fbe3e0;color:var(--bad)} .mrisk.warn{background:#f7ecd8;color:var(--warn)} .mrisk.ok{background:#e6f2eb;color:#1d5c3a}
+.msale{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;line-height:15px;margin-top:2px;background:#f0efea;color:var(--ink2)}
+.msale.s2{background:#dcebdf;color:#14532d} .msale.s1{background:#f7ecd6;color:#8a5a00}
+.mcell{font-size:11.5px;line-height:1.4;color:var(--ink2);margin-top:2px} .mcell b{color:var(--ink);font-size:12.5px}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0}
 .steps li{position:relative;padding:10px 0 10px 36px;border-bottom:1px solid var(--line)}
 .steps li:last-child{border-bottom:0}
@@ -2778,6 +2803,61 @@ function drawPopup(key){
     const last=S2[S2.length-1][1]; tip.textContent=`${S2[i][0]} · ${fmt(S2[i][1])}${ref[i]!=null? (wk?" · 40주선 ":" · 200일선 ")+fmt(ref[i]):""}${wk&&gp[i]!=null? ` · 이격 ${pct(gp[i],1)}`:""}${rs[i]!=null? ` · RSI ${num(rs[i],0)}`:""} · 현재가 대비 ${pct((last/S2[i][1]-1)*100,1)}`; };
   svg.onpointermove=move; svg.onpointerdown=move; svg.onpointerleave=()=>{ xh.setAttribute("visibility","hidden"); tip.textContent=""; };
 }
+/* 12-14 Ben: 차세대 주도주 스크리너 — 박종훈 3대 조건(매출 성장·현금 체력·해자 마진) + Muse 제안 3층 유니버스.
+   점수는 조건별 0~2점을 100점으로 환산(매출 40 · 현금 30 · 마진 30), 체력 점수와 별개로 '세일 구간' 타이밍 배지를 따로 단다.
+   판정 규칙(적립·스윙·사다리)에는 넣지 않고, 후보를 좁혀 보는 참고 표로만 쓴다. */
+const MSTATE = {f:"all", k:"score", dir:-1};
+const MOAT_SORT = { score:r=>r.score100, rev:r=>r.rev_g, fcf:r=>r.fcf_b, gm:r=>r.gm,
+  dd:r=>r.dd52==null? null : -r.dd52, v200:r=>r.vs200==null? null : -r.vs200,
+  rsi:r=>r.rsi, timing:r=>r.timing, price:r=>r.price, mcap:r=>r.mcap_b };
+function moatScreenerHTML(){
+  const B = E.M.moat_screener;
+  if(!B || !(B.rows||[]).length) return "";
+  const C = B.counts||{};
+  const money = (v,c) => v==null? "–" : (c && c!=="USD"? esc(c)+" " : "$") + (Math.abs(v)>=1000? num(v,0) : num(v,1)) + "B";
+  const FILTERS = [["all",`전체 ${C.all||B.rows.length}`],["core",`핵심 ${C.core||0}`],["sale",`세일 ${C.sale||0}`],
+                   ["t1",`1층 ${C.tier1||0}`],["t2",`2층 ${C.tier2||0}`],["t3",`3층 ${C.tier3||0}`]];
+  const pass = r => MSTATE.f==="core"? r.score>=5 : MSTATE.f==="sale"? (r.dd52!=null && r.dd52<=-20)
+    : MSTATE.f==="t1"? r.tier===1 : MSTATE.f==="t2"? r.tier===2 : MSTATE.f==="t3"? r.tier===3 : true;
+  const list = B.rows.filter(pass);
+  const key = MOAT_SORT[MSTATE.k] || MOAT_SORT.score;
+  list.sort((a,b)=>{ const x=key(a), y=key(b); if(x==null) return 1; if(y==null) return -1; return MSTATE.dir<0? y-x : x-y; });
+  const sth=(k,label)=>{ const on=MSTATE.k===k; const arrow=on? (MSTATE.dir<0?" ▼":" ▲") : ' <span class="hint">↕</span>';
+    return `<th class="sortable${on?" on":""}"><button type="button" class="sortbtn moatsort" data-mk="${k}" aria-label="${label} 정렬">${label}${arrow}</button></th>`; };
+  const TAG={1:"t1",2:"t2",3:"t3"};
+  const RISK={fail:["탈락","fail"],warn:["주의","warn"],ok:["통과","ok"]};
+  const rowHTML = r => {
+    const nc = r.netcash_b==null? "–" : r.netcash_b>=0? `순현금 ${money(r.netcash_b,r.fcur)}` : `순부채 ${money(Math.abs(r.netcash_b),r.fcur)}`;
+    const rk=RISK[r.risk]||RISK.warn;
+    return `<tr data-chart="${esc(r.sym)}">
+      <td><button type="button" class="symbtn" data-chart="${esc(r.sym)}" aria-label="${esc(r.name)} 차트 보기"><b>${esc(r.sym)}</b> <span class="muted">${esc(r.name)}</span><span class="mtier"><span class="mtag ${TAG[r.tier]||"t2"}">${esc(r.tier_name||"")}</span> ${esc(r.tmpl||"–")}</span></button></td>
+      <td class="mscore"><div class="msc">${num(r.score100,0)}<span class="g">${esc(r.grade||"")}</span></div><span class="mrisk ${rk[1]}" title="현금 생존 필터: 적자이면서 순현금 부족이면 탈락, 하나만 걸리면 주의">${rk[0]}</span></td>
+      <td>${cpct(r.rev_g,1)}</td>
+      <td><div class="mcell"><b>${money(r.fcf_b,r.fcur)}</b><br>${nc}</div></td>
+      <td><div class="mcell">GM ${num(r.gm,0)}%<br>영업 ${num(r.om,0)}%</div></td>
+      <td>${ddCell(r.dd52)}<div class="mcell">200일 ${pct(r.vs200,1)}</div>${r.timing>=1? `<span class="msale ${r.timing>=2?"s2":"s1"}">${r.timing>=2? "세일 찬스":"관찰"}</span>`:""}</td>
+      <td>${rsiChip(r.rsi)}</td>
+      <td class="px">${r.price==null? "–" : "$"+num(r.price,2)}</td></tr>`;
+  };
+  const gaps = B.rows.filter(r=>r.unknown).map(r=>r.sym);
+  return `<h3>차세대 주도주 스크리너 <span class="muted">3대 조건</span></h3>
+  <p class="btline"><span class="muted">야후 파이낸스 재무·시세 · ${esc(B.asof||"")} 기준 · 하루 1회 갱신${B.stale? " · 지난 값":""}</span></p>
+  <p class="moatline">① 고객·매출 20%↑ <b>40점</b> → ② FCF·순현금 체력 <b>30점</b> → ③ 해자 마진 <b>30점</b> = <b>100점</b>. 적자에 순현금까지 부족하면 하드 필터 <b>탈락</b>.</p>
+  <div class="seg moatseg" role="group" aria-label="주도주 필터">${FILTERS.map(([k,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MSTATE.f===k}">${l}</button>`).join("")}</div>
+  <div class="tbl"><table class="mtbl mootbl">
+    <tr><th>종목</th><th>점수</th>${sth("rev","매출성장")}${sth("fcf","FCF·현금")}${sth("gm","마진")}${sth("dd","고점대비")}${sth("rsi","RSI")}<th>현재가</th></tr>
+    ${list.map(rowHTML).join("")||'<tr><td colspan="8" class="muted">이 필터에 맞는 종목이 없습니다.</td></tr>'}
+  </table></div>
+  <p class="note" style="margin-top:6px">${list.length}종목 표시 · 세일 찬스 ${C.timing2||0} · 탈락 ${C.fail||0}${gaps.length? ` · 재무 결측: ${gaps.map(esc).join(", ")}`:""}</p>
+  <details class="mexp sm"><summary>스크리너 기준 설명 보기</summary>
+    <p><b>3층 유니버스</b> — 1층 지수 핵심(S&amp;P500·나스닥100 대형)은 애플처럼 이미 큰 회사가 다시 성장하는지, 2층 지수 도전(중형·편입 전)은 아마존처럼 지수에 들어가기 전 가속하는지, 3층 지수 밖 혁신(소형·신규상장·성장주)은 넷플릭스처럼 크게 빠진 뒤에도 성장이 남아 있는지를 봅니다. 층 구분은 2026-12 기준 지수 편입·시총을 함께 본 분류입니다.</p>
+    <p><b>점수(100점)</b> — 매출 성장 40점(20%↑ 20점·30%↑ 40점), 현금 30점(FCF 흑자 15점 + 현금 ≥ 부채 15점), 해자 30점(매출총이익률 50%↑·영업이익률 0%↑ 15점, 70%·15%↑ 30점). 세 조건 모두 만점이면 100점입니다.</p>
+    <p><b>하드 필터</b> — 적자(FCF 또는 영업이익률 마이너스)이면서 현금이 부채보다 적으면 <b>탈락</b>, 둘 중 하나만 걸리면 <b>주의</b>입니다. 돈이 마르면 성장도 멈추기 때문에 점수와 별개로 먼저 봅니다.</p>
+    <p><b>세일 구간</b> — 52주 고점 대비 낙폭 −20%↓, RSI 40↓, 200일선 −10%↓ 중 2개 이상이면 관찰, 3개 또는 −30%↓에 RSI·200일선이 같이 눌리면 세일 찬스입니다. 기업 체력(점수)과 진입 자리(타이밍)는 따로 봅니다.</p>
+    <p>재무는 야후 파이낸스 분기·연간 집계(최대 1일 지연)이고, TSMC처럼 재무제표 통화가 다른 회사는 그 통화로 표시합니다. 점수는 참고용이며 매수 신호·적립 규칙에 넣지 않습니다.</p>
+  </details>`;
+}
+
 function vMarket(){
   const S=E.S; const groups={};
   for(const [t,s] of Object.entries(S)){ (groups[s.group]=groups[s.group]||[]).push([t,s]); }
@@ -2826,7 +2906,7 @@ function vMarket(){
   ${summary}
   <h3 class="sumh">전체 시세</h3>
   <div class="lgd mlgd"><span class="lc buy">매수 후보 줄</span><span class="lc hot">과열 줄</span><span><b class="up">빨강</b> 상승 · <b class="dn">파랑</b> 하락</span><span>RSI <span class="rc lo">30↓</span> <span class="rc lo2">40↓</span> <span class="rc hi">70↑</span></span><span>40주 ▲골든 ▼데드</span><span><span class="rk r1">1</span>매수 우선순위(그룹 안, 갱신마다 다시 계산)</span><span><span class="rk">4</span>빅테크 시총 순위 · ▲▼ 직전 대비</span><span>줄 누르면 차트 · 표는 옆으로 밀기</span></div>
-  ${order.filter(g=>groups[g]).map(g=> (g==="빅테크" && E.M.bigtech?.rows?.length)? btBlock(g)
+  ${order.filter(g=>groups[g]).map(g=> (g==="빅테크" && E.M.bigtech?.rows?.length)? btBlock(g)+moatScreenerHTML()
       : `<h3>${g}</h3><div class="tbl"><table class="mtbl">
     ${head(g,true)}
     ${rows(g).map(x=>rowHTML(x)).join("")}
@@ -2866,10 +2946,17 @@ function w40Cell(w){
   return `<td class="${w.up?"up":"dn"}" title="40주선 ${num(w.ma,2)} · 종가 ${num(w.close,2)} (${w.gap>0?"+":""}${num(w.gap,1)}%)"${w.weeks!=null&&w.weeks<=1?' style="font-weight:700"':""}>${lab}${flip}</td>`;
 }
 function bindMarket(){
-  document.querySelectorAll(".sortbtn").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".sortbtn:not(.moatsort)").forEach(b=>b.onclick=()=>{
     const g=b.dataset.g, k=b.dataset.k, st=MSORT[g];
     if(!st || st.k!==k) MSORT[g]={k, dir:-1}; else if(st.dir===-1) st.dir=1; else delete MSORT[g];
     const y=scrollY; render(); scrollTo({top:y}); });
+  // 12-14 Ben: 주도주 스크리너 필터·정렬 (표를 다시 그리되 스크롤 위치는 유지)
+  document.querySelectorAll(".moatsort").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.mk;
+    if(MSTATE.k!==k){ MSTATE.k=k; MSTATE.dir=-1; } else if(MSTATE.dir===-1) MSTATE.dir=1; else { MSTATE.k="score"; MSTATE.dir=-1; }
+    const y=scrollY; render(); scrollTo({top:y}); });
+  document.querySelectorAll(".moatseg button[data-mf]").forEach(b=>b.onclick=()=>{
+    MSTATE.f=b.dataset.mf; const y=scrollY; render(); scrollTo({top:y}); });
 }
 
 /* QQQ 주봉 40주선 (11-14 Ben 결정: 매매 규칙은 그대로, 경보만). 백테스트 data/w40_bt.json: 1999~ 크로스 79회 중 66%가 8주 안에 반대 신호 */
@@ -3004,6 +3091,42 @@ function creditWatchHTML(m){
   </div>
   <details class="mexp sm"><summary>설명 보기</summary><p>모두 매매 판정에 넣지 않습니다. S&P500 1990년 이후 하락장 8번 기준: 은행 대출 기준 강화 20%↑는 4번 먼저 켜졌지만 2020·2022년엔 바닥에서 켜진 헛경보였습니다. CCC는 FRED 무료 이력이 2023년 11월부터라 과거 위기 검증이 안 됩니다. BDC 가격 −15%는 하락 전에 켜진 게 2007년 한 번뿐이고, 켜진 뒤 6개월 평균 +15%(평소 +5%)라 위험 경고가 아니라 바닥 참고로 봅니다. BDC 환매는 분기 보도자료로만 나와 자동 수집이 안 됩니다.</p></details>`;
 }
+// 12-14 Ben: 금리 상승 '속도' — 수준(레벨)만 보면 늦으므로 6개월·1년 전 대비 변동폭(bp)을 함께 본다 (Muse 제안),
+// 6개월 +50bp↑ 또는 1년 +100bp↑ = 급등(긴축 충격 가속).
+function velHTML(v){
+  if(!v) return `<span class="muted">속도 데이터 대기</span>`;
+  const bp = x => x==null? "–" : (x>0? "+" : "") + num(x,0) + "bp";
+  return `<span class="${cls(v.d1y_bp)}">1년 ${bp(v.d1y_bp)}</span> · <span class="${cls(v.d6m_bp)}">6개월 ${bp(v.d6m_bp)}</span> · <span class="spd ${v.c}">속도 ${esc(v.state)}</span>`;
+}
+// 12-14 Ben: 한국 국고채 10년물 — 4.0% 임계(박종훈)와 6~9개월 시차 경보. 금리 한눈에 맨 아래 한 줄 전체.
+function kr10HTML(k){
+  const fdm = s => (s||"").slice(2).replace(/-/g,".");
+  if(!k || k.v==null) return `<div class="kr10" id="m_rates_kr10"><div class="k">한국 국고채 10년물 (4.0% 임계)</div><div class="s">ECOS 817Y002 수집 대기</div></div>`;
+  const over = k.v >= 4.0, warn = k.v >= 3.5;
+  const b = over? ["경보 · 4.0% 돌파","r"] : warn? ["주의 (3.5~4.0%)","y"] : ["안정 (3.5%↓)","g"];
+  const ago = s => { if(!s) return ""; const d = new Date(s+"T00:00:00Z"), n = new Date(); const m = Math.max(0, Math.round((n-d)/864e5/30.4)); return m<=0? "이번 달": m+"개월 전"; };
+  const pk = k.peak_6m||{};
+  const lag = (k.lag_days||0) > 0
+    ? `<div class="krlag"><b>6~9개월 시차</b> — ${fdm(k.lag_win?.[0])}~${fdm(k.lag_win?.[1])}에 4% 이상이 <b>${k.lag_days}일</b>(최고 ${num(k.lag_peak,2)}%)이었습니다. 그때 늘어난 가계 원리금 부담이 지금 소비를 누르는 구간이라, 경기·증시 충격은 이 시차를 두고 나타납니다.</div>`
+    : `<div class="krlag"><b>6~9개월 시차</b> — 그 구간에 4% 돌파가 없어 지금은 시차 부담이 잠잠한 상태입니다.</div>`;
+  const sp = (k.spark||[]).filter(v=>v!=null);
+  return `<div class="kr10" id="m_rates_kr10">
+    <div class="kr10hd">
+      <div><div class="k">한국 국고채 10년물 <span class="muted">(4.0% 임계)</span></div>
+        <div class="v ${b[1]}">${num(k.v,2)}%</div>
+        <div class="s">${esc(k.date||"")} · 6개월 최고 ${num(pk.v,2)}% (${fdm(pk.date)})${k.stale? " · 지난 값":""}</div></div>
+      <div><div class="k">4.0% 기준 상태</div>
+        <div class="kr10st ${b[1]}">${esc(b[0])}</div>
+        <div class="s">${k.over4_last? `최근 4% 돌파 ${fdm(k.over4_last)} (${num(k.over4_last_v,2)}%) · ${ago(k.over4_last)}` : "최근 1년 4% 돌파 없음"}<br>1년 중 4% 이상 ${k.over4_days||0}일${k.over4_days? ` · 지금 4% ${k.now_over? "위":"아래"}`:""}</div></div>
+      <div><div class="k">속도 (1년·6개월)</div>
+        <div style="font-size:14px;font-weight:600;line-height:1.7">${velHTML(k.velocity)}</div>
+        <div class="s">${k.velocity? `${fdm(k.velocity.date1y)} ${num(k.velocity.v1y,2)}% → ${fdm(k.date)} ${num(k.v,2)}%` : ""}</div></div>
+    </div>
+    ${lag}
+    ${sp.length>1? `<div style="margin-top:8px">${lineChart(sp,[4.0],{labels:xAxisLabels("kr10y", sp.length, k.date, 5, k.spark_dates?.[0]), h:110})}</div><p class="muted" style="font-size:11.5px;margin:2px 0 0">점선 = 4.0% 임계 · 최근 약 7개월 일별(ECOS)</p>`:""}
+    <details class="mexp sm"><summary>설명 보기</summary><p>박종훈 소장이 짚은 대로 한국 국고채 10년물이 4.0%를 넘으면 6~9개월 뒤 가계 원리금 부담이 커져 소비가 줄고, 그 뒤에 경기·증시가 눌린다는 순서를 봅니다. 2026년 5~11월에 실제로 4%를 웃돌았기(최고 4.6%) 지금이 그 시차 구간입니다.</p><p>금리는 수준만 보면 늦습니다. 같은 4%라도 1년 만에 +136bp처럼 빨리 오르면 가계·기업이 적응할 시간이 없어 충격이 커집니다. 그래서 6개월 +50bp 이상 또는 1년 +100bp 이상이면 '급등(긴축 충격 가속)'으로 표시합니다.</p><p>값은 한국은행 ECOS 817Y002(항목 010210000) 일별이고 하루 1회 갱신합니다. 매수·적립 규칙에는 넣지 않고 경보로만 씁니다.</p></details>
+  </div>`;
+}
 function ratesHTML(m){
   const t=m.dgs10?.v, f=m.fedu?.v, d2=m.dgs2?.v, g=rateGrade(t);
   const lo=3.5, hi=6.0, posPct = t==null? null : Math.max(0,Math.min(100,(t-lo)/(hi-lo)*100));
@@ -3017,11 +3140,12 @@ function ratesHTML(m){
     <div id="m_rates_kr"><div class="k">한국은행 기준금리</div><div class="v">${num(kv,2)}%</div><div class="s">${kv==null? "ECOS 수집 대기" : `${krc? `최근 변경 ${fdm(krc.date)} ${krc.delta>0?"+":""}${num(krc.delta*100,0)}bp` : "최근 변경 없음"} · ${fdm(kr.date)} 기준${kr.stale? " · 지난 값":""}`}</div></div>
     <div id="m_rates_fed"><div class="k">연준 기준금리 (상단)</div><div class="v">${num(f,2)}%</div><div class="s">${lastCh? `최근 변경 ${fdm(lastCh.date)} ${lastCh.delta>0?"+":""}${num(lastCh.delta*100,0)}bp`:"–"}${bc? ` · <b class="r">빅컷 ${bc.days}일째</b>`:""}</div></div>
     <div id="m_rates_spread"><div class="k">한·미 기준금리 차이 <span class="muted">(한국 − 미국)</span></div><div class="v${sp==null? "" : sp>0? " up":" dn"}">${sp==null? "–" : (sp>0?"+":"")+num(sp,2)+"%p"}</div><div class="s">${sp==null? (kv==null? "한국·미국 모두 대기" : "미 연준 금리(FRED) 대기 중 · 한국 값만 반영") : `한국 ${num(kv,2)}% − 미국 ${num(f,2)}%<br>${sp<0? "미국이 더 높은 상태": sp>0? "한국이 더 높은 상태": "두 나라가 같은 수준"}`}</div></div>
-    <div id="m_rates_t10"><div class="k">미 10년물 국채금리</div><div class="v ${g.c}">${num(t,2)}%</div><div class="s">${esc(m.dgs10?.date||"")} · 2년물 ${num(d2,2)}% · 10Y−2Y ${num(m.t10y2y?.v,2)}%p</div></div>
+    <div id="m_rates_t10"><div class="k">미 10년물 국채금리</div><div class="v ${g.c}">${num(t,2)}%</div><div class="s">${esc(m.dgs10?.date||"")} · 2년물 ${num(d2,2)}% · 10Y−2Y ${num(m.t10y2y?.v,2)}%p<br>${velHTML(m.dgs10?.velocity)}</div></div>
+    ${kr10HTML(m.kr_10y)}
     <div><div class="k">10년물 등급: <b class="${g.c}">${esc(g.st)}</b></div>
       <div class="grade" role="img" aria-label="10년물 금리 등급 ${esc(g.st)}"><span></span><span></span><span></span><span></span><span></span>${posPct!=null? `<i style="left:${posPct.toFixed(1)}%"></i>`:""}</div>
       <div class="gradelbl">${["~4.0","4.0~4.5","4.5~5.0","5.0~5.5","5.5~"].map((x,i)=>i===g.i?`<b>${x}</b>`:`<span>${x}</span>`).join("")}</div>
-      <details class="mexp sm"><summary>설명 보기</summary><p>5.5%는 박종훈 소장이 "돌파 직후 미국 자산이 다 같이 내렸다"고 짚은 선입니다(매매 규칙 아님). 장기채는 금리와 관계없이 사지 않는다는 것이 화자의 입장입니다.</p><p>한국은행 기준금리는 한국은행 ECOS 722Y001(항목 0101000) 일별 값이고, 한·미 차이는 한국 기준금리에서 미국 연준 기준금리 상단(FRED DFEDTARU)을 뺀 값입니다(음수 = 미국이 더 높음). 미국 쪽이 비어 있으면 차이는 표시하지 않고 한국 값만 보여줍니다.</p></details></div>
+      <details class="mexp sm"><summary>설명 보기</summary><p>5.5%는 박종훈 소장이 "돌파 직후 미국 자산이 다 같이 내렸다"고 짚은 선입니다(매매 규칙 아님). 장기채는 금리와 관계없이 사지 않는다는 것이 화자의 입장입니다.</p><p>한국은행 기준금리는 한국은행 ECOS 722Y001(항목 0101000) 일별 값이고, 한·미 차이는 한국 기준금리에서 미국 연준 기준금리 상단(FRED DFEDTARU)을 뺀 값입니다(음수 = 미국이 더 높음). 미국 쪽이 비어 있으면 차이는 표시하지 않고 한국 값만 보여줍니다.</p><p>10년물 금리는 수준과 함께 <b>속도</b>도 봅니다. 6개월 +50bp 이상 또는 1년 +100bp 이상이면 '급등(긴축 충격 가속)', 6개월 +25bp·1년 +50bp 이상은 '상승'입니다. 같은 금리라도 빨리 오르면 가계·기업이 적응할 시간이 없어 충격이 커집니다.</p></details></div>
   </div>`;
 }
 

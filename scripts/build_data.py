@@ -471,6 +471,91 @@ def kr_base_rate(now=None):
             "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
+# ---------- 한국 국고채 10년물 (2026-12-14 Ben) ----------
+# 박종훈: 한국 10년물 국고채가 4.0%를 넘으면 6~9개월 시차를 두고 가계 원리금 부담 → 소비 위축 → 경기·증시 압박이 온다.
+# ECOS 817Y002(시장금리 일별) 항목 010210000(국고채 10년)을 쓴다. kr_base_rate와 같이 호출 쪽에서 하루 1회만 캐시한다.
+KR10Y_LINE = 4.0
+
+
+def rate_velocity(rows, v, d):
+    """금리 상승 '속도' (12-14 Ben, Muse 제안): 6개월·1년 전 값 대비 변동폭(bp)과 등급.
+    수준(4.0% 돌파)만 보면 이미 지나간 뒤에 알게 되므로, 같은 폭이라도 빨리 오르는지를 같이 본다.
+    6개월 +50bp 이상 또는 1년 +100bp 이상 = '급등(긴축 충격 가속)'."""
+    if not rows or v is None:
+        return None
+
+    def at(days):
+        cut = (datetime.strptime(d, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
+        past = [x for x in rows if x[0] <= cut]
+        return past[-1] if past else None
+
+    a6, a1 = at(182), at(365)
+    d6 = round((v - a6[1]) * 100) if a6 else None
+    d1 = round((v - a1[1]) * 100) if a1 else None
+    if (d6 is not None and d6 >= 50) or (d1 is not None and d1 >= 100):
+        state, c = "급등", "r"
+    elif (d6 is not None and d6 >= 25) or (d1 is not None and d1 >= 50):
+        state, c = "상승", "y"
+    elif (d6 is not None and d6 <= -25) or (d1 is not None and d1 <= -50):
+        state, c = "하락", "g"
+    else:
+        state, c = "횡보", "n"
+    return {"d6m_bp": d6, "d1y_bp": d1, "v6m": a6[1] if a6 else None, "v1y": a1[1] if a1 else None,
+            "date6m": a6[0] if a6 else None, "date1y": a1[0] if a1 else None, "state": state, "c": c}
+
+
+def kr_10y(now=None):
+    """한국 국고채 10년물 현재값·6개월 최고·4% 돌파 이력 (ECOS 817Y002 010210000, 일별).
+    sample 키는 요청당 10건이라 400일(약 40회)로 끊는다. 화면은 현재값·임계 상태·최근 돌파 시점에 쓴다."""
+    now = now or datetime.now(timezone.utc)
+    today = now.date()
+    rows = ecos_series("817Y002", "010210000", "D", (today - timedelta(days=400)).isoformat(), today.isoformat())
+    if not rows:
+        raise ValueError("ecos rows empty")
+    d, v = rows[-1]
+    six = rows[-126:]                       # 최근 6개월(약 126영업일)
+    pk_d, pk_v = max(six, key=lambda x: x[1])
+    vel = rate_velocity(rows, v, d)
+    over = [x for x in rows if x[1] >= KR10Y_LINE]
+    run = []                                # 지금 4% 이상이면 그 연속 구간
+    for r in reversed(rows):
+        if r[1] >= KR10Y_LINE:
+            run.append(r)
+        else:
+            break
+    run.reverse()
+    # 4% 이상 구간 목록(날짜만) — 화면에 최근 돌파 시점을 보여 주고, 연속 구간은 하나로 묶는다
+    eps, cur = [], None
+    for r in rows:
+        if r[1] >= KR10Y_LINE:
+            if cur is None:
+                cur = {"start": r[0], "end": r[0], "days": 1, "peak": r[1]}
+            else:
+                cur["end"] = r[0]; cur["days"] += 1; cur["peak"] = max(cur["peak"], r[1])
+        elif cur is not None:
+            eps.append(cur); cur = None
+    if cur is not None:
+        eps.append(cur)
+    # 6~9개월 전 구간에 4% 돌파가 있었는지 (시차 경보)
+    base = datetime.strptime(d, "%Y-%m-%d").date()
+    lo9, lo6 = (base - timedelta(days=270)).isoformat(), (base - timedelta(days=180)).isoformat()
+    lag = [x for x in rows if lo9 <= x[0] <= lo6 and x[1] >= KR10Y_LINE]
+    sp = rows[-160:]
+    return {"v": v, "date": d, "line": KR10Y_LINE,
+            "peak_6m": {"v": pk_v, "date": pk_d},
+            "now_over": bool(run), "run_start": run[0][0] if run else None,
+            "run_days": len(run), "run_peak": max(x[1] for x in run) if run else None,
+            "over4_dates": [x[0] for x in over][-40:], "over4_days": len(over),
+            "over4_last": over[-1][0] if over else None,
+            "over4_last_v": over[-1][1] if over else None,
+            "episodes": eps[-3:],
+            "lag_win": [lo9, lo6], "lag_days": len(lag),
+            "lag_peak": max((x[1] for x in lag), default=None),
+            "spark": [x[1] for x in sp], "spark_dates": [sp[0][0], sp[-1][0]],
+            "velocity": vel,
+            "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
 def fred(series, start):
     key = os.environ.get("FRED_API_KEY")
     if key:  # 공식 API (무료 키) — 러너 IP 차단 회피
@@ -1203,6 +1288,231 @@ def minus3_cycle(ix_rows, vix=None):
     }
 
 
+# ---------- 차세대 주도주 스크리너 (2026-12-14 Ben) ----------
+# 박종훈 3대 조건: ① 고객·매출 성장(매출 YoY) ② 현금 유동성(FCF 흑자·현금 > 부채) ③ 해자·가격결정력(매출총이익률·영업이익률).
+# 세일 폭(52주·2년 고점 대비, RSI, 200일선 이격)은 점수에 넣지 않고 '지금 살 만한 구간인가'를 보는 별도 열로만 보여 준다.
+# 재무는 Yahoo quoteSummary(financialData), 가격은 이미 받은 일봉(hist)이나 없으면 chart API 2년치를 쓴다. 실패해도 전체 빌드는 계속된다.
+MOAT_UNIVERSE = [
+    ("PLTR", "팔란티어", "AI 소프트웨어"),
+    ("CRWD", "크라우드스트라이크", "보안"),
+    ("PANW", "팔로알토", "보안"),
+    ("NET", "클라우드플레어", "엣지·보안"),
+    ("DDOG", "데이터독", "클라우드 관제"),
+    ("SNOW", "스노우플레이크", "데이터 플랫폼"),
+    ("APP", "앱러빈", "모바일 광고"),
+    ("DUOL", "듀오링고", "교육 구독"),
+    ("SHOP", "쇼피파이", "커머스 플랫폼"),
+    ("SPOT", "스포티파이", "음악 구독"),
+    ("MELI", "메르카도리브레", "남미 커머스"),
+    ("NFLX", "넷플릭스", "스트리밍"),
+    ("AMZN", "아마존", "클라우드·커머스"),
+    ("AAPL", "애플", "플랫폼"),
+    ("MSFT", "마이크로소프트", "클라우드·소프트웨어"),
+    ("NVDA", "엔비디아", "AI 반도체"),
+    ("AVGO", "브로드컴", "반도체·인프라"),
+    ("TSM", "TSMC", "파운드리"),
+    ("ARM", "ARM", "IP·설계"),
+    ("SOFI", "소파이", "핀테크"),
+    ("HOOD", "로빈후드", "핀테크"),
+    ("RKLB", "로켓랩", "우주"),
+    ("AXON", "액손", "공공안전"),
+    ("IONQ", "아이온큐", "양자컴퓨팅"),
+]
+
+# 3층 유니버스 (12-14 Ben, Muse 제안): 지수 어느 층에 있는 종목인지에 따라 탐지 목적이 다르다.
+# 1층 지수 핵심 = 이미 S&P500·나스닥100에 든 대형(애플처럼 재성장하는지) / 2층 지수 도전 = 중형·편입 전 가속(아마존형)
+# 3층 지수 밖 혁신 = 소형·신규상장·성장주(넷플릭스형 버팀). 2026-12 기준 분류로 고정해 둔다.
+MOAT_TIER = {
+    "AAPL": 1, "MSFT": 1, "NVDA": 1, "AMZN": 1, "TSM": 1, "AVGO": 1, "PLTR": 1, "PANW": 1,
+    "NFLX": 1, "CRWD": 1, "SHOP": 1, "ARM": 1, "APP": 1, "MELI": 1, "DDOG": 1, "AXON": 1,
+    "SPOT": 2, "NET": 2, "SNOW": 2, "HOOD": 2, "RKLB": 2, "SOFI": 2,
+    "IONQ": 3, "DUOL": 3,
+}
+MOAT_TIER_NAME = {1: "1층 핵심", 2: "2층 도전", 3: "3층 혁신"}
+
+
+def moat_template(rev_g, dd52):
+    """기업 유형 템플레이트 — 숫자로 읽은 '지금 패턴'.
+    넷플릭스형: 고점 −40%↓인데 매출은 20%↑ (바닥 성장) / 아마존형: 매출 25%↑ (가속) /
+    애플형: 매출 15%↑ (대형 재성장). 그 외는 '성장 둔화'."""
+    if rev_g is None:
+        return "–"
+    if dd52 is not None and dd52 <= -40 and rev_g >= 20:
+        return "넷플릭스형"
+    if rev_g >= 25:
+        return "아마존형"
+    if rev_g >= 15:
+        return "애플형"
+    return "성장 둔화"
+
+
+def moat_risk(fcf, om, cash, debt):
+    """현금 생존 하드 필터: 적자(FCF<0 또는 영업이익률<0)이면서 순현금이 부족하면 탈락,
+    둘 중 하나만 걸리면 주의. 둘 다 통과면 ok."""
+    loss = (fcf is not None and fcf < 0) or (om is not None and om < 0)
+    thin = cash is not None and debt is not None and cash < debt
+    if loss and thin:
+        return "fail"
+    if loss or thin:
+        return "warn"
+    if fcf is None or cash is None or debt is None:
+        return "warn"     # 재무가 비어 판단이 안 되는 경우는 통과로 치지 않는다
+    return "ok"
+
+
+def moat_timing(dd52, rsi, vs200):
+    """세일 구간 타이밍: 낙폭·RSI·200일선 이격을 종합해 2(세일 찬스) / 1(관찰) / 0(평상).
+    점수(기업 체력)와 별도로 '지금 들어갈 자리인가'만 본다."""
+    n = (1 if (dd52 is not None and dd52 <= -20) else 0) + (1 if (rsi is not None and rsi <= 40) else 0) \
+        + (1 if (vs200 is not None and vs200 <= -10) else 0)
+    deep = (dd52 is not None and dd52 <= -30) and ((rsi is not None and rsi <= 45) or (vs200 is not None and vs200 <= -15))
+    if deep or n >= 3:
+        return 2
+    if n >= 2 or (dd52 is not None and dd52 <= -20):
+        return 1
+    return 0
+
+
+def yahoo_fundamentals(syms, timeout=20):
+    """quoteSummary financialData·defaultKeyStatistics·summaryDetail → {sym: {fd, sd}}.
+    crumb은 v7/quote와 같은 쿠키 세션에 묶이므로 opener 하나로 쿠키를 심고 받는다(401이면 crumb 재발급 1회)."""
+    import http.cookiejar
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def g(u, tries=2):
+        last = None
+        for i in range(tries):
+            try:
+                req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "*/*"})
+                with op.open(req, timeout=timeout) as r:
+                    return r.read().decode("utf-8", "replace")
+            except Exception as e:  # noqa
+                last = e
+                time.sleep(1.2 * (i + 1))
+        raise last
+
+    def crumb():
+        try:
+            g("https://fc.yahoo.com")   # 404지만 쿠키가 심긴다
+        except Exception:  # noqa
+            pass
+        return g("https://query2.finance.yahoo.com/v1/test/getcrumb").strip()
+
+    ck = crumb()
+    out = {}
+    for sym in syms:
+        for attempt in (1, 2):
+            u = ("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + urllib.request.quote(sym)
+                 + "?modules=financialData,defaultKeyStatistics,summaryDetail")
+            if ck:
+                u += "&crumb=" + urllib.request.quote(ck)
+            try:
+                res = (json.loads(g(u)).get("quoteSummary") or {}).get("result") or []
+                if res:
+                    out[sym] = res[0]
+                break
+            except Exception as e:  # noqa
+                if attempt == 1:
+                    try:
+                        ck = crumb(); time.sleep(1.0)
+                    except Exception:  # noqa
+                        pass
+                else:
+                    print("fund fail", sym, e, flush=True)
+        time.sleep(0.35)
+    return out
+
+
+def moat_score(rev_g, fcf, cash, debt, gm, om):
+    """조건별 0~2점 (합계 6점 만점). 값이 없으면 그 항목은 0점·unknown으로 두고 화면에 결측을 표시한다.
+    ① 매출 성장: ≥30% 2점, ≥20% 1점  ② 현금: FCF>0 1점 + 현금>부채 1점  ③ 해자: GM≥70 & OM≥15 2점, GM≥50 & OM≥0 1점"""
+    s1 = 2 if (rev_g is not None and rev_g >= 30) else 1 if (rev_g is not None and rev_g >= 20) else 0
+    s2 = (1 if (fcf is not None and fcf > 0) else 0) + (1 if (fcf is not None and fcf > 0 and cash is not None and debt is not None and cash >= debt) else 0)
+    if gm is None or om is None:
+        s3 = 0
+    else:
+        s3 = 2 if (gm >= 70 and om >= 15) else 1 if (gm >= 50 and om >= 0) else 0
+    unknown = rev_g is None or fcf is None or cash is None or debt is None or gm is None or om is None
+    return s1, s2, s3, s1 + s2 + s3, unknown
+
+
+def moat_screener(hist, now=None):
+    """후보 24종목의 3대 조건 점수 + 세일 폭 지표. 하루 1회만 계산하게 호출 쪽에서 캐시한다."""
+    now = now or datetime.now(timezone.utc)
+    errs = []
+    try:
+        fund = yahoo_fundamentals([s for s, _n, _t in MOAT_UNIVERSE])
+    except Exception as e:  # noqa
+        fund = {}
+        errs.append(f"fundamentals: {e}")
+
+    def raw(d, k):
+        v = ((d or {}).get(k) or {})
+        return v.get("raw") if isinstance(v, dict) else None
+
+    rows_out = []
+    for sym, name, theme in MOAT_UNIVERSE:
+        f = fund.get(sym) or {}
+        fd, dk, sd = f.get("financialData") or {}, f.get("defaultKeyStatistics") or {}, f.get("summaryDetail") or {}
+        rev_g = raw(fd, "revenueGrowth")
+        rev_g = round(rev_g * 100, 1) if rev_g is not None else None
+        om = raw(fd, "operatingMargins"); gm = raw(fd, "grossMargins")
+        om = round(om * 100, 1) if om is not None else None
+        gm = round(gm * 100, 1) if gm is not None else None
+        b = lambda x: round(x / 1e9, 2) if x is not None else None
+        fcf, cash, debt = b(raw(fd, "freeCashflow")), b(raw(fd, "totalCash")), b(raw(fd, "totalDebt"))
+        mcap = b(raw(sd, "marketCap") or raw(dk, "enterpriseValue"))
+        row = {"sym": sym, "name": name, "theme": theme,
+               "rev_g": rev_g, "gm": gm, "om": om, "fcf_b": fcf, "cash_b": cash, "debt_b": debt,
+               "netcash_b": round(cash - debt, 2) if (cash is not None and debt is not None) else None,
+               "mcap_b": mcap,
+               "price": None, "dd52": None, "dd2y": None, "rsi": None, "vs200": None}
+        bars = hist.get(sym)
+        if not bars:
+            try:
+                bars = yahoo(sym, "2y")
+                time.sleep(0.3)
+            except Exception as e:  # noqa
+                errs.append(f"{sym}: {e}")
+                bars = None
+        if bars and len(bars) > 20:
+            c = [x[4] for x in bars]
+            row["price"] = r2(c[-1], 2)
+            row["dd52"] = r2((c[-1] / max(c[-252:]) - 1) * 100, 1)
+            row["dd2y"] = r2((c[-1] / max(c[-504:]) - 1) * 100, 1)
+            m200 = sma(c, 200)
+            row["vs200"] = r2((c[-1] / m200 - 1) * 100, 1) if m200 else None
+            rs = rsi_series(c)
+            row["rsi"] = r2(rs[-1], 1) if rs[-1] is not None else None
+            row["date"] = bars[-1][0]
+        s1, s2, s3, sc, unk = moat_score(row["rev_g"], row["fcf_b"], row["cash_b"], row["debt_b"], row["gm"], row["om"])
+        # 12-14 Ben: 3대 조건을 100점으로 환산 — 매출 40 / 현금 30 / 해자 30 (조건 경험치 2점이 만점)
+        sc100 = s1 * 20 + s2 * 15 + s3 * 15
+        tier = MOAT_TIER.get(sym, 2)
+        risk = moat_risk(row["fcf_b"], row["om"], row["cash_b"], row["debt_b"])
+        row.update({"s1": s1, "s2": s2, "s3": s3, "score": sc, "score100": sc100,
+                    "grade": "S" if sc100 >= 90 else "A" if sc100 >= 75 else "B" if sc100 >= 60 else "C",
+                    "tier": tier, "tier_name": MOAT_TIER_NAME[tier],
+                    "tmpl": moat_template(row["rev_g"], row["dd52"]),
+                    "risk": risk, "timing": moat_timing(row["dd52"], row["rsi"], row["vs200"]),
+                    "fcur": (fd.get("financialCurrency") if isinstance(fd.get("financialCurrency"), str) else None) or "USD",
+                    "unknown": bool(unk), "stale": not bool(f)})
+        rows_out.append(row)
+    rows_out.sort(key=lambda r: (-r["score100"], -r["timing"], r["dd52"] if r["dd52"] is not None else 0))
+    core = [r for r in rows_out if r["score"] >= 5]
+    sale = [r for r in rows_out if r["dd52"] is not None and r["dd52"] <= -20]
+    return {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "asof": now.strftime("%Y-%m-%d"),
+            "n": len(rows_out), "rows": rows_out, "errors": errs[:8],
+            "counts": {"all": len(rows_out), "core": len(core), "sale": len(sale),
+                       "core_sale": len([r for r in core if r["dd52"] is not None and r["dd52"] <= -20]),
+                       "fail": len([r for r in rows_out if r["risk"] == "fail"]),
+                       "timing2": len([r for r in rows_out if r["timing"] >= 2]),
+                       "tier1": len([r for r in rows_out if r["tier"] == 1]),
+                       "tier2": len([r for r in rows_out if r["tier"] == 2]),
+                       "tier3": len([r for r in rows_out if r["tier"] == 3])},
+            "tiers": {str(k): v for k, v in MOAT_TIER_NAME.items()}}
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -1292,6 +1602,15 @@ def main():
     print("prices done", len(symbols), flush=True)
     start = (now - timedelta(days=800)).strftime("%Y-%m-%d")
     macro, raw = macro_block(start)
+    # 12-14 Ben: 미 10년물 금리 상승 '속도' — 6개월·1년 전 대비 변동폭(bp). 800일 창에 둘 다 들어 있다
+    try:
+        m10 = raw.get("dgs10") or []
+        if m10:
+            macro["dgs10"]["velocity"] = rate_velocity(m10, m10[-1][1], m10[-1][0])
+            vv = macro["dgs10"]["velocity"] or {}
+            print("us10y velocity", vv.get("d6m_bp"), vv.get("d1y_bp"), vv.get("state"), flush=True)
+    except Exception as e:  # noqa
+        print("us10y velocity fail", e, flush=True)
     # BDC(사모대출) ETF BIZD: 1년 고점 대비 (11-18 Ben, −15%↓은 과거 바닥 근처라 '바닥 참고' 배지)
     try:
         b = [r[5] for r in yahoo("BIZD", "2y")]
@@ -1408,6 +1727,26 @@ def main():
             macro["kr_rate"] = None
             print("kr_rate fail", e, flush=True)
     print("macro done", flush=True)
+    # 한국 국고채 10년물 (12-14 Ben, ECOS 817Y002 010210000). 박종훈 4% 임계·6~9개월 시차 경보용.
+    # kr_rate와 같이 같은 UTC 날짜에 받은 값은 그날 동안 재사용한다(ECOS sample 키는 요청당 10건이라 40회 호출).
+    try:
+        old = (prev_market.get("macro") or {}).get("kr_10y") or {}
+        if old.get("v") is not None and str(old.get("updated") or "")[:10] == now.strftime("%Y-%m-%d"):
+            macro["kr_10y"] = old
+            print("kr_10y cached", old["v"], old.get("date"), flush=True)
+        else:
+            macro["kr_10y"] = kr_10y(now)
+            k10 = macro["kr_10y"]
+            print("kr_10y", k10["v"], k10["date"], k10["peak_6m"], k10["over4_last"], k10["lag_days"], flush=True)
+    except Exception as e:  # noqa
+        old = (prev_market.get("macro") or {}).get("kr_10y")
+        if old and old.get("v") is not None:
+            old["stale"] = True
+            macro["kr_10y"] = old
+            print("kr_10y fail(지난 값 유지)", e, flush=True)
+        else:
+            macro["kr_10y"] = None
+            print("kr_10y fail", e, flush=True)
     fng = cnn_fng()
     print("fng", fng, flush=True)
     try:
@@ -1442,11 +1781,32 @@ def main():
     except Exception as e:  # noqa
         crash_cur = None
         print("crash_track fail", e, flush=True)
+    # 12-14 Ben: 차세대 주도주 스크리너 (3대 조건). 재무·시세를 24종목씩 받아 과부하가 크므로 하루 1회만 계산하고,
+    # 실패해도 전체 빌드는 죽지 않게 지난 값을 그대로 둔다.
+    moat = None
+    try:
+        old = prev_market.get("moat_screener") or {}
+        if (old.get("rows") and str(old.get("updated") or "")[:10] == now.strftime("%Y-%m-%d")):
+            moat = old
+            print("moat cached", len(old["rows"]), old.get("counts"), flush=True)
+        else:
+            moat = moat_screener(hist, now)
+            print("moat", moat["n"], moat["counts"], moat["errors"], flush=True)
+    except Exception as e:  # noqa
+        old = prev_market.get("moat_screener")
+        if old and old.get("rows"):
+            old["stale"] = True
+            moat = old
+            print("moat fail(지난 값 유지)", e, flush=True)
+        else:
+            moat = None
+            print("moat fail", e, flush=True)
     market = {
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fx": fx_live or {"usdkrw": symbols.get("KRW=X", {}).get("price")},
         "symbols": symbols, "macro": macro, "fng": fng, "sentiment": sent, "errors": errors,
         "oversold": over, "bigtech": bt, "crash_track": crash_cur,
+        "moat_screener": moat,
         "snapshot": False,
     }
     with open(os.path.join(DATA, "market.json"), "w", encoding="utf-8") as f:
