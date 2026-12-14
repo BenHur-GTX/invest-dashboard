@@ -1545,7 +1545,7 @@ def moat_screener(hist, now=None):
                        "tier2": len([r for r in rows_out if r["tier"] == 2]),
                        "tier3": len([r for r in rows_out if r["tier"] == 3]),
                        "streak3": len([r for r in rows_out if (r["rev_streak"] or 0) >= 3]),
-                       "accel": len([r for r in rows_out if r["rev_accel"] == "가속"]),
+                       "accel": len([r for r in rows_out if r["rev_accel"] == "가속" and (r["rev_streak"] or 0) >= 2]),
                        "turn": len([r for r in rows_out if r["ni_turn"]])},
             "tiers": {str(k): v for k, v in MOAT_TIER_NAME.items()}}
 

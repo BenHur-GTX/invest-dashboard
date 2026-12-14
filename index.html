@@ -2837,7 +2837,7 @@ function moatFlags(r){
   const f=[];
   if(r.timing>=2) f.push(["세일 찬스","sale"]);
   if((r.rev_streak||0)>=3) f.push([`${r.rev_streak}분기 연속↑`,"up"]);
-  if(r.rev_accel==="가속") f.push(["매출 가속","acc"]);
+  if(r.rev_accel==="가속" && (r.rev_streak||0)>=2) f.push(["매출 가속","acc"]);
   if(r.ni_turn) f.push(["흑자전환","turn"]);
   if(r.risk==="fail") f.push(["현금고갈 주의","fail"]);
   else if(r.risk==="warn" && r.netcash_b!=null && r.netcash_b<0) f.push(["순현금 부족","warn"]);
@@ -2861,7 +2861,7 @@ function moatHighlight(B){
     ["현금 생존 탈락", C.fail||0, "적자 + 순현금 부족", "r"]
   ];
   const pick = rows.filter(r=>r.score>=5 && r.timing>=2).slice(0,4);
-  const accel = rows.filter(r=>r.rev_accel==="가속").slice(0,3);
+  const accel = rows.filter(r=>r.rev_accel==="가속" && (r.rev_streak||0)>=2).slice(0,3);
   const line = r => `<li><a href="#moat" data-chart="${esc(r.sym)}"><b>${esc(r.sym)}</b> ${esc(r.name)}</a> <span class="muted">${num(r.score100,0)}점 · ${esc(r.tier_name||"")}</span> ${moatFlags(r).slice(0,3).map(f=>`<span class="mflag ${f[1]}">${esc(f[0])}</span>`).join("")}</li>`;
   return `<section class="mhl">
     <h3 style="margin-top:0">눈여겨볼 특이사항</h3>
@@ -2897,7 +2897,7 @@ function vMoat(){
     const nc = r.netcash_b==null? "–" : r.netcash_b>=0? `순현금 ${money(r.netcash_b,r.fcur)}` : `순부채 ${money(Math.abs(r.netcash_b),r.fcur)}`;
     const rk = MOAT_RISK[r.risk]||MOAT_RISK.warn;
     const fl = moatFlags(r);
-    const trend = r.rev_streak==null? "" : `${r.rev_streak? `${r.rev_streak}분기 연속↑`:"직전 분기 감소"}${r.rev_accel? ` · ${r.rev_accel}`:""}`;
+    const trend = r.rev_streak==null? "" : `${r.rev_streak? `${r.rev_streak}분기 연속↑`:"직전 분기 감소"}${r.rev_accel && r.rev_streak>=2? ` · ${r.rev_accel}`:""}`;
     return `<tr data-chart="${esc(r.sym)}">
       <td><button type="button" class="symbtn" data-chart="${esc(r.sym)}" aria-label="${esc(r.name)} 차트 보기"><b>${esc(r.sym)}</b> <span class="muted">${esc(r.name)}</span><span class="mtier"><span class="mtag ${MOAT_TAGC[r.tier]||"t2"}">${esc(r.tier_name||"")}</span> ${esc(r.tmpl||"–")}</span></button></td>
       <td class="mscore"><div class="msc">${num(r.score100,0)}<span class="g">${esc(r.grade||"")}</span></div><span class="mrisk ${rk[1]}" title="현금 생존 필터: 적자이면서 순현금 부족이면 탈락, 하나만 걸리면 주의">${rk[0]}</span></td>
