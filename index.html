@@ -2917,7 +2917,7 @@ function vMoat(){
   <h3 class="sumh" id="moat_list">주도주 후보 <span class="muted">${list.length}/${B.rows.length}</span></h3>
   <div class="seg moatseg" role="group" aria-label="주도주 필터">${FILTERS.map(([k,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MSTATE.f===k}">${l}</button>`).join("")}</div>
   <div class="tbl"><table class="mtbl mootbl">
-    <tr><th>종목</th><th>점수</th>${sth("rev","매출")}${sth("fcf","FCF·현금")}${sth("gm","마진")}${sth("dd","고점대비")}${sth("rsi","RSI")}<th>특이사항</th><th>현재가</th></tr>
+    <tr><th>종목</th>${sth("score","점수")}${sth("rev","매출")}${sth("fcf","FCF·현금")}${sth("gm","마진")}${sth("dd","고점대비")}${sth("rsi","RSI")}<th>특이사항</th><th>현재가</th></tr>
     ${list.map(rowHTML).join("")||'<tr><td colspan="9" class="muted">이 필터에 맞는 종목이 없습니다.</td></tr>'}
   </table></div>
   <p class="note" style="margin-top:6px">${list.length}종목 표시 · 세일 찬스 ${C.timing2||0} · 탈락 ${C.fail||0}${gaps.length? ` · 재무 결측: ${gaps.map(esc).join(", ")}`:"​"}</p>
