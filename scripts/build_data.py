@@ -1374,7 +1374,7 @@ def moat_timing(dd52, rsi, vs200):
 
 
 def yahoo_fundamentals(syms, timeout=20):
-    """quoteSummary financialData·defaultKeyStatistics·summaryDetail → {sym: {fd, sd}}.
+    """quoteSummary financialData·defaultKeyStatistics·summaryDetail·incomeStatementHistoryQuarterly → {sym: 결과}.
     crumb은 v7/quote와 같은 쿠키 세션에 묶이므로 opener 하나로 쿠키를 심고 받는다(401이면 crumb 재발급 1회)."""
     import http.cookiejar
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -1403,7 +1403,7 @@ def yahoo_fundamentals(syms, timeout=20):
     for sym in syms:
         for attempt in (1, 2):
             u = ("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + urllib.request.quote(sym)
-                 + "?modules=financialData,defaultKeyStatistics,summaryDetail")
+                 + "?modules=financialData,defaultKeyStatistics,summaryDetail,incomeStatementHistoryQuarterly")
             if ck:
                 u += "&crumb=" + urllib.request.quote(ck)
             try:
@@ -1419,7 +1419,7 @@ def yahoo_fundamentals(syms, timeout=20):
                         pass
                 else:
                     print("fund fail", sym, e, flush=True)
-        time.sleep(0.35)
+        time.sleep(0.3)
     return out
 
 
@@ -1485,6 +1485,40 @@ def moat_screener(hist, now=None):
             rs = rsi_series(c)
             row["rsi"] = r2(rs[-1], 1) if rs[-1] is not None else None
             row["date"] = bars[-1][0]
+        # 분기 매출·순이익 추이 (12-14 Ben): 최근 4분기 매출, 연속 증가 분기수, QoQ 가속도, 순이익 흑자전환
+        isqh = (f.get("incomeStatementHistoryQuarterly") or {}).get("incomeStatementHistory", []) or []
+        q, nz = {}, {}
+        for x in isqh:
+            d0 = (x.get("endDate") or {}).get("fmt")
+            if not d0:
+                continue
+            v0 = (x.get("totalRevenue") or {}).get("raw")
+            n0 = (x.get("netIncome") or {}).get("raw")
+            if v0 is not None:
+                q[d0] = v0
+            if n0 is not None:
+                nz[d0] = n0
+        qcur = (fd.get("financialCurrency") if isinstance(fd.get("financialCurrency"), str) else None) or "USD"
+        qd = sorted(q)[-4:]
+        qv = [round(q[d0] / 1e9, 2) for d0 in qd]
+        row["revq"] = [{"d": d0, "v": v0} for d0, v0 in zip(qd, qv)]
+        row["rev_cur"] = qcur
+        streak = 0
+        for i in range(len(qv) - 1, 0, -1):
+            if qv[i] > qv[i - 1]:
+                streak += 1
+            else:
+                break
+        row["rev_streak"] = streak if len(qv) >= 2 else None
+        row["rev_qoq"] = r2((qv[-1] / qv[-2] - 1) * 100, 1) if len(qv) >= 2 and qv[-2] else None
+        qp = r2((qv[-2] / qv[-3] - 1) * 100, 1) if len(qv) >= 3 and qv[-3] else None
+        row["rev_qoq_prev"] = qp
+        row["rev_accel"] = None
+        if row["rev_qoq"] is not None and qp is not None:
+            row["rev_accel"] = "가속" if row["rev_qoq"] - qp >= 3 else "둔화" if qp - row["rev_qoq"] >= 3 else "유지"
+        nv = [round(nz[d0] / 1e9, 2) for d0 in sorted(nz)][-4:]
+        row["ni_last"] = nv[-1] if nv else None
+        row["ni_turn"] = bool(len(nv) >= 2 and nv[-1] > 0 and min(nv[:-1]) < 0)
         s1, s2, s3, sc, unk = moat_score(row["rev_g"], row["fcf_b"], row["cash_b"], row["debt_b"], row["gm"], row["om"])
         # 12-14 Ben: 3대 조건을 100점으로 환산 — 매출 40 / 현금 30 / 해자 30 (조건 경험치 2점이 만점)
         sc100 = s1 * 20 + s2 * 15 + s3 * 15
@@ -1509,7 +1543,10 @@ def moat_screener(hist, now=None):
                        "timing2": len([r for r in rows_out if r["timing"] >= 2]),
                        "tier1": len([r for r in rows_out if r["tier"] == 1]),
                        "tier2": len([r for r in rows_out if r["tier"] == 2]),
-                       "tier3": len([r for r in rows_out if r["tier"] == 3])},
+                       "tier3": len([r for r in rows_out if r["tier"] == 3]),
+                       "streak3": len([r for r in rows_out if (r["rev_streak"] or 0) >= 3]),
+                       "accel": len([r for r in rows_out if r["rev_accel"] == "가속"]),
+                       "turn": len([r for r in rows_out if r["ni_turn"]])},
             "tiers": {str(k): v for k, v in MOAT_TIER_NAME.items()}}
 
 

@@ -404,6 +404,25 @@ dialog.chartdlg.fb{position:fixed;inset:4vh 3vw auto;margin:0 auto;z-index:50;ov
 .msale.s2{background:#dcebdf;color:#14532d} .msale.s1{background:#f7ecd6;color:#8a5a00}
 @media(max-width:640px){ .mootbl td:first-child{width:118px;max-width:118px} .mtbl.mootbl td:first-child{width:118px;max-width:118px} .mootbl .mtier{font-size:10px;margin-top:1px} }
 .mcell{font-size:11.5px;line-height:1.4;color:var(--ink2);margin-top:2px} .mcell b{color:var(--ink);font-size:12.5px}
+/* 12-14 Ben: 주도주 탭 — 특이사항 하이라이트·분기 막대·특이사항 배지 */
+.mhl{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:8px 0 14px}
+.mhlg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:6px}
+.mhlt{background:var(--surface);padding:10px 12px}
+.mhlt .k{font-size:12px;color:var(--ink2)} .mhlt .n{font-size:22px;font-weight:800;line-height:1.15} .mhlt .n span{font-size:11.5px;font-weight:600;color:var(--ink2);margin-left:3px}
+.mhlt .s{font-size:11.5px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.mhlt.g .n{color:var(--ok)} .mhlt.y .n{color:var(--warn)} .mhlt.b .n{color:var(--brand)} .mhlt.r .n{color:var(--bad)}
+.mhll{margin-top:10px} .mhll h4{margin:8px 0 4px;font-size:12.5px;color:var(--ink2)}
+.mhll ul{list-style:none;margin:0;padding:0;font-size:13px} .mhll li{padding:4px 0;border-top:1px solid #f0eee8}
+.mhll li:first-child{border-top:0} .mhll a{font-weight:600}
+.mflag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;line-height:15px;margin:1px 3px 1px 0;white-space:nowrap}
+.mflag.sale{background:#dcebdf;color:#14532d} .mflag.up{background:var(--brand-soft);color:var(--brand)}
+.mflag.acc{background:#e8edf7;color:#2b4a86} .mflag.turn{background:var(--accent-soft);color:var(--accent)}
+.mflag.fail{background:#fbe3e0;color:var(--bad)} .mflag.warn{background:#f7ecd8;color:var(--warn)}
+.mrev{display:flex;align-items:flex-end;gap:6px}
+.mb{display:inline-flex;align-items:flex-end;gap:2px;height:26px}
+.mb i{display:block;width:4px;background:#d5ded8;border-radius:1px} .mb i.on{background:var(--brand)}
+.mtbl td.mflags{white-space:normal;max-width:170px}
+@media(max-width:860px){.mhlg{grid-template-columns:1fr 1fr}}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0}
 .steps li{position:relative;padding:10px 0 10px 36px;border-bottom:1px solid var(--line)}
 .steps li:last-child{border-bottom:0}
@@ -1919,7 +1938,7 @@ function bindTrade(){
 /* ============================================================
    렌더
    ============================================================ */
-const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"],["share","공유용"]];
+const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["moat","주도주"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"],["share","공유용"]];
 const NAV_GROUP = new Set(["market","macro"]);   // 11-21 Ben: 시세·거시 점검은 글자색만 청록으로 구분
 // 탭 바 HTML. 그룹 탭은 이웃끼리 한 span으로 묶어 색만 다르게 준다(모양은 나머지 탭과 같다)
 function navHTML(view){
@@ -2804,16 +2823,65 @@ function drawPopup(key){
     const last=S2[S2.length-1][1]; tip.textContent=`${S2[i][0]} · ${fmt(S2[i][1])}${ref[i]!=null? (wk?" · 40주선 ":" · 200일선 ")+fmt(ref[i]):""}${wk&&gp[i]!=null? ` · 이격 ${pct(gp[i],1)}`:""}${rs[i]!=null? ` · RSI ${num(rs[i],0)}`:""} · 현재가 대비 ${pct((last/S2[i][1]-1)*100,1)}`; };
   svg.onpointermove=move; svg.onpointerdown=move; svg.onpointerleave=()=>{ xh.setAttribute("visibility","hidden"); tip.textContent=""; };
 }
-/* 12-14 Ben: 차세대 주도주 스크리너 — 박종훈 3대 조건(매출 성장·현금 체력·해자 마진) + Muse 제안 3층 유니버스.
+/* 12-14 Ben: 차세대 주도주 탭 — 박종훈 3대 조건(매출 성장·현금 체력·해자 마진) + Muse 제안 3층 유니버스.
    점수는 조건별 0~2점을 100점으로 환산(매출 40 · 현금 30 · 마진 30), 체력 점수와 별개로 '세일 구간' 타이밍 배지를 따로 단다.
-   판정 규칙(적립·스윙·사다리)에는 넣지 않고, 후보를 좁혀 보는 참고 표로만 쓴다. */
+   판정 규칙(적립·스윙·사다리)에는 넣지 않고, 후보를 좁혀 보는 참고 화면으로만 쓴다. */
 const MSTATE = {f:"all", k:"score", dir:-1};
-const MOAT_SORT = { score:r=>r.score100, rev:r=>r.rev_g, fcf:r=>r.fcf_b, gm:r=>r.gm,
+const MOAT_SORT = { score:r=>r.score100, rev:r=>r.rev_g, fcf:r=>r.fcf_b, gm:r=>r.gm, qoq:r=>r.rev_qoq,
   dd:r=>r.dd52==null? null : -r.dd52, v200:r=>r.vs200==null? null : -r.vs200,
   rsi:r=>r.rsi, timing:r=>r.timing, price:r=>r.price, mcap:r=>r.mcap_b };
-function moatScreenerHTML(){
+const MOAT_TAGC = {1:"t1",2:"t2",3:"t3"};
+const MOAT_RISK = {fail:["탈락","fail"], warn:["주의","warn"], ok:["통과","ok"]};
+// 종목별 특이사항 — 표·하이라이트에서 같은 목록을 쓴다
+function moatFlags(r){
+  const f=[];
+  if(r.timing>=2) f.push(["세일 찬스","sale"]);
+  if((r.rev_streak||0)>=3) f.push([`${r.rev_streak}분기 연속↑`,"up"]);
+  if(r.rev_accel==="가속") f.push(["매출 가속","acc"]);
+  if(r.ni_turn) f.push(["흑자전환","turn"]);
+  if(r.risk==="fail") f.push(["현금고갈 주의","fail"]);
+  else if(r.risk==="warn" && r.netcash_b!=null && r.netcash_b<0) f.push(["순현금 부족","warn"]);
+  return f;
+}
+// 분기 매출 미니 막대 (최근 4분기, 마지막 분기만 진하게)
+function revBars(q){
+  if(!q || q.length<2) return `<span class="muted">–</span>`;
+  const vs=q.map(x=>x.v), mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
+  return `<span class="mb" role="img" aria-label="최근 ${q.length}분기 매출 추이">${q.map((x,i)=>{
+    const h=22+Math.round((x.v-mn)/rg*78);
+    return `<i class="${i===q.length-1?"on":""}" style="height:${h}%" title="${esc(x.d)} · ${num(x.v,1)}B"></i>`;}).join("")}</span>`;
+}
+function moatHighlight(B){
+  const C=B.counts||{}, rows=B.rows;
+  const money = (v,c) => v==null? "–" : (c && c!=="USD"? esc(c)+" ":"$") + (Math.abs(v)>=1000? num(v,0):num(v,1)) + "B";
+  const tiles = [
+    ["연속 매출 성장", C.streak3||0, "3분기 연속 QoQ 증가", "g"],
+    ["성장 가속", C.accel||0, "최근 분기 증가폭이 직전보다 +3%p↑", "y"],
+    ["세일 찬스", C.timing2||0, "낙폭·RSI·200일선이 같이 눌림", "b"],
+    ["현금 생존 탈락", C.fail||0, "적자 + 순현금 부족", "r"]
+  ];
+  const pick = rows.filter(r=>r.score>=5 && r.timing>=2).slice(0,4);
+  const accel = rows.filter(r=>r.rev_accel==="가속").slice(0,3);
+  const line = r => `<li><a href="#moat" data-chart="${esc(r.sym)}"><b>${esc(r.sym)}</b> ${esc(r.name)}</a> <span class="muted">${num(r.score100,0)}점 · ${esc(r.tier_name||"")}</span> ${moatFlags(r).slice(0,3).map(f=>`<span class="mflag ${f[1]}">${esc(f[0])}</span>`).join("")}</li>`;
+  return `<section class="mhl">
+    <h3 style="margin-top:0">눈여겨볼 특이사항</h3>
+    <div class="mhlg">${tiles.map(([k,v,s,c])=>`<div class="mhlt ${c}"><div class="k">${k}</div><div class="n">${v}<span>종목</span></div><div class="s">${s}</div></div>`).join("")}</div>
+    ${pick.length? `<div class="mhll"><h4>핵심 점수 + 세일 구간</h4><ul>${pick.map(line).join("")}</ul></div>`:""}
+    ${accel.length? `<div class="mhll"><h4>매출 가속 (QoQ 증가폭 확대)</h4><ul>${accel.map(line).join("")}</ul></div>`:""}
+  </section>`;
+}
+function bindMoat(){
+  document.querySelectorAll(".moatsort").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.mk;
+    if(MSTATE.k!==k){ MSTATE.k=k; MSTATE.dir=-1; } else if(MSTATE.dir===-1) MSTATE.dir=1; else { MSTATE.k="score"; MSTATE.dir=-1; }
+    const y=scrollY; render(); scrollTo({top:y}); });
+  document.querySelectorAll(".moatseg button[data-mf]").forEach(b=>b.onclick=()=>{
+    MSTATE.f=b.dataset.mf; const y=scrollY; render(); scrollTo({top:y}); });
+}
+function vMoat(){
   const B = E.M.moat_screener;
-  if(!B || !(B.rows||[]).length) return "";
+  if(!B || !(B.rows||[]).length) return `<h2>차세대 주도주 <span class="muted">3대 조건 · 3층 유니버스</span></h2>
+    <p class="muted">재무 데이터를 아직 받지 못했습니다. 다음 갱신(하루 1회) 뒤에 표시됩니다.</p>`;
   const C = B.counts||{};
   const money = (v,c) => v==null? "–" : (c && c!=="USD"? esc(c)+" " : "$") + (Math.abs(v)>=1000? num(v,0) : num(v,1)) + "B";
   const FILTERS = [["all",`전체 ${C.all||B.rows.length}`],["core",`핵심 ${C.core||0}`],["sale",`세일 ${C.sale||0}`],
@@ -2825,37 +2893,41 @@ function moatScreenerHTML(){
   list.sort((a,b)=>{ const x=key(a), y=key(b); if(x==null) return 1; if(y==null) return -1; return MSTATE.dir<0? y-x : x-y; });
   const sth=(k,label)=>{ const on=MSTATE.k===k; const arrow=on? (MSTATE.dir<0?" ▼":" ▲") : ' <span class="hint">↕</span>';
     return `<th class="sortable${on?" on":""}"><button type="button" class="sortbtn moatsort" data-mk="${k}" aria-label="${label} 정렬">${label}${arrow}</button></th>`; };
-  const TAG={1:"t1",2:"t2",3:"t3"};
-  const RISK={fail:["탈락","fail"],warn:["주의","warn"],ok:["통과","ok"]};
   const rowHTML = r => {
     const nc = r.netcash_b==null? "–" : r.netcash_b>=0? `순현금 ${money(r.netcash_b,r.fcur)}` : `순부채 ${money(Math.abs(r.netcash_b),r.fcur)}`;
-    const rk=RISK[r.risk]||RISK.warn;
+    const rk = MOAT_RISK[r.risk]||MOAT_RISK.warn;
+    const fl = moatFlags(r);
+    const trend = r.rev_streak==null? "" : `${r.rev_streak? `${r.rev_streak}분기 연속↑`:"직전 분기 감소"}${r.rev_accel? ` · ${r.rev_accel}`:""}`;
     return `<tr data-chart="${esc(r.sym)}">
-      <td><button type="button" class="symbtn" data-chart="${esc(r.sym)}" aria-label="${esc(r.name)} 차트 보기"><b>${esc(r.sym)}</b> <span class="muted">${esc(r.name)}</span><span class="mtier"><span class="mtag ${TAG[r.tier]||"t2"}">${esc(r.tier_name||"")}</span> ${esc(r.tmpl||"–")}</span></button></td>
+      <td><button type="button" class="symbtn" data-chart="${esc(r.sym)}" aria-label="${esc(r.name)} 차트 보기"><b>${esc(r.sym)}</b> <span class="muted">${esc(r.name)}</span><span class="mtier"><span class="mtag ${MOAT_TAGC[r.tier]||"t2"}">${esc(r.tier_name||"")}</span> ${esc(r.tmpl||"–")}</span></button></td>
       <td class="mscore"><div class="msc">${num(r.score100,0)}<span class="g">${esc(r.grade||"")}</span></div><span class="mrisk ${rk[1]}" title="현금 생존 필터: 적자이면서 순현금 부족이면 탈락, 하나만 걸리면 주의">${rk[0]}</span></td>
-      <td>${cpct(r.rev_g,1)}</td>
+      <td><div class="mrev">${revBars(r.revq)}<b class="${r.rev_g>0?"up":"dn"}">${pct(r.rev_g,0)}</b></div><div class="mcell">${trend || "분기 자료 없음"}${r.rev_qoq!=null? ` (QoQ ${pct(r.rev_qoq,0)})`:""}</div></td>
       <td><div class="mcell"><b>${money(r.fcf_b,r.fcur)}</b><br>${nc}</div></td>
       <td><div class="mcell">GM ${num(r.gm,0)}%<br>영업 ${num(r.om,0)}%</div></td>
-      <td>${ddCell(r.dd52)}<div class="mcell">200일 ${pct(r.vs200,1)}</div>${r.timing>=1? `<span class="msale ${r.timing>=2?"s2":"s1"}">${r.timing>=2? "세일 찬스":"관찰"}</span>`:""}</td>
+      <td>${ddCell(r.dd52)}<div class="mcell">200일 ${pct(r.vs200,1)}</div></td>
       <td>${rsiChip(r.rsi)}</td>
+      <td class="mflags">${fl.length? fl.slice(0,3).map(f=>`<span class="mflag ${f[1]}">${esc(f[0])}</span>`).join("") : `<span class="muted">–</span>`}</td>
       <td class="px">${r.price==null? "–" : "$"+num(r.price,2)}</td></tr>`;
   };
   const gaps = B.rows.filter(r=>r.unknown).map(r=>r.sym);
-  return `<h3>차세대 주도주 스크리너 <span class="muted">3대 조건</span></h3>
-  <p class="btline"><span class="muted">야후 파이낸스 재무·시세 · ${esc(B.asof||"")} 기준 · 하루 1회 갱신${B.stale? " · 지난 값":""}</span></p>
+  return `<h2>차세대 주도주 <span class="muted">3대 조건 · 3층 유니버스</span></h2>
+  <p class="btline"><span class="muted">야후 파이낸스 분기 재무·시세 · ${esc(B.asof||"")} 기준 · 하루 1회 갱신${B.stale? " · 지난 값":""}</span></p>
   <p class="moatline">① 고객·매출 20%↑ <b>40점</b> → ② FCF·순현금 체력 <b>30점</b> → ③ 해자 마진 <b>30점</b> = <b>100점</b>. 적자에 순현금까지 부족하면 하드 필터 <b>탈락</b>.</p>
+  ${moatHighlight(B)}
+  <h3 class="sumh" id="moat_list">주도주 후보 <span class="muted">${list.length}/${B.rows.length}</span></h3>
   <div class="seg moatseg" role="group" aria-label="주도주 필터">${FILTERS.map(([k,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MSTATE.f===k}">${l}</button>`).join("")}</div>
   <div class="tbl"><table class="mtbl mootbl">
-    <tr><th>종목</th><th>점수</th>${sth("rev","매출성장")}${sth("fcf","FCF·현금")}${sth("gm","마진")}${sth("dd","고점대비")}${sth("rsi","RSI")}<th>현재가</th></tr>
-    ${list.map(rowHTML).join("")||'<tr><td colspan="8" class="muted">이 필터에 맞는 종목이 없습니다.</td></tr>'}
+    <tr><th>종목</th><th>점수</th>${sth("rev","매출")}${sth("fcf","FCF·현금")}${sth("gm","마진")}${sth("dd","고점대비")}${sth("rsi","RSI")}<th>특이사항</th><th>현재가</th></tr>
+    ${list.map(rowHTML).join("")||'<tr><td colspan="9" class="muted">이 필터에 맞는 종목이 없습니다.</td></tr>'}
   </table></div>
-  <p class="note" style="margin-top:6px">${list.length}종목 표시 · 세일 찬스 ${C.timing2||0} · 탈락 ${C.fail||0}${gaps.length? ` · 재무 결측: ${gaps.map(esc).join(", ")}`:""}</p>
+  <p class="note" style="margin-top:6px">${list.length}종목 표시 · 세일 찬스 ${C.timing2||0} · 탈락 ${C.fail||0}${gaps.length? ` · 재무 결측: ${gaps.map(esc).join(", ")}`:"​"}</p>
   <details class="mexp sm"><summary>스크리너 기준 설명 보기</summary>
     <p><b>3층 유니버스</b> — 1층 지수 핵심(S&amp;P500·나스닥100 대형)은 애플처럼 이미 큰 회사가 다시 성장하는지, 2층 지수 도전(중형·편입 전)은 아마존처럼 지수에 들어가기 전 가속하는지, 3층 지수 밖 혁신(소형·신규상장·성장주)은 넷플릭스처럼 크게 빠진 뒤에도 성장이 남아 있는지를 봅니다. 층 구분은 2026-12 기준 지수 편입·시총을 함께 본 분류입니다.</p>
     <p><b>점수(100점)</b> — 매출 성장 40점(20%↑ 20점·30%↑ 40점), 현금 30점(FCF 흑자 15점 + 현금 ≥ 부채 15점), 해자 30점(매출총이익률 50%↑·영업이익률 0%↑ 15점, 70%·15%↑ 30점). 세 조건 모두 만점이면 100점입니다.</p>
+    <p><b>분기 추이</b> — 최근 4개 분기 매출을 막대로 그리고, 앞 분기보다 늘어난 분기가 몇 개 연속인지(최대 3)와 최근 분기 증가폭이 직전 분기보다 커졌는지(가속)를 함께 적습니다. 순이익이 적자에서 흑자로 돌아선 분기도 표시합니다.</p>
     <p><b>하드 필터</b> — 적자(FCF 또는 영업이익률 마이너스)이면서 현금이 부채보다 적으면 <b>탈락</b>, 둘 중 하나만 걸리면 <b>주의</b>입니다. 돈이 마르면 성장도 멈추기 때문에 점수와 별개로 먼저 봅니다.</p>
     <p><b>세일 구간</b> — 52주 고점 대비 낙폭 −20%↓, RSI 40↓, 200일선 −10%↓ 중 2개 이상이면 관찰, 3개 또는 −30%↓에 RSI·200일선이 같이 눌리면 세일 찬스입니다. 기업 체력(점수)과 진입 자리(타이밍)는 따로 봅니다.</p>
-    <p>재무는 야후 파이낸스 분기·연간 집계(최대 1일 지연)이고, TSMC처럼 재무제표 통화가 다른 회사는 그 통화로 표시합니다. 점수는 참고용이며 매수 신호·적립 규칙에 넣지 않습니다.</p>
+    <p>재무는 야후 파이낸스 분기 집계(최대 1일 지연)이고, TSMC처럼 재무제표 통화가 다른 회사는 그 통화로 표시합니다. 점수는 참고용이며 매수 신호·적립 규칙에 넣지 않습니다.</p>
   </details>`;
 }
 
@@ -2907,7 +2979,7 @@ function vMarket(){
   ${summary}
   <h3 class="sumh">전체 시세</h3>
   <div class="lgd mlgd"><span class="lc buy">매수 후보 줄</span><span class="lc hot">과열 줄</span><span><b class="up">빨강</b> 상승 · <b class="dn">파랑</b> 하락</span><span>RSI <span class="rc lo">30↓</span> <span class="rc lo2">40↓</span> <span class="rc hi">70↑</span></span><span>40주 ▲골든 ▼데드</span><span><span class="rk r1">1</span>매수 우선순위(그룹 안, 갱신마다 다시 계산)</span><span><span class="rk">4</span>빅테크 시총 순위 · ▲▼ 직전 대비</span><span>줄 누르면 차트 · 표는 옆으로 밀기</span></div>
-  ${order.filter(g=>groups[g]).map(g=> (g==="빅테크" && E.M.bigtech?.rows?.length)? btBlock(g)+moatScreenerHTML()
+  ${order.filter(g=>groups[g]).map(g=> (g==="빅테크" && E.M.bigtech?.rows?.length)? btBlock(g)
       : `<h3>${g}</h3><div class="tbl"><table class="mtbl">
     ${head(g,true)}
     ${rows(g).map(x=>rowHTML(x)).join("")}
@@ -2951,13 +3023,6 @@ function bindMarket(){
     const g=b.dataset.g, k=b.dataset.k, st=MSORT[g];
     if(!st || st.k!==k) MSORT[g]={k, dir:-1}; else if(st.dir===-1) st.dir=1; else delete MSORT[g];
     const y=scrollY; render(); scrollTo({top:y}); });
-  // 12-14 Ben: 주도주 스크리너 필터·정렬 (표를 다시 그리되 스크롤 위치는 유지)
-  document.querySelectorAll(".moatsort").forEach(b=>b.onclick=()=>{
-    const k=b.dataset.mk;
-    if(MSTATE.k!==k){ MSTATE.k=k; MSTATE.dir=-1; } else if(MSTATE.dir===-1) MSTATE.dir=1; else { MSTATE.k="score"; MSTATE.dir=-1; }
-    const y=scrollY; render(); scrollTo({top:y}); });
-  document.querySelectorAll(".moatseg button[data-mf]").forEach(b=>b.onclick=()=>{
-    MSTATE.f=b.dataset.mf; const y=scrollY; render(); scrollTo({top:y}); });
 }
 
 /* QQQ 주봉 40주선 (11-14 Ben 결정: 매매 규칙은 그대로, 경보만). 백테스트 data/w40_bt.json: 1999~ 크로스 79회 중 66%가 8주 안에 반대 신호 */
@@ -4128,13 +4193,14 @@ function render(){
   renderedView = view;
   if(view!==h && location.hash) history.replaceState(null,"",location.pathname+location.search+"#"+view);   // 없어진 탭 주소(#settings 등) 정리
   $("#nav").innerHTML = navHTML(view);
-  const fn = {today:vToday, plan:vPlan, trade:vTrade, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules, share:vShare}[view];
+  const fn = {today:vToday, plan:vPlan, trade:vTrade, moat:vMoat, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules, share:vShare}[view];
   document.body.classList.toggle("share-mode", view==="share");
   if(view!=="share") document.body.classList.remove("share-clean");
   try{ $("#app").innerHTML = fn() + footer(); }catch(err){ $("#app").innerHTML = `<div class="alert bad">화면 계산 오류: ${esc(err.message)}</div>`; console.error(err); }
   stackTables($("#app"));
   if(view==="plan") bindPlan();
   if(view==="market") bindMarket();
+  if(view==="moat") bindMoat();
   if(view==="share") bindShare();
   if(view==="trade"){ bindTrade(); bindOversold(); }
   if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); const k=$("#kru"); if(k) krUsRateChart(k,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
