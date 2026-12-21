@@ -48,6 +48,13 @@
 "news_fear_ratio": 78.5,
 "news_fear": 73,
 "news_greed": 20
+},
+"2026-W52": {
+"yt_score": 51.6,
+"yt_comments": 670,
+"news_fear_ratio": 77.2,
+"news_fear": 61,
+"news_greed": 18
 }
 },
 "cache": {
