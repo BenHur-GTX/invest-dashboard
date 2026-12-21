@@ -482,6 +482,30 @@ svg.spark{display:block}
 .oo-wp{height:8px;background:#ebe9e3;border-radius:99px;overflow:hidden}
 .oo-wp i{display:block;height:100%;background:#0b4d2c;border-radius:99px}
 .oo-wl{font-size:12.5px;margin:6px 0 0}
+/* 12-22 Ben: 변동성 25% · QLD 위성 필터 카드 (390px 가로 넘침 없음) */
+.vr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:26px 0 10px}
+.vr-hd h2{margin:0;font-size:17px;letter-spacing:-.2px}
+.vr-sum{display:grid;grid-template-columns:1.2fr .72fr 1.08fr;gap:6px;margin:0 0 8px}
+.vr-sum .c{background:#f7f6f2;border-radius:8px;padding:7px 9px;min-width:0}
+.vr-sum .k{font-size:11px;color:var(--ink2);line-height:1.3}
+.vr-sum .k .muted{font-size:10.5px}
+.vr-sum .v{font-size:18px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vr-sum .v.hi{color:var(--accent)} .vr-sum .v.lo{color:var(--ok)}
+.vr-sum .s{font-size:10.5px;color:var(--ink2);line-height:1.35;margin-top:1px}
+.vr-chart{margin:2px 0 4px} .vr-chart svg{display:block;width:100%;height:auto}
+.vr40{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.vr40h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.vr40h b{font-size:13.5px}
+.vr-bar{height:8px;background:#ebe9e3;border-radius:99px;overflow:hidden}
+.vr-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.vr-bar i.on{background:var(--bad)}
+.vr-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px}
+.vr-seg>div{background:#f3f2ee;border-radius:6px;padding:5px 3px;text-align:center;color:var(--ink2);min-width:0;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden}
+.vr-seg b{font-size:12.5px;color:var(--ink)}
+.vr-seg>div.on{background:#fbe3e0} .vr-seg>div.on b,.vr-seg>div.on span{color:var(--bad)}
+.vr40f{font-size:11.5px;color:var(--ink2);margin:6px 0 0;line-height:1.5}
+.vr40f b{color:var(--ink)}
+@media (max-width:420px){ .vr-sum .v{font-size:16px} .vr-sum .c{padding:6px 7px} }
 .big{font-size:22px;font-weight:700}
 .chart{width:100%;height:220px}
 footer{color:var(--ink2);font-size:12px;margin-top:28px;line-height:1.7}
@@ -1842,6 +1866,80 @@ function bindOversold(){
     bindOversold();
   });
 }
+/* 12-22 Ben: 변동성 25% · QLD 위성 필터 — QQQ 20거래일 연율화 변동성(기준 25%) + VIX 40 돌파 3분할 (data/market.json vol_regime) */
+function vrCur(){ return E?.M?.vol_regime || null; }
+function vrChart(sp, th){
+  if(!Array.isArray(sp) || sp.length < 2) return "";
+  const W=320, H=128, PL=26, PR=6, PT=10, PB=18;
+  const vals = sp.map(x=>+x[1]).filter(x=>!isNaN(x));
+  if(vals.length < 2) return "";
+  const top = Math.max(40, Math.ceil(Math.max(...vals, th) / 10) * 10 + 4);
+  const n = sp.length;
+  const X = i => PL + i/(n-1)*(W-PL-PR);
+  const Y = v => PT + (1 - Math.max(0, Math.min(top, v))/top)*(H-PT-PB);
+  const yT = Y(th);
+  let g = `<rect x="${PL}" y="${PT}" width="${W-PL-PR}" height="${(yT-PT).toFixed(1)}" fill="#fdf0e6"/>`;
+  [[0,"0"],[th, num(th,0)],[top,""]].forEach(([v,lab])=>{
+    g += `<line x1="${PL}" x2="${W-PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v===th? "#b54708" : "#ebe9e3"}"${v===th? ' stroke-dasharray="3 3"' : ""} stroke-width=".8"/>`;
+    if(lab) g += `<text x="${PL-4}" y="${(Y(v)+2.5).toFixed(1)}" text-anchor="end" font-size="6.5" fill="#9b978e">${lab}</text>`;
+  });
+  g += `<text x="${W-PR-2}" y="${(yT-3).toFixed(1)}" text-anchor="end" font-size="7" font-weight="700" fill="#b54708">기준 ${num(th,0)}%</text>`;
+  const pts = sp.map((x,i)=>`${X(i).toFixed(1)},${Y(+x[1]).toFixed(1)}`).join(" ");
+  g += `<polyline fill="none" stroke="#0f3d3e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
+  const lx=X(n-1), ly=Y(+sp[n-1][1]), last=+sp[n-1][1], over = last > th;
+  g += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="${over? "#b54708" : "#1f7a4d"}"/>`;
+  g += `<text x="${(lx-4).toFixed(1)}" y="${Math.max(PT+8, ly-5).toFixed(1)}" text-anchor="end" font-size="8" font-weight="700" fill="${over? "#b54708" : "#1f7a4d"}" paint-order="stroke" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">${num(last,1)}%</text>`;
+  const d0 = String(sp[0][0]||"").slice(5).replace("-","/"), d1 = String(sp[n-1][0]||"").slice(5).replace("-","/");
+  g += `<text x="${PL}" y="${H-4}" font-size="7" fill="#9b978e">${esc(d0)}</text>`;
+  g += `<text x="${W-PR}" y="${H-4}" font-size="7" fill="#9b978e" text-anchor="end">${esc(d1)}</text>`;
+  return `<div class="vr-chart"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="최근 ${n}거래일 QQQ 20일 변동성 추이, 기준 ${num(th,0)}%, 현재 ${num(last,1)}%">${g}</svg></div>`;
+}
+function volRegimeHTML(){
+  const v = E?.M?.vol_regime;
+  if (!v) return "";
+  const th = v.threshold_pct ?? 25;
+  const rg = v.regime || (v.vix40?.in_cycle? "panic_qld" : (v.qqq_vol20_pct > th? "rough_wait" : "calm_qld"));
+  const badge = rg==="calm_qld"? `<span class="tb ok">QLD 허용</span>` : rg==="panic_qld"? `<span class="tb bad">VIX40 QLD 분할</span>` : `<span class="tb warn">거침 · SGOV 대기</span>`;
+  const target = rg==="calm_qld"? "QLD 100%" : rg==="panic_qld"? "QLD 33·67·100%" : "SGOV 100%";
+  const vol = +v.qqq_vol20_pct, absP = v.qqq_abs20_pct, vix = v.vix_now;
+  const hi = isFinite(vol) && vol > th;
+  const v40 = v.vix40 || {}, inC = !!v40.in_cycle, days = +v40.days_since || 0;
+  const tr = Array.isArray(v40.tranches) && v40.tranches.length? v40.tranches : [5,10,15].map((d,i)=>({day:d, done:false, label:["1/3","2/3","3/3"][i]}));
+  const fill = inC? Math.max(0, Math.min(100, days/15*100)) : 0;
+  const tgt = v40.target_qld_pct;
+  const segs = tr.map(t=>`<div class="${t.done? "on":""}"><b>+${num(t.day,0)}일</b><span>(${esc(t.label||"")})</span></div>`).join("");
+  const ex = num(v40.exit_vix ?? 20, 0);
+  const v40hd = inC? `<span class="tb bad">진행 중 · ${esc(v40.start_date||"")} 돌파 · +${days}거래일</span>` : `<span class="tb">대기 · VIX 40 돌파 시 시작</span>`;
+  const v40foot = inC
+    ? `종료 조건 <b>VIX≤${ex} 복귀</b> · 지금 목표 QLD <b>${num(tgt,0)}%</b>${days<5? " · +5거래일 1/3까지 대기" : ""}`
+    : `종료 조건 <b>VIX≤${ex} 복귀</b> · 지금 목표 ${rg==="calm_qld"? "QLD <b>100%</b>" : "SGOV <b>100%</b>"}`;
+  const spark = Array.isArray(v.qqq_vol20_spark)? v.qqq_vol20_spark : [];
+  const lastD = spark.length? String(spark[spark.length-1][0]||"") : "";
+  return `<div class="vr-hd"><h2>변동성 25% · QLD 위성 필터</h2>${badge}</div>
+  <div class="panel vr">
+    <div class="vr-sum">
+      <div class="c"><div class="k">QQQ 20일 변동성 <span class="muted">(연율)</span></div><div class="v ${hi? "hi" : "lo"}">${num(vol,1)}%</div><div class="s">기준 ${num(th,0)}% · 하루 평균 ±${num(absP,1)}%</div></div>
+      <div class="c"><div class="k">VIX</div><div class="v ${vix!=null && vix>=40? "hi" : ""}">${num(vix,1)}</div><div class="s">종가 기준</div></div>
+      <div class="c"><div class="k">목표 위성 비중</div><div class="v"${rg==="panic_qld"? ' style="font-size:13px;line-height:1.7"' : ""}>${target}</div><div class="s">${rg==="calm_qld"? "위성 30% = QLD" : rg==="panic_qld"? "+5·+10·+15일 분할" : "위성 30% = SGOV"}</div></div>
+    </div>
+    ${vrChart(spark, th)}
+    <div class="vr40">
+      <div class="vr40h"><b>VIX 40+ 돌파 시 QLD 3분할</b>${v40hd}</div>
+      <div class="vr-bar" role="img" aria-label="VIX 40 돌파 3분할 진행 ${fill.toFixed(0)}%"><i class="${inC? "on":""}" style="width:${fill.toFixed(1)}%"></i></div>
+      <div class="vr-seg">${segs}</div>
+      <p class="vr40f">${v40foot}</p>
+    </div>
+    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}QQQ·VIX 일봉 · 기준 ${num(th,0)}% · 기존 적립·사다리·조던 룰 변경 없음.</p>
+    <details class="mexp sm"><summary>설명 보기</summary>
+      <p><b>코어 70% (QQQM·SCHD 적립, 매매 0회) : 위성 30%</b> 하이브리드 원칙입니다. 위성 30%만 QQQ 20일 변동성이 기준(25%) 아래면 QLD, 위면 SGOV로 둡니다. VIX가 40을 넘으면 20 아래로 돌아올 때까지 +5·+10·+15거래일에 나눠 QLD로 옮깁니다.</p>
+      <p><b>실측 근거 (세전)</b></p>
+      <p>· 37년(1990~2026): QQQ 100% 14.3% / MDD −83.0% · 단순 70:30 16.0% / −91.5% → 새 규칙 70:30 <b>19.5% / −69.1%</b> (마틴 0.31 → 0.80)</p>
+      <p>· 실제 ETF 17년(2010~2026): QQQ 100% 18.7% / MDD −35.1% · 단순 70:30 22.8% / −44.8% → 새 규칙 70:30 <b>24.5% / −33.2%</b> (마틴 2.00 → 2.60)</p>
+      <p>· 3분할(+5/+10/+15거래일) 효과: 위성 100% 기준 즉시 진입 대비 17년 <b>+3.4%p</b>, MDD <b>23.6%p↓</b> 개선</p>
+      <p>· 세금 참고: 코어 70%는 매매 없이 세금 이연 복리 유지, 위성 30% 전환분에만 연 몇 차례 22% 양도세 반영</p>
+    </details>
+  </div>`;
+}
 function vTrade(){
   const sig = swingSignals(E), sw = planSwing(E), so = swingOrders(E), lx = levExposure(E);
   const on = sig.filter(s=>s.on), near = sig.filter(s=>s.near);
@@ -1861,6 +1959,7 @@ function vTrade(){
   const today = todayYmd();
   return `
   ${oversoldHTML()}
+  ${volRegimeHTML()}
   <h2>지금 신호</h2>
   <div class="panel"><p><b>진입 ${on.length}</b> · 근접 ${near.length} · 감시 ${sig.length}종목 · 거시 ${esc(E.mode.name)}${sw?.scale<1? " (1회 금액 절반)":""}${sw?.panic? ` · <b class="dn">공황 구간(나스닥 −3%일 23일 내 4회↑)</b>`:""}</p>
   ${on.length||near.length? `<div class="tbl"><table>${head}${[...on,...near].map(row).join("")}</table></div>` : `<p class="muted">진입·근접 신호 없음. 스윙은 폭락기에만 켜집니다(2000년 이후 평균 연 12회, 평균 보유 6일).</p>`}

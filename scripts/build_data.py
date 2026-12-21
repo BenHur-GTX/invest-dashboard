@@ -1288,6 +1288,79 @@ def minus3_cycle(ix_rows, vix=None):
     }
 
 
+# ---------- 변동성 25% · QLD 위성 필터 (2026-12-22 Ben) ----------
+# QQQ 20거래일 연율화 변동성(일별 로그수익률 표본표준편차 × √252)이 25% 이하면 평온 → 위성 자금 QLD 허용,
+# 25%를 넘으면 거침 → SGOV 대기. 단, VIX가 40 이상을 돌파하면 VIX가 20 이하로 내려올 때까지
+# 'VIX40 사이클'로 보고 QLD를 +5/+10/+15거래일 세 번에 나눠 담는다. 코어 70%(QQQM·SCHD 적립, 매매 0회) :
+# 위성 30% 하이브리드 원칙의 위성 판단에만 쓰고, 기존 적립·과매도 사다리·조던 룰은 건드리지 않는다.
+VOL_TH = 25.0
+VIX40_ENTER = 40.0
+VIX40_EXIT = 20.0
+VIX40_TRANCHES = [(5, "1/3", 33), (10, "2/3", 67), (15, "3/3", 100)]
+
+
+def vol_regime(qqq_rows, vix_rows, look=20, spark_n=120):
+    """변동성 25% · QLD 위성 필터 → market.json 최상위 vol_regime (12-22 Ben).
+
+    qqq_vol20_pct = 최근 20개 일별 로그수익률의 표본표준편차(ddof=1) × √252 × 100 (소수 2자리).
+    qqq_abs20_pct = 최근 20거래일 절대 등락률 평균(%). qqq_vol20_spark = 최근 120거래일 [날짜, vol20].
+    regime: VIX≥40 돌파 후 VIX≤20 복귀 전이면 panic_qld, 아니면 vol20>25면 rough_wait, 그 외 calm_qld.
+    vix40.days_since = 돌파일 0부터 거래일마다 +1. tranches [5, 10, 15]거래일 달성 여부와 목표 비중(1/3·2/3·3/3).
+    target_qld_pct: 사이클 중이면 15일↑ 100 / 10일↑ 67 / 5일↑ 33 / 그 전 0, 사이클 밖이면 calm_qld 100 · rough_wait 0.
+    """
+    q = [(r[0], float(r[4])) for r in (qqq_rows or []) if r[4] is not None]
+    if len(q) < look + 1:
+        return None
+    rets = [None] + [math.log(q[i][1] / q[i - 1][1]) for i in range(1, len(q))]
+    vols = []
+    for i in range(look, len(q)):
+        w = rets[i - look + 1:i + 1]
+        m = sum(w) / look
+        sd = math.sqrt(sum((x - m) ** 2 for x in w) / (look - 1))
+        vols.append([q[i][0], round(sd * math.sqrt(252) * 100, 2)])
+    vol_now = vols[-1][1]
+    abs_now = round(sum(abs(x) for x in rets[-look:]) / look * 100, 2)
+
+    vix = [(r[0], float(r[4])) for r in (vix_rows or []) if r[4] is not None]
+    in_cycle, start_idx = False, None
+    for i, (_d, v) in enumerate(vix):
+        if not in_cycle:
+            if v >= VIX40_ENTER:
+                in_cycle, start_idx = True, i
+        elif v <= VIX40_EXIT:
+            in_cycle, start_idx = False, None
+    days_since = (len(vix) - 1 - start_idx) if in_cycle and start_idx is not None else 0
+    vix_now = round(vix[-1][1], 2) if vix else None
+    if in_cycle:
+        regime = "panic_qld"
+    elif vol_now > VOL_TH:
+        regime = "rough_wait"
+    else:
+        regime = "calm_qld"
+    tranches = [{"day": d, "done": bool(in_cycle and days_since >= d), "label": lab, "weight_pct": w}
+                for d, lab, w in VIX40_TRANCHES]
+    if in_cycle:
+        tgt = 100 if days_since >= 15 else 67 if days_since >= 10 else 33 if days_since >= 5 else 0
+    else:
+        tgt = 100 if regime == "calm_qld" else 0
+    return {
+        "qqq_vol20_pct": vol_now,
+        "qqq_abs20_pct": abs_now,
+        "qqq_vol20_spark": vols[-spark_n:],
+        "threshold_pct": VOL_TH,
+        "vix_now": vix_now,
+        "regime": regime,
+        "vix40": {
+            "in_cycle": bool(in_cycle),
+            "start_date": vix[start_idx][0] if in_cycle and start_idx is not None else None,
+            "days_since": int(days_since),
+            "tranches": tranches,
+            "target_qld_pct": tgt,
+            "exit_vix": VIX40_EXIT,
+        },
+    }
+
+
 # ---------- 차세대 주도주 스크리너 (2026-12-14 Ben) ----------
 # 박종훈 3대 조건: ① 고객·매출 성장(매출 YoY) ② 현금 유동성(FCF 흑자·현금 > 부채) ③ 해자·가격결정력(매출총이익률·영업이익률).
 # 세일 폭(52주·2년 고점 대비, RSI, 200일선 이격)은 점수에 넣지 않고 '지금 살 만한 구간인가'를 보는 별도 열로만 보여 준다.
@@ -1793,6 +1866,22 @@ def main():
     except Exception as e:  # noqa
         over = None
         print("oversold fail", e, flush=True)
+    # 12-22 Ben: 변동성 25% · QLD 위성 필터 — hist의 QQQ·^VIX 일봉으로 계산(실패해도 전체 빌드는 계속)
+    vol_reg = None
+    try:
+        vol_reg = vol_regime(hist.get("QQQ") or [], hist.get("^VIX") or [])
+        if vol_reg:
+            vr = vol_reg
+            print("vol_regime", vr["qqq_vol20_pct"], vr["regime"], vr["vix_now"],
+                  vr["vix40"]["in_cycle"], vr["vix40"]["target_qld_pct"], flush=True)
+        else:
+            print("vol_regime no rows", flush=True)
+    except Exception as e:  # noqa
+        old = prev_market.get("vol_regime")
+        if old:
+            old["stale"] = True
+            vol_reg = old
+        print("vol_regime fail", e, flush=True)
     try:
         import sentiment as SENT
         sent = SENT.collect(DATA, fred, now)
@@ -1843,7 +1932,7 @@ def main():
         "fx": fx_live or {"usdkrw": symbols.get("KRW=X", {}).get("price")},
         "symbols": symbols, "macro": macro, "fng": fng, "sentiment": sent, "errors": errors,
         "oversold": over, "bigtech": bt, "crash_track": crash_cur,
-        "moat_screener": moat,
+        "moat_screener": moat, "vol_regime": vol_reg,
         "snapshot": False,
     }
     with open(os.path.join(DATA, "market.json"), "w", encoding="utf-8") as f:
