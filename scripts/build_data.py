@@ -1294,6 +1294,7 @@ def minus3_cycle(ix_rows, vix=None):
 # 'VIX40 사이클'로 보고 QLD를 +5/+10/+15거래일 세 번에 나눠 담는다. 코어 70%(QQQM·SCHD 적립, 매매 0회) :
 # 위성 30% 하이브리드 원칙의 위성 판단에만 쓰고, 기존 적립·과매도 사다리·조던 룰은 건드리지 않는다.
 VOL_TH = 25.0
+VOL_CONFIRM_DAYS = 3   # 12-22 Ben: 휩소 방지 — 25% 위/아래 3거래일 연속 확인해야 위성 상태 전환(대칭)
 VIX40_ENTER = 40.0
 VIX40_EXIT = 20.0
 VIX40_TRANCHES = [(5, "1/3", 33), (10, "2/3", 67), (15, "3/3", 100)]
@@ -1304,7 +1305,12 @@ def vol_regime(qqq_rows, vix_rows, look=20, spark_n=120):
 
     qqq_vol20_pct = 최근 20개 일별 로그수익률의 표본표준편차(ddof=1) × √252 × 100 (소수 2자리).
     qqq_abs20_pct = 최근 20거래일 절대 등락률 평균(%). qqq_vol20_spark = 최근 120거래일 [날짜, vol20].
-    regime: VIX≥40 돌파 후 VIX≤20 복귀 전이면 panic_qld, 아니면 vol20>25면 rough_wait, 그 외 calm_qld.
+    3거래일 연속 확인(휩소 방지, 대칭): 일별 vol20 전체 시계열에서 확정 상태를 유지하다가
+      calm → rough는 vol20 > 25.0%가 3거래일 연속일 때만, rough → calm은 vol20 <= 25.0%가 3거래일 연속일 때만 바꾼다.
+      세는 도중에 다시 교차하면 streak을 0으로 되돌리고 이전 confirmed_state를 유지한다. confirm_days = 3.
+    confirmed_state: 3일 확인을 통과한 유효 변동성 상태(calm|rough) · pending_state: 전환을 세고 있는 목표 상태(없으면 null)
+    streak: 전환 목표 상태가 연속 확인된 거래일 수(0~confirm_days-1) · last_flip_date: 마지막 확정 전환일.
+    regime: VIX≥40 돌파 후 VIX≤20 복귀 전이면 panic_qld, 아니면 confirmed_state=rough면 rough_wait, 그 외 calm_qld.
     vix40.days_since = 돌파일 0부터 거래일마다 +1. tranches [5, 10, 15]거래일 달성 여부와 목표 비중(1/3·2/3·3/3).
     target_qld_pct: 사이클 중이면 15일↑ 100 / 10일↑ 67 / 5일↑ 33 / 그 전 0, 사이클 밖이면 calm_qld 100 · rough_wait 0.
     """
@@ -1321,6 +1327,23 @@ def vol_regime(qqq_rows, vix_rows, look=20, spark_n=120):
     vol_now = vols[-1][1]
     abs_now = round(sum(abs(x) for x in rets[-look:]) / look * 100, 2)
 
+    # 12-22 Ben: 휩소 방지 — 25% 위/아래 3거래일 연속 확인 상태머신 (초기 상태는 첫날 vol20 기준)
+    confirm_days = VOL_CONFIRM_DAYS
+    confirmed_state = "calm" if vols[0][1] <= VOL_TH else "rough"
+    pending_state, streak, last_flip_date = None, 0, None
+    for d, v in vols[1:]:
+        target = "rough" if confirmed_state == "calm" else "calm"
+        hit = (v > VOL_TH) if target == "rough" else (v <= VOL_TH)
+        if not hit:
+            pending_state, streak = None, 0
+            continue
+        if pending_state != target:
+            pending_state, streak = target, 0
+        streak += 1
+        if streak >= confirm_days:
+            confirmed_state, last_flip_date = target, d
+            pending_state, streak = None, 0
+
     vix = [(r[0], float(r[4])) for r in (vix_rows or []) if r[4] is not None]
     in_cycle, start_idx = False, None
     for i, (_d, v) in enumerate(vix):
@@ -1333,7 +1356,7 @@ def vol_regime(qqq_rows, vix_rows, look=20, spark_n=120):
     vix_now = round(vix[-1][1], 2) if vix else None
     if in_cycle:
         regime = "panic_qld"
-    elif vol_now > VOL_TH:
+    elif confirmed_state == "rough":
         regime = "rough_wait"
     else:
         regime = "calm_qld"
@@ -1348,6 +1371,11 @@ def vol_regime(qqq_rows, vix_rows, look=20, spark_n=120):
         "qqq_abs20_pct": abs_now,
         "qqq_vol20_spark": vols[-spark_n:],
         "threshold_pct": VOL_TH,
+        "confirm_days": confirm_days,
+        "confirmed_state": confirmed_state,
+        "pending_state": pending_state,
+        "streak": int(streak),
+        "last_flip_date": last_flip_date,
         "vix_now": vix_now,
         "regime": regime,
         "vix40": {
@@ -1873,7 +1901,8 @@ def main():
         if vol_reg:
             vr = vol_reg
             print("vol_regime", vr["qqq_vol20_pct"], vr["regime"], vr["vix_now"],
-                  vr["vix40"]["in_cycle"], vr["vix40"]["target_qld_pct"], flush=True)
+                  vr["vix40"]["in_cycle"], vr["vix40"]["target_qld_pct"],
+                  vr["confirmed_state"], vr["pending_state"], vr["streak"], vr["last_flip_date"], flush=True)
         else:
             print("vol_regime no rows", flush=True)
     except Exception as e:  # noqa
