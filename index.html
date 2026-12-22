@@ -547,6 +547,20 @@ svg.spark{display:block}
 .cs-today .cs-go{flex:0 0 auto;color:var(--ink2);font-weight:700}
 .cs .note{word-break:keep-all}
 @media (max-width:420px){ .cs-sum .v{font-size:15px} .cs-sum .v.sm{font-size:13px} .cs-sum>div{padding:6px 6px} }
+/* 12-22 Ben: 3-버킷 (코어 70% · 위성 30% QLD 전용 · 현금 계좌 저수지 별도) 공용 */
+.cs-today{display:block}
+.cs-tr{display:flex;align-items:center;gap:8px}
+.cs-tx2{display:block;font-size:12px;line-height:1.55;color:var(--ink2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);word-break:keep-all}
+.cs-tx2 b{color:var(--ink)} .cs-tx2 .sep{margin:0 4px;color:#b5b1a8}
+.cs-tx2 .cs-t2i{display:block}
+.cs-cash{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:12px;line-height:1.45;margin:0 0 9px;padding:6px 8px;border-radius:7px;background:#f4f1ea;word-break:keep-all}
+.cs-cash i.d{flex:0 0 9px;width:9px;height:9px;border-radius:2px;display:inline-block;background:#8a7a5c}
+.cs-cash b{font-size:12.5px;color:var(--ink)}
+.cs-plan .cs-row.cash{border-left-color:#8a7a5c}
+.cs-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--ink2);background:#efede7;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.vr-sub{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:0 0 8px;word-break:keep-all}
+.vr-sub b{color:var(--ink)}
+.b3sum .cs-row.sat{border-left-color:var(--accent)}
 .big{font-size:22px;font-weight:700}
 .chart{width:100%;height:220px}
 footer{color:var(--ink2);font-size:12px;margin-top:28px;line-height:1.7}
@@ -1080,14 +1094,14 @@ function engine(D){
   const Xr = Xe && Xe.asof && (!M.generated || new Date(Xe.asof) > new Date(M.generated)) ? Xe : null;
   const w200 = w200Calc(q, Xr, "QQQ");
   if(w200 && w200.lvl>0) alerts.unshift({c: w200.lvl>=2? "bad":"", t: w200Alert(w200)});
-  if(state===3||state===4) alerts.push({c:"info", t:`QQQ ${RULES.states[state].name} 상태: 장투 계좌 QLD는 −2% 하락일 매수를 끄고, 월 QLD 몫을 매주 1번씩 4번 나눠 삽니다. 1배 지수는 계속 삽니다.`});
+  if(state===3||state===4) alerts.push({c:"info", t:`QQQ ${RULES.states[state].name} 상태: QLD는 위성 30%(QLD 전용) 변동성 25% 필터로만 관리합니다. 코어 70%(QQQM·SCHD) 적립은 계속합니다.`});
   const bc = bigCut(mac);
   if(bc) alerts.push({c:"bad", t:`<b>연준 빅컷</b> ${esc(bc.date)} ${num(bc.delta*100,0)}bp 인하 후 <b>${bc.days}일째</b> (45일 경보 구간). 과거 2001·2007·2020년 빅컷 뒤 큰 하락이 이어졌고, 2024년은 헛경보였습니다. 첫 반등에 현금 투입 금지, 안전장치 규칙은 확정 대기.`});
   const flee = fleeAlert(M);
   if(flee.on && mode.name!=="수비") mode = {name:"수비", c:"r"};   // 대피는 수비 행동 + 레버리지 정리
   if(flee.on) noLev = true;
   const ladder = flee.on? {name:"대피", c:"r", step:3} : mode.name==="수비"? {...mode, step:2} : {...mode, step: mode.name==="중립"?1:0};
-  if(flee.on) alerts.push({c:"bad", t:`<b>대피 경보 ${flee.months}개월째</b> QQQ 월말 10개월선 아래 + 실업률 12개월 평균 위. 이번 달 장투 QLD·TQQQ <b>${flee.sellTxt}</b> 매도 → SGOV (3개월 분할, 경보 꺼지면 중단). 신규 적립은 규칙대로(신규 레버리지는 멈춤), 1배·연금저축 매도 없음.`});
+  if(flee.on) alerts.push({c:"bad", t:`<b>대피 경보 ${flee.months}개월째</b> QQQ 월말 10개월선 아래 + 실업률 12개월 평균 위. 이번 달 보유 QLD·TQQQ(위성 30% 포함) <b>${flee.sellTxt}</b> 매도 → SGOV (3개월 분할, 경보 꺼지면 중단). 신규 적립은 규칙대로(신규 레버리지는 멈춤), 1배·연금저축 매도 없음.`});
   if(acc.directTotal >= (H?.settings?.cash_trigger_krw||1e8)) alerts.push({c:"info", t:`직투 자산 1억 도달 — 스윙 계좌 현금 50% 규칙 적용.`});
 
   return {M,S,H,fx,q,vix,fng,dd,state,stage,aux,auxN,L,mode,noLev,hy,acc,alerts,flee,ladder,defP,w200};
@@ -1117,12 +1131,12 @@ function stageStripHTML(){
 function fleeHTML(){
   const f=E.flee, q=f.q;
   const tile=(t,on,v,sub)=>`<div class="light"><div class="t">${t}</div><div class="st ${on?"r":"g"}"><span class="dot ${on?"r":"g"}"></span>${on?"충족":"아님"}</div><div class="d">${v}${sub? `<br><span class="muted">${sub}</span>`:""}</div></div>`;
-  return `<div class="panel"><p style="margin:0 0 10px">${f.on? pill(`대피 경보 ${f.months}개월째`,"r") : pill("꺼짐","g")} <span class="muted">${f.on? `이번 달 장투 QLD·TQQQ ${f.sellTxt} 매도 → SGOV` : "2개 모두 충족할 때만 켜짐"}</span></p>
+  return `<div class="panel"><p style="margin:0 0 10px">${f.on? pill(`대피 경보 ${f.months}개월째`,"r") : pill("꺼짐","g")} <span class="muted">${f.on? `이번 달 보유 QLD·TQQQ(위성 30% 포함) ${f.sellTxt} 매도 → SGOV` : "2개 모두 충족할 때만 켜짐"}</span></p>
   <div class="lights">
     ${tile("가격: QQQ 월말 10개월선 아래", f.p, q? `${esc(q.month)} 종가 ${num(q.close,2)} · 10개월선 ${num(q.sma10,2)} (${q.gap>0?"+":""}${num(q.gap,1)}%)` : "데이터 대기", q? `이번 달 진행 중 ${q.live_gap>0?"+":""}${num(q.live_gap,1)}%${q.live_below!==q.below? (q.live_below? " · 월말 아래면 충족":" · 월말 위면 해제") : ""}` : "")}
     ${tile("고용: 실업률 12개월 평균 위", f.un, f.uv!=null? `실업률 ${num(f.uv,1)}% · 12개월 평균 ${num(f.u12,2)}%` : "데이터 대기", "")}
   </div>
-  <details class="mexp sm"><summary>설명 보기</summary><p>눌림이 아니라 침체형 하락장일 때만 비중을 줄이는 경보입니다. 기존 거시 수비 모드(신규 매수 조절)는 그대로 두고 따로 판정합니다. 켜지면 장투 계좌의 QLD·TQQQ 보유분을 3개월에 나눠 팔아 SGOV로 옮깁니다(1개월째 남은 것의 1/3, 2개월째 절반, 3개월째 전량). 중간에 경보가 꺼지면 남은 건 팔지 않습니다. 신규 적립은 평소 규칙(SGOV 7:3·하락 사다리) 그대로이고, 수비 단계처럼 신규 레버리지만 멈춥니다. 1배 지수 보유분, 연금저축·IRP·현금 계좌·스윙 계좌는 바꾸지 않습니다.</p><p>1971년 이후 S&P500 기준 연 12.1%·최대낙폭 −29%(보유 11.0%·−51%), 나스닥100은 최대낙폭 −81% → −56%. 효과는 2000·2008년 두 번에서 나왔고 1987·2020·2022년은 못 피했습니다. 3개월 분할 매도는 즉시 전량보다 큰 하락장 방어는 비슷하고(최대낙폭 −44% vs −42%) 2025년 4월 같은 헛경보 손실은 절반 이하였습니다(−1.7% vs −4.0%).</p></details></div>`;
+  <details class="mexp sm"><summary>설명 보기</summary><p>눌림이 아니라 침체형 하락장일 때만 비중을 줄이는 경보입니다. 기존 거시 수비 모드(신규 매수 조절)는 그대로 두고 따로 판정합니다. 켜지면 보유 QLD·TQQQ(위성 30% 포함)를 3개월에 나눠 팔아 SGOV로 옮깁니다(1개월째 남은 것의 1/3, 2개월째 절반, 3개월째 전량). 중간에 경보가 꺼지면 남은 건 팔지 않습니다. 신규 적립은 평소 규칙(SGOV 7:3·하락 사다리) 그대로이고, 수비 단계처럼 신규 레버리지만 멈춥니다. 1배 지수 보유분, 연금저축·IRP·현금 계좌·스윙 계좌는 바꾸지 않습니다.</p><p>1971년 이후 S&P500 기준 연 12.1%·최대낙폭 −29%(보유 11.0%·−51%), 나스닥100은 최대낙폭 −81% → −56%. 효과는 2000·2008년 두 번에서 나왔고 1987·2020·2022년은 못 피했습니다. 3개월 분할 매도는 즉시 전량보다 큰 하락장 방어는 비슷하고(최대낙폭 −44% vs −42%) 2025년 4월 같은 헛경보 손실은 절반 이하였습니다(−1.7% vs −4.0%).</p></details></div>`;
 }
 // 주 단위 과거 시점 거시값 (스파크라인 끝에서 wk주 전): 일간 ×5, 주간 ×1, 월간 ÷4.33
 function macroAt(m, wk){
@@ -1494,8 +1508,8 @@ function overheat(E){
   const hh = humanHeat(E.M), base = sig.filter(x=>x.on).length;
   const human = {k:"인간지표 과열 (빚투·AAII 상위 10%, 가격 신호 있을 때만 +1)", on: hh.on && base>=1, show: hh.text + (hh.on && base<1? " · 미가산":"")};
   const score = E._oh!=null ? E._oh : base + (human.on?1:0);
-  const lt = score>=3 ? "장투: QLD 보유분 20% 매도 → 현금 풀(SGOV). 1배는 매도 없음" :
-             score>=2 ? "장투: 매도 없음, QLD 몫 절반은 배당 ETF·절반은 SGOV (3개↑면 QQQM 20만도 배당으로)" : "장투: 평소대로";
+  const lt = score>=3 ? "위성 30%: QLD 보유분 20% 매도 → SGOV. 코어 70%(QQQM·SCHD)는 매도 없음" :
+             score>=2 ? "위성 30%: 매도 없음, QLD 몫 절반은 배당 ETF·절반은 SGOV (3개↑면 QQQM 20만도 배당으로)" : "위성 30% 평소대로 · 코어 70% 적립 유지";
   const sw = score>=4 ? "스윙: 레버리지 전량 + 개별주 절반 매도" :
              score>=3 ? "스윙: 레버리지 50% 매도" :
              score>=2 ? "스윙: 레버리지 30% 매도, 신규 진입 중단" : "스윙: 평소대로";
@@ -1958,6 +1972,7 @@ function volRegimeHTML(){
   const lastD = spark.length? String(spark[spark.length-1][0]||"") : "";
   return `<div class="vr-hd"><h2>변동성 25% · QLD 위성 필터</h2>${badge}</div>
   <div class="panel vr">
+    <p class="vr-sub"><b>QLD는 위성 30%에서만 매매</b> — 코어 70%는 QQQM · SCHD(QLD 제외), 현금 계좌(저수지)는 깊은 하락장 전용</p>
     <div class="vr-sum">
       <div class="c"><div class="k">QQQ 20일 변동성</div><div class="v ${hi? "hi" : "lo"}">${num(vol,1)}%</div><div class="s">연율 · 기준 ${num(th,0)}% · 하루 평균 ±${num(absP,1)}%</div></div>
       <div class="c"><div class="k">VIX</div><div class="v ${vix!=null && vix>=40? "hi" : ""}">${num(vix,1)}</div><div class="s">종가 기준</div></div>
@@ -1970,9 +1985,10 @@ function volRegimeHTML(){
       <div class="vr-seg">${segs}</div>
       <p class="vr40f">${v40foot}</p>
     </div>
-    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}QQQ·VIX 일봉 · 기준 ${num(th,0)}% · 기존 적립·사다리·조던 룰 변경 없음.</p>
+    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}QQQ·VIX 일봉 · 기준 ${num(th,0)}% · 코어 적립·현금 저수지 사다리·조던 룰 변경 없음.</p>
     <details class="mexp sm"><summary>설명 보기</summary>
-      <p><b>코어 70% (QQQM·SCHD 적립, 매매 0회) : 위성 30%</b> 하이브리드 원칙입니다. 위성 30%만 QQQ 20일 변동성이 기준(25%) 아래면 QLD, 위면 SGOV로 둡니다. VIX가 40을 넘으면 20 아래로 돌아올 때까지 +5·+10·+15거래일에 나눠 QLD로 옮깁니다.</p>
+      <p><b>QLD는 위성 30%에서만 매매합니다.</b> 코어 70%는 QQQM·SCHD 적립(QLD 제외, 매매 0회), 현금 계좌(저수지)는 깊은 하락장 전용으로 이 필터와 완전히 분리합니다. 위성 30%만 QQQ 20일 변동성이 기준(25%) 아래면 QLD, 위면 SGOV로 둡니다. VIX가 40을 넘으면 VIX 20 아래로 돌아올 때까지 +5·+10·+15거래일에 나눠 위성 SGOV를 QLD로 옮기고, VIX ≤ 20이면 복귀합니다.</p>
+      <p><b>실측 엣지 케이스 (1990~2026)</b>: VIX 40 돌파 9번 중 7번은 이미 SGOV 대기 중이었습니다. 급락으로 아직 QLD를 보유 중인 경우(2010·2015)는 추가 매수 없이 VIX ≤ 20까지 홀드합니다.</p>
       <p><b>실측 근거 (세전)</b></p>
       <p>· 37년(1990~2026): QQQ 100% 14.3% / MDD −83.0% · 단순 70:30 16.0% / −91.5% → 새 규칙 70:30 <b>19.5% / −69.1%</b> (마틴 0.31 → 0.80)</p>
       <p>· 실제 ETF 17년(2010~2026): QQQ 100% 18.7% / MDD −35.1% · 단순 70:30 22.8% / −44.8% → 새 규칙 70:30 <b>24.5% / −33.2%</b> (마틴 2.00 → 2.60)</p>
@@ -2001,7 +2017,7 @@ function csInfo(){
   const seg = rg==="calm_qld"? "QLD" : rg==="panic_qld"? "QLD 3분할" : "SGOV 대기";
   const target = rg==="calm_qld"? "QLD 100%" : rg==="panic_qld"? "QLD 3분할" : "SGOV 100%";
   const targetSub = rg==="calm_qld"? "위성 30% = QLD" : rg==="panic_qld"? `현재 목표 QLD ${num(tgt,0)}%` : "위성 30% = SGOV";
-  const legend = rg==="calm_qld"? "QLD 보유/적립 구간" : rg==="panic_qld"? `QLD 3분할 진입 중 · ${stageFull}` : "SGOV 대기 (신규 QLD 보류)";
+  const legend = rg==="calm_qld"? "보유/적립 구간" : rg==="panic_qld"? `3분할 진입 중 · ${stageFull}` : "SGOV 대기 (신규 QLD 보류)";
   const todayMain = rg==="calm_qld"? "안정 · QLD 보유/적립 구간"
     : rg==="panic_qld"? `VIX40 3분할 · ${stageShort}`
     : "거침 · SGOV 대기 (신규 QLD 보류)";
@@ -2018,12 +2034,12 @@ function csInfo(){
 }
 function csTodayLineHTML(){
   const c = csInfo(); if(!c) return "";
-  return `<a class="cs-today ${c.key}" href="#trade"><span class="cs-pill">위성 30%</span><span class="cs-tx"><b>${c.todayMain}</b> <span class="muted" style="white-space:nowrap">· 코어 70%는 기존 규칙대로</span></span><span class="cs-go" aria-hidden="true">→</span></a>`;
+  return `<a class="cs-today ${c.key}" href="#trade"><span class="cs-tr"><span class="cs-pill">위성 30% · QLD 전용</span><span class="cs-tx"><b>${c.todayMain}</b></span><span class="cs-go" aria-hidden="true">→</span></span><span class="cs-tx2"><span class="cs-t2i"><b>코어 70%</b> QQQM · SCHD 적립 유지 (QLD 제외)</span><span class="cs-t2i"><b>현금 계좌(저수지)</b> · 깊은 하락장 전용</span></span></a>`;
 }
 function csTodoLine(){
   const c = csInfo(); if(!c) return "";
   const detail = c.rg==="panic_qld"? `${c.stageShort} · VIX40 ${c.inC? "+"+c.days+"거래일" : "대기"}` : `변동성 ${num(c.vol,1)}% · VIX ${num(c.vix,1)} · 기준 ${num(c.th,0)}%`;
-  return `<b>위성 30%</b>: ${c.todayMain} — 코어 70%는 기존 규칙대로. ${detail} · <a href="#trade">트레이딩 탭</a>`;
+  return `<b>위성 30% (QLD 전용)</b>: ${c.todayMain}. ${detail} · <a href="#trade">트레이딩 탭</a> — <b>코어 70%</b>(QQQM · SCHD, QLD 제외) 적립 유지 · <b>현금 계좌(저수지)</b>는 깊은 하락장 코어 시나리오 전용.`;
 }
 function csCardHTML(){
   const c = csInfo(); if(!c) return "";
@@ -2032,14 +2048,15 @@ function csCardHTML(){
   const satWord = c.key==="rough"? "SGOV 대기" : c.key==="calm"? "QLD" : "QLD 3분할";
   return `<div class="cs-hd"><h2>코어 · 위성 전체 비중 <span class="cs-ratio">70 : 30</span></h2><a class="cs-more" href="#trade">상세 보기 →</a></div>
   <div class="panel cs">
-    <div class="cs-bar" role="img" aria-label="코어 70% QQQM·SCHD, 위성 30% ${satWord}">
-      <div class="cs-seg core" style="flex:70"><b>코어 70%</b><span>QQQM · SCHD</span></div>
-      <div class="cs-seg sat ${c.key}" style="flex:30"><b>위성 30%</b><span>${c.seg}</span></div>
+    <div class="cs-bar" role="img" aria-label="코어 70% QQQM·SCHD (QLD 제외), 위성 30% QLD 전용 ${satWord}">
+      <div class="cs-seg core" style="flex:70"><b>코어 70%</b><span>QQQM · SCHD (QLD 제외)</span></div>
+      <div class="cs-seg sat ${c.key}" style="flex:30"><b>위성 30%</b><span>QLD 전용</span></div>
     </div>
     <div class="cs-lg">
-      <span><i class="d core"></i><b>코어 70%</b> <span class="muted">QQQM · SCHD 등 기존 적립 (매매 0회)</span></span>
-      <span><i class="d ${c.key}"></i><b>위성 30%</b> <span class="muted">${c.legend}</span></span>
+      <span><i class="d core"></i><b>코어 70%</b> <span class="muted">QQQM · SCHD (QLD 제외) — 기존 적립, 매매 0회</span></span>
+      <span><i class="d ${c.key}"></i><b>위성 30%</b> <span class="muted">QLD 전용 · ${c.legend}</span></span>
     </div>
+    <div class="cs-cash"><i class="d"></i><b>현금 계좌(저수지)</b> 별도 · 깊은 하락장 코어 시나리오 전용</div>
     <div class="cs-sum">
       <div><div class="k">QQQ 20일 변동성</div><div class="v ${c.hi? "hi" : "lo"}">${num(c.vol,1)}%</div><div class="s">연율 · 기준 ${num(c.th,0)}% · 하루 ±${num(c.absP,1)}%</div></div>
       <div><div class="k">VIX</div><div class="v ${c.vix!=null && c.vix>=40? "hi" : ""}">${num(c.vix,1)}</div><div class="s">40+ 3분할</div></div>
@@ -2052,31 +2069,36 @@ function csCardHTML(){
       <div class="vr-seg">${c.segs}</div>
       <p class="vr40f">${c.v40foot}</p>
     </div>
-    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}장투 월 적립을 코어 70 : 위성 30으로 본 원칙입니다. 기존 적립·사다리·조던 룰은 그대로이며, 이번 달 금액 분배는 <a href="#plan">이번 달 매수</a> 탭에 있습니다.</p>
+    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}장투 월 적립을 코어 70 : 위성 30으로 본 원칙입니다. 코어 70%(QQQM · SCHD) 적립 · 현금 계좌(저수지) 사다리 · 조던 룰은 그대로이며, 이번 달 금액 분배는 <a href="#plan">이번 달 매수</a> 탭에 있습니다.</p>
   </div>`;
 }
 function csPlanHTML(){
   const c = csInfo(); if(!c) return "";
   const base = +(E.H?.settings?.monthly_longterm_krw||0); if(!(base>0)) return "";
+  const ammo = +(E.H?.settings?.monthly_ammo_krw||0);
   const core = Math.round(base*0.7), sat = base - core, per = Math.round(sat/3);
   const planNote = c.rg==="panic_qld"? `현재 ${c.stageShort} · 1회당 ${krwExact(per)} (위성 30% ÷ 3) · 종료 조건 VIX ≤ ${c.ex} 복귀` : c.planNote;
-  return `<div class="cs-hd"><h2>코어 · 위성 매수 분배 <span class="cs-ratio">70 : 30</span></h2><a class="cs-more" href="#trade">변동성 상세 →</a></div>
+  return `<div class="cs-hd"><h2>3-버킷 매수 분배 <span class="cs-ratio">코어 70 : 위성 30</span></h2><a class="cs-more" href="#trade">변동성 상세 →</a></div>
   <div class="panel cs cs-plan">
     <div class="cs-bar" role="img" aria-label="코어 70% ${krwExact(core)}, 위성 30% ${krwExact(sat)}">
       <div class="cs-seg core" style="flex:70"><b>코어 70%</b><span>${krwExact(core)}</span></div>
       <div class="cs-seg sat ${c.key}" style="flex:30"><b>위성 30%</b><span>${krwExact(sat)}</span></div>
     </div>
-    <p class="cs-base">기준: <b>장투 월 적립 ${krwExact(base)}</b> <span class="muted">· 연금저축·IRP·현금 총알은 별도</span></p>
+    <p class="cs-base">기준: <b>장투 월 적립 ${krwExact(base)}</b> = 코어 70% + 위성 30% <span class="muted">· 연금저축·IRP는 별도</span></p>
     <div class="cs-row core">
       <div class="cs-rh"><b>코어 70%</b><span class="cs-amt">${krwExact(core)}</span></div>
-      <div class="cs-rd">기존 QQQM · SCHD 등 적립 규칙 그대로 <span class="muted">(매매 없이 세금 이연)</span></div>
+      <div class="cs-rd"><b>QQQM · SCHD</b> — QLD 제외 · 기존 적립 <span class="muted">(매매 없이 세금 이연 복리)</span></div>
     </div>
     <div class="cs-row sat ${c.key}">
-      <div class="cs-rh"><b>위성 30%</b><span class="cs-amt">${krwExact(sat)}</span></div>
-      <div class="cs-rd">${c.badge} <b>${c.planAct}</b> <span class="muted">· 변동성 ${num(c.vol,1)}% · VIX ${num(c.vix,1)}</span></div>
+      <div class="cs-rh"><b>위성 30% <span class="cs-tag">QLD 전용</span></b><span class="cs-amt">${krwExact(sat)}</span></div>
+      <div class="cs-rd">${c.badge} <b>${c.planAct}</b> <span class="muted">· 변동성 ${num(c.vol,1)}% · VIX ${num(c.vix,1)} · 변동성 25% 필터</span></div>
       <div class="cs-rd2">${planNote}</div>
     </div>
-    <p class="note">※ 이 카드는 장투 월 적립을 코어·위성 원칙(70:30)으로 나눠 본 것입니다. 아래 '이번 달 계좌별 매수' 표는 기존 계좌별 규칙 그대로라 참고용으로 유지합니다.</p>
+    <div class="cs-row cash">
+      <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-amt">${krwExact(ammo)}</span></div>
+      <div class="cs-rd">깊은 하락장(낙폭 사다리) 코어 시나리오 전용 <span class="muted">· 위성 30% 필터와 분리 · 매달 SGOV 적립</span></div>
+    </div>
+    <p class="note">※ 이 카드는 장투 월 적립을 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 아래 '이번 달 계좌별 매수' 표는 <b>기존 계좌별 내역(참고)</b>이며, <b>QLD 매수는 이제 위성 30%(QLD 전용) 변동성 25% 필터에서만</b> 관리합니다.</p>
   </div>`;
 }
 function vTrade(){
@@ -2244,14 +2266,10 @@ function renderHero(){
 // 11-18 Ben: 오늘 할 일 = 행동 최대 3줄(배지·종목·금액). 문장은 '상세 점검'으로 접음. 계좌별 주문표는 이번 달 매수 탭에만
 function todayActions(lt, am, irp, bw){
   const A = [];   // {k:"buy"|"sell"|"wait"|"chk", n:종목, x:계좌·이유(짧게), a:금액·주수, go:탭}
-  const bo = planBoost(E);
-  if(bo.fire) A.push({k:"buy", n:"QLD", x:"장투 · 반등 가속 1차", a:won(bo.amt), go:"plan"});
-  if(bo.gc) A.push({k:"buy", n:"QLD", x:"장투 · 반등 가속 2차", a:won(bo.amt2), go:"plan"});
-  if(bo.dead) A.push({k:"sell", n:"QLD → SGOV", x:"장투 · 가속 2차 정리", a:"전량", go:"plan"});
-  if(bo.stop) A.push({k:"sell", n:"QLD → SGOV", x:"장투 · 가속 1차 정리", a:"1차분", go:"plan"});
+  // 12-22: QLD는 위성 30%(QLD 전용) 변동성 25% 필터로만 매매 — 기존 장투 QLD(반등 가속·−2% 매수일·낙폭 사다리 QLD) 액션은 폐지
   const bc = bigCut(E.M.macro||{}); if(bc) A.push({k:"sell", n:"주식 비중 축소", x:`빅컷 ${bc.days}일째`, a:"단계별", go:"today"});
-  if(am.action?.ready) A.push({k:"buy", n:mixText(am.action.t.mix), x:`현금 계좌 ${am.action.t.n}차`, a: am.bal>0? won(am.action.amt) : `${am.action.pctUse}%`, go:"crash"});
-  else if(am.action) A.push({k:"wait", n:`현금 ${am.action.t.n}차`, x:"보조지표 2개 미충족", a:`${E.auxN}/6`, go:"crash"});
+  if(am.action?.ready) A.push({k:"buy", n:mixText(am.action.t.mix), x:`현금 계좌(저수지) ${am.action.t.n}차`, a: am.bal>0? won(am.action.amt) : `${am.action.pctUse}%`, go:"crash"});
+  else if(am.action) A.push({k:"wait", n:`현금 계좌(저수지) ${am.action.t.n}차`, x:"보조지표 2개 미충족", a:`${E.auxN}/6`, go:"crash"});
   if(am.settle) A.push({k:"sell", n:"현금 계좌 정산", x:"전고점 회복", a:won(am.settle.half), go:"crash"});
   const t = tradeSummary(E); if(t.todo) A.push({k:"sell", n:`트레이딩 ${t.todo}건`, x:"익절·손절·만기", a:"", go:"trade"});
   const so = swingOrders(E);
@@ -2260,25 +2278,29 @@ function todayActions(lt, am, irp, bw){
   const io = irpOrders(E);
   if(io?.rows.length){ const sum=io.rows.reduce((a,r)=>a+r.amt,0); A.push({k:"buy", n:"IRP 지수ETF", x:`${io.rows.length}종목 · 1/3회`, a:"+"+won(sum), go:"plan", bar:{v:io.irp.cur, max:70, mk:io.irp.lo, lab:`위험자산 ${num(io.irp.cur,1)}% → 목표 ${io.irp.lo}%`}}); }
   else if(irp?.todayBuy) A.push({k:"buy", n:"IRP KODEX 200", x:"음봉 매수일", a:won(irp.tick), go:"plan"});
-  if(!lt.below && E.S.QLD?.chg<=-2) A.push({k:"buy", n:"QLD", x:"장투 · −2% 매수일", a:"QLD 몫", go:"plan"});
-  // 11-18 Ben: 적립 D-day는 이번 달 매수 탭에. 대신 다음 장투 SGOV 차수(무엇을 얼마나 사게 되나)
-  { const dd=E.dd??0, i=LT_POOL.findIndex(x=>dd>x.lvl);
-    if(i>=0){ const L=LT_POOL[i], prev=i? LT_POOL[i-1].lvl : 0, ltA=E.acc.list.find(a=>a.id==="longterm"), sg=(ltA?.pos||[]).filter(p=>p.t==="SGOV").reduce((a,p)=>a+p.v,0);
-      A.push({k:"wait", n:`장투 SGOV ${i+1}차`, x:`${L.lvl}%까지 ${Math.max(0,Math.round(dd-L.lvl))}%p`, a: sg>0? won(sg*L.pct/100) : `${L.pct}% 투입`, go:"plan", bar:{v:Math.max(0,prev-dd), max:prev-L.lvl, mk:null, ends:[`${prev}%`,`${L.lvl}%`], lab:`도달 시 ${L.mix} 매수`}}); } }
+  // 12-22: 위성 30%(QLD 전용) — 변동성 25% 필터 상태
+  { const c=csInfo(); if(c){
+    const sat = Math.round((+(E.H?.settings?.monthly_longterm_krw||0))*0.3);
+    if(c.rg==="calm_qld") A.push({k:"buy", n:"위성 30% QLD", x:`안정 · 변동성 ${num(c.vol,1)}% ≤ ${num(c.th,0)}% (QLD 전용)`, a: sat>0? krwExact(sat) : "QLD 100%", go:"trade"});
+    else A.push({k:"wait", n:"위성 30% QLD", x:`QLD 전용 · ${c.todayMain}`, a:c.target, go:"trade"});
+  } }
+  // 12-22: 현금 계좌(저수지) — 깊은 하락장 코어 시나리오 전용 (위성 30% 필터와 분리)
+  if(!am.action && am.next){ const dd=E.dd??0, t0=am.next, i=RULES.tranches.findIndex(x=>x.n===t0.n), prev=i>0? RULES.tranches[i-1].dd : 0;
+    A.push({k:"wait", n:`현금 계좌(저수지) ${t0.n}차`, x:`QQQ ${t0.dd}%까지 ${Math.max(0,Math.round(dd-t0.dd))}%p`, a:`${t0.pct}% 투입`, go:"crash", bar:{v:Math.max(0,prev-dd), max:prev-t0.dd, mk:null, ends:[`${prev}%`,`${t0.dd}%`], lab:`도달 시 ${mixText(t0.mix)} 매수 · 깊은 하락장 전용`}});
+  }
   return A;
 }
-function ladderHTML(){   // 11-18 Ben: QQQ 낙폭이 다음 사다리까지 얼마나 남았나 (장투 SGOV 차수 + 현금 계좌 차수)
+function ladderHTML(){   // 12-22: QQQ 낙폭 사다리 = 현금 계좌(저수지) 전용 — QQQ −25/−40/−55% (위성 30%는 변동성 25% 필터로 별도)
   const dd = E.dd ?? 0, cut = RULES.tranches.map(t=>t.dd);
-  const lv = [...new Set([...LT_POOL.map(x=>x.lvl), ...cut])].sort((a,b)=>b-a);
   const span = Math.max(33, -dd+12), X = v => Math.min(100, -v/span*100);
-  const shown = lv.filter(v=>-v<=span);
-  const nLt = LT_POOL.findIndex(x=>dd>x.lvl), nC = RULES.tranches.findIndex(t=>dd>t.dd);
-  const lt = nLt>=0? LT_POOL[nLt] : null, ca = nC>=0? RULES.tranches[nC] : null;
-  const sub = v => dd<=v? "✓" : (lt&&v===lt.lvl)? `장투 ${nLt+1}차` : (ca&&v===ca.dd)? `현금 ${ca.n}차` : "";
+  const shown = cut.filter(v=>-v<=span);
+  const nC = RULES.tranches.findIndex(t=>dd>t.dd);
+  const ca = nC>=0? RULES.tranches[nC] : null;
+  const sub = v => dd<=v? "✓" : (ca&&v===ca.dd)? `현금 저수지 ${ca.n}차` : "";
   return `<div class="panel lad" id="dd_ladder"><div class="ltop"><span class="muted">QQQ 5년 고점 대비</span><span class="lnow">${pct(dd,1)}</span></div>
     <div class="lbar"><div class="lf" style="width:${X(dd)}%"></div><span class="lme" style="left:${X(dd)}%">지금</span>
-    ${shown.map(v=>`<span class="lm${cut.includes(v)?" c":""}" style="left:${X(v)}%"></span><span class="lml" style="left:${X(v)}%"><b>${v}</b><br>${sub(v)}</span>`).join("")}</div>
-    <div class="lnx"><div>${lt? `장투 ${nLt+1}차 ${lt.lvl}%까지<b>${Math.round(dd-lt.lvl)}%p</b>` : `장투 차수<b>모두 투입</b>`}</div><div>${ca? `현금 ${ca.n}차 ${ca.dd}%까지<b>${Math.round(dd-ca.dd)}%p</b>` : `현금 차수<b>모두 투입</b>`}</div></div></div>`;
+    ${shown.map(v=>`<span class="lm c" style="left:${X(v)}%"></span><span class="lml" style="left:${X(v)}%"><b>${v}</b><br>${sub(v)}</span>`).join("")}</div>
+    <div class="lnx"><div>위성 30%는 변동성 25% 필터로 별도</div><div>${ca? `현금 저수지 ${ca.n}차 ${ca.dd}%까지<b>${Math.round(dd-ca.dd)}%p</b>` : `현금 저수지<b>모두 투입</b>`}</div></div></div>`;
 }
 // 11-20 Ben: 다른 자산도 나스닥처럼 고점 대비 하락률 (최근 5년 고점, 같은 0~−60% 눈금). 참고용, 매매 판정 미반영
 const DD_CMP = [["QQQ","나스닥100"],["^GSPC","S&P 500"],["^KS11","코스피"],["^KQ11","코스닥"],["BTC-USD","비트코인"],["GLD","금"]];
@@ -2327,22 +2349,18 @@ function vToday(){
   const lt = planLongterm(E), am = planAmmo(E), sw = planSwing(E), irp = planIRP(E);
   const bw = buyWindow(E.H?.settings?.buy_day||25);
   const todo = [];
-  if(bw.inWindow) todo.push(`<b>적립 매수 기간입니다.</b> 이번 달 매수 탭의 표대로 장투 ${won(E.H.settings.monthly_longterm_krw)}·연금저축 ${won(E.H.settings.monthly_pension_krw)}을 집행하세요.`);
+  if(bw.inWindow) todo.push(`<b>적립 매수 기간입니다.</b> 이번 달 매수 탭의 3-버킷대로 장투 ${won(E.H.settings.monthly_longterm_krw)}(코어 70% + 위성 30%)·연금저축 ${won(E.H.settings.monthly_pension_krw)}을 집행하세요.`);
   else todo.push(`다음 적립은 <b>${bw.label}</b> (D-${bw.dday}). 지금은 아래 조건부 매수만 확인합니다.`);
   { const bo=planBoost(E);
     { const tg=(E.M.sentiment||{}).tragic; if(tg && tg.count>=(tg.cut||2)) todo.push(`<b>바닥 신호 후보</b>: 최근 14일 투자 손실 비극 보도 ${tg.count}건. 과거 사례는 바닥과 맞지 않은 경우가 많아 규칙 변경은 없습니다(인간지표 탭).`); }
     { const hs=humanSignals().rows.filter(r=>r.alert); if(hs.length) todo.push(`<b>인간지표 과열 경보</b>: ${hs.map(r=>esc(r.k.split(" (")[0])).join(", ")} 자기 과거 상위 10%. 규칙 변경은 없고, QLD·3배 신규 매수는 한 번 더 확인(과열·현금화 탭).`); }
-    if(bo.fire) todo.push(`<b>반등 가속 1차 (정찰병)</b>: QQQ가 ${pct(bo.cm,0)}까지 빠진 뒤 200일선 회복. 장투 SGOV의 30% ${won(bo.amt)} → QLD (현금 계좌 제외). QQQ가 200일선 아래로 내려가면 이 몫은 바로 SGOV로.`);
-    if(bo.gc) todo.push(`<b>반등 가속 2차 (본대, 바닥 골든크로스 ${esc(bo.gcDate)})</b>: 50일선이 200일선 위로. 남은 장투 SGOV의 70% ${won(bo.amt2)} → QLD. 1차가 손절됐어도 따로 들어갑니다. 정리는 데드크로스(50일선 < 200일선) 때만.`);
-    if(bo.dead) todo.push(`<b>반등 가속 2차 정리</b>: 데드크로스(${esc(bo.deadDate)}). 가속으로 산 QLD를 SGOV로.`);
-    if(bo.stop) todo.push(`<b>반등 가속 1차 정리</b>: QQQ가 200일선 아래(골든크로스 전). 1차로 산 QLD만 매도 → SGOV.`); }
+    if(bo.fire||bo.gc||bo.dead||bo.stop) todo.push(`<b>(구) 반등 가속</b> 신호 — 이 규칙은 폐지됐습니다. QLD 매매는 위성 30%(QLD 전용) 변동성 25% 필터로만 합니다.`); }
   if(am.action){
     const a=am.action;
-    todo.push(`현금 <b>${a.t.n}차</b>${a.pre?" (RSI 30 선도착, 절반 선집행)":""}: ${a.ready? "<b>집행일</b>" : "보조지표 2개 미충족 — 대기"} · 잔액의 ${a.pctUse}% = ${am.bal>0? won(a.amt) : `잔액 0원(이번 달 ${won(E.H.settings.monthly_ammo_krw)} 적립 후 그 ${a.pctUse}%)`} · ${mixText(a.t.mix)} · ${a.split} 분할`);
+    todo.push(`현금 계좌(저수지) <b>${a.t.n}차</b>${a.pre?" (RSI 30 선도착, 절반 선집행)":""}: ${a.ready? "<b>집행일</b>" : "보조지표 2개 미충족 — 대기"} · 잔액의 ${a.pctUse}% = ${am.bal>0? won(a.amt) : `잔액 0원(이번 달 ${won(E.H.settings.monthly_ammo_krw)} 적립 후 그 ${a.pctUse}%)`} · ${mixText(a.t.mix)} · ${a.split} 분할`);
   } else if(am.settle) todo.push(`<b>현금 계좌 회복 정산</b>: QQQ 전고점 회복. 투입분 ${won(am.settle.invVal)} 중 절반 ${won(am.settle.half)}은 매도해 SGOV로, 절반은 장투 계좌로 이관(대체 출고, 안 되면 매도 후 장투에서 재매수). 차수 초기화.`);
-  else if(true) todo.push(`현금: QQQ 고점 대비 ${RULES.tranches[0].dd}% 전이라 대기. 월 ${won(E.H.settings.monthly_ammo_krw)}은 SGOV에 적립.`);
-  if(!lt.below && E.S.QLD?.chg<=-2) todo.push(`QLD ${pct(E.S.QLD.chg)} — 장투 1층 -2% 매수일 (QLD 몫 집행).`);
-  if(lt.below) todo.push("장투 계좌 QLD: QQQ가 200일선 아래라 'QQQ −2% 하락일에 산다' 조건을 끄고, 이번 달 QLD 몫을 살 수 있는 주수만큼 최대 4주에 나눠 삽니다(예: 2주면 1·3주차에 1주씩). 이번 달 매수 탭에 주차별로 나옵니다.");
+  else if(true) todo.push(`<b>현금 계좌(저수지 · 별도)</b>: QQQ 고점 대비 ${RULES.tranches[0].dd}% 전이라 대기. 월 ${won(E.H.settings.monthly_ammo_krw)}은 SGOV에 적립 — 깊은 하락장 코어 시나리오 전용(위성 30% 필터와 분리).`);
+  todo.push(`<b>QLD</b>: 위성 30%(QLD 전용) 변동성 25% 필터에서만 매매 — 코어 70%(QQQM·SCHD)에서는 QLD를 사지 않습니다. 기존 장투 QLD 규칙(−2% 매수일·반등 가속·낙폭 사다리 QLD)은 폐지.`);
   todo.unshift(tradeTodayLine(E));   // 11-16 Ben: 트레이딩 요약 한 줄, 상세는 트레이딩 탭
   { const ct=csTodoLine(); if(ct) todo.unshift(ct); }   // 12-22 Ben: 코어 70 : 위성 30 요약 한 줄
   { const x=w40Info(); if(x) todo.push(x.fresh? `<b>40주선 ${x.w.cross==="golden"? "골든 크로스":"데드 크로스"}</b> (경보): ${x.txt}. ${x.w.cross==="golden"? "추세 회복 신호, 규칙대로 적립을 이어갑니다." : "하락 추세 경계, 규칙(낙폭 사다리)은 그대로입니다."}` : x.long? `<b>40주선 하락 지속 경계</b>: ${x.txt}. 과거 11번 중 4번은 이후 10% 넘게 더 빠졌고 7번은 바닥 근처였습니다. 규칙(낙폭 사다리)은 그대로입니다.` : `40주선: ${x.txt}.`); }
@@ -2485,21 +2503,22 @@ function planBody(){
   ${csPlanHTML()}
   <h2>이번 달 적립 (${bw.label})</h2>
   <div class="panel"><p class="lead">현재 구간: <b>${esc(lt.row.label)}</b> · QQQ 고점 대비 ${pct(E.dd)} · 상태 ${E.state}. ${RULES.states[E.state].name}</p>
-  <details class="mexp sm"><summary>설명 보기</summary><p>장투는 평상 구간엔 SGOV 70 : 주식 30, QQQ가 5년 고점 대비 −10% 아래면 신규 적립 전액 주식(하락 사다리)입니다. 주말·휴일이면 다음 영업일부터 3영업일 안에 집행합니다.</p></details></div>
+  <details class="mexp sm"><summary>설명 보기</summary><p>위의 3-버킷 카드가 이번 달 매수 원칙입니다 — <b>코어 70%</b>(QQQM·SCHD, QLD 제외)는 매달 적립, <b>위성 30%</b>(QLD 전용)는 변동성 25% 필터(≤25% QLD · &gt;25% SGOV 대기 · VIX 40+ 3분할), <b>현금 계좌(저수지)</b>는 별도 적립해 깊은 하락장에서만 씁니다. 아래 표들은 기존 계좌별 내역(참고)입니다. 주말·휴일이면 다음 영업일부터 3영업일 안에 집행합니다.</p></details></div>
   ${allocBody()}
   ${fxHTML()}
   ${candAcctHTML()}
   ${lt.notes.length? `<div class="nlist">${lt.notes.map(n=>{ const [k,v,t,full]=Array.isArray(n)? n : ["참고", n, "n"]; return `<div class="nrow"${full? ` title="${esc(full)}"`:""}><span class="ntag t-${t}">${esc(k)}</span><span>${esc(v)}</span></div>`; }).join("")}</div>`:""}
-  <h3>① 장투 계좌 ${num(lt.budget,0)}만 → 달러 환전 (${num(E.fx,1)}원 기준)</h3>
+  <p class="note">※ 아래 ①~⑥ 표와 위 메모는 <b>기존 계좌별 내역(참고)</b>입니다. <b>QLD 매수는 위성 30%(QLD 전용) 변동성 25% 필터에서만</b> 집행합니다.</p>
+  <h3>① 장투 계좌 ${num(lt.budget,0)}만 → 달러 환전 (${num(E.fx,1)}원 기준) <span class="muted" style="font-weight:400;font-size:13px">· 기존 계좌별 내역(참고)</span></h3>
   <div class="tbl"><table>
     <tr><th>종목</th><th>금액</th><th>달러</th><th>현재가</th><th>${E.H.settings.fractional?"주수(소수점)":"주수"}</th></tr>
-    ${lt.rows.map(r=>`<tr><td><b>${r.t}</b></td><td>${num(r.man, r.man<10?1:0)}만</td><td>${usd(r.dollars,0)}</td><td>${usd(r.px)}</td><td>${r.sh!=null? num(r.sh, E.H.settings.fractional?2:0):"–"}</td></tr>`).join("")}
+    ${lt.rows.map(r=>`<tr><td><b>${r.t}</b>${r.t==="QLD"? ` <span class="muted">(참고 · 실제 매수는 위성 30%)</span>`:""}</td><td>${num(r.man, r.man<10?1:0)}만</td><td>${usd(r.dollars,0)}</td><td>${usd(r.px)}</td><td>${r.sh!=null? num(r.sh, E.H.settings.fractional?2:0):"–"}</td></tr>`).join("")}
     <tr class="total"><td>합계</td><td>${num(tot,0)}만</td><td>${usd(tot*1e4/E.fx,0)}</td><td></td><td></td></tr>
   </table></div>
-  <h3>② 현금 계좌 ${won(E.H.settings.monthly_ammo_krw)} → SGOV</h3>
+  <h3>② 현금 계좌(저수지) ${won(E.H.settings.monthly_ammo_krw)} → SGOV <span class="muted" style="font-weight:400;font-size:13px">· 깊은 하락장 전용</span></h3>
   <div class="panel ord"><div class="orow"><span class="tb buy">매수</span><span class="on"><b>SGOV</b> <span class="os">잔액 ${won(am.bal)} · 차수 ${am.done.length? am.done.join(",")+"차":"없음"}</span></span><span class="oa">${won(E.H.settings.monthly_ammo_krw)}</span></div>
   ${am.action? `<div class="orow"><span class="tb ${am.action.ready?"buy":"wait"}">${am.action.ready?"집행":"대기"}</span><span class="on"><b>현금 ${am.action.t.n}차</b> <a class="os" href="#crash">폭락 대응 탭</a></span></div>`:""}
-  <details class="mexp sm"><summary>설명 보기</summary><p>매달 SGOV로 적립합니다(원하면 SGOV 80 + 엔화 20). QQQ 5년 고점 대비 낙폭 사다리에서만 꺼내 씁니다.</p></details></div>
+  <details class="mexp sm"><summary>설명 보기</summary><p>매달 SGOV로 적립합니다(원하면 SGOV 80 + 엔화 20). <b>위성 30% 변동성 필터와 분리된 저수지</b>로, 코어 시나리오의 깊은 하락장(QQQ 5년 고점 대비 −25/−40/−55% 낙폭 사다리)에서만 꺼내 씁니다.</p></details></div>
   <h3>③ 연금저축 계좌 ${won(pn.amt)} (국내상장, 레버리지 불가)</h3>
   ${pensionCheckHTML(pensionCheck(pn.amt, irpAnnual()), false)}
   <div class="tbl"><table>
@@ -4080,7 +4099,7 @@ function allocBody(){
     : r.t==="QQQM" ? "핵심 · 나스닥100"
     : r.t==="SPYM" ? "분산 · S&P500"
     : r.t==="BITO" ? (side.share<1? "비트코인 · 1%까지 채우는 중" : "비트코인 · 월 1%")
-    : r.t==="QLD" ? (lt.below ? "200일선 아래 · "+qldSplit(r.dollars, r.px, s.fractional).text.replace(/ \(총.*\)/,"") : st0 ? "−2% 하락일 매수" : "하락 구간 · 싸게 2배")
+    : r.t==="QLD" ? "기존 장투 규칙(참고) · 실제 QLD 매수는 위성 30%에서"
     : r.t==="TQQQ" ? "폭락 · 20일 분할"
     : r.t==="SGOV" ? (oh.score>=2 ? "과열 · 대기 현금" : st0 ? "B안 7:3 · 하락 사다리 실탄" : E.mode.name!=="공격" ? `거시 ${E.mode.name} · 대기 현금` : "대기 현금")
     : "";
@@ -4099,17 +4118,18 @@ function allocBody(){
     ${accts.map(a=>`<tr class="acct"><td class="l"><b>${a.n}</b> <span class="muted">${a.sub}</span></td><td>${num(a.tot/G*100,0)}%</td><td><b>${w0(a.tot)}</b></td></tr>
     ${a.items.map(i=>`<tr><td class="l"><span class="tk">${esc(i.t)}</span>${i.why? ` <span class="why">${esc(i.why)}</span>`:""}</td><td>${num(a.tot? i.amt/a.tot*100:0,0)}%</td><td>${w0(i.amt)}</td></tr>`).join("")}`).join("")}
     <tr class="total"><td class="l">합계</td><td>100%</td><td>${w0(G)}</td></tr></table></div>
-    <p class="note">계좌 줄의 %는 전체 대비, 종목 줄은 계좌 안 비율. IRP는 월 적립이 없어 빠집니다. 주수는 아래 계좌별 표에 있습니다.</p>`;
+    <p class="note">계좌 줄의 %는 전체 대비, 종목 줄은 계좌 안 비율. IRP는 월 적립이 없어 빠집니다. 주수는 아래 계좌별 표에 있습니다.</p>
+    <p class="note">※ <b>참고용 기존 계좌별 내역입니다.</b> QLD 매수는 이제 <b>위성 30%(QLD 전용) 변동성 25% 필터에서만</b> 관리하며, 코어 70%는 QQQM · SCHD로 적립합니다(QLD 제외).</p>`;
   const modeTxt = {공격:"레버리지 정상", 중립:"레버리지 절반만", 수비:"레버리지 멈춤"}[E.mode.name] || "";
   const tiles = [
     ["QQQ 낙폭", pct(E.dd), `${lt.row.label} 구간`],
     ["거시", E.mode.name, modeTxt],
-    ["과열", `${oh.score} / 6`, oh.score>=2? "QLD 매수 보류":"매수 정상"],
+    ["과열", `${oh.score} / 6`, oh.score>=2? "위성 QLD 보류":"매수 정상"],
     ["현금 계좌", am.action? `${am.action.t.n}차`:"대기", am.action? "지표 2개 맞는 날 분할":`QQQ ${RULES.tranches[0].dd}%부터`],
   ];
   const pc = pensionCheck(s.monthly_pension_krw, irpAnnual());
   return `<h3>지금 판단</h3><div class="qtiles">${tiles.map(([k,v,m])=>`<div><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="m">${esc(m)}</div></div>`).join("")}</div>
-    <h3>이번 달 계좌별 매수</h3>${table}` + (pc.msgs.some(m=>m.c!=="info")? pensionCheckHTML(pc, true) : "");
+    <h3>이번 달 계좌별 매수 <span class="muted" style="font-weight:400">기존 계좌별 내역(참고)</span></h3>${table}` + (pc.msgs.some(m=>m.c!=="info")? pensionCheckHTML(pc, true) : "");
 }
 function calcHeaderHTML(){
   const c = cfgNow();
@@ -4189,19 +4209,34 @@ function pensionCheckHTML(pc, compact){
   return `<div class="panel" style="margin-top:10px"><p style="margin:0"><b>연금 세액공제</b> <span class="muted">${head}</span></p>${show.map(m=>`<div class="alert ${m.c==="info"?"info":m.c==="bad"?"bad":""}" style="margin-top:8px">${esc(m.t)}</div>`).join("")}</div>`;
 }
 function vRules(){
-  return `<h2>운용 원칙 요약</h2>
+  return `<h2>3-버킷 역할 분리 <span class="cs-ratio">코어 70 : 위성 30 + 현금 저수지</span></h2>
+  <div class="panel cs cs-plan b3sum">
+    <div class="cs-row core">
+      <div class="cs-rh"><b>코어 70%</b><span class="cs-tag">QQQM · SCHD</span></div>
+      <div class="cs-rd"><b>QLD 제외</b> · 매달 적립 유지 · 매매 없이 세금 이연 복리. 코어에서는 QLD를 사지 않습니다.</div>
+    </div>
+    <div class="cs-row sat">
+      <div class="cs-rh"><b>위성 30%</b><span class="cs-tag">QLD 전용</span></div>
+      <div class="cs-rd"><b>변동성 25% 필터 하나로만 관리</b> — ≤25% QLD · &gt;25% SGOV 대기 · VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할 QLD 진입 · VIX ≤ 20 복귀. 이미 QLD를 보유 중인데 급락으로 VIX 40+가 되면 추가 매수 없이 홀드(1990~2026: 돌파 9번 중 7번은 이미 SGOV 대기, 2010·2015가 보유 중 돌파).</div>
+    </div>
+    <div class="cs-row cash">
+      <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-tag">월 ${won(E.H.settings.monthly_ammo_krw)}</span></div>
+      <div class="cs-rd">위성 변동성 필터와 완전 분리 · <b>코어 시나리오에서 깊은 하락장(낙폭 사다리 −25/−40/−55% · 과매도)이 올 때만 투입</b></div>
+    </div>
+  </div>
+  <h2>운용 원칙 요약</h2>
   <div class="panel"><ol class="steps">
     <li><b>낙폭 기준</b>: "고점 대비"는 최근 5년 최고가 기준입니다. 사상 최고가 기준이면 2000년 같은 폭락 뒤 수년간 계속 '폭락'으로 판정되는 문제가 있어 바꿨습니다(백테스트 검증).</li>
-    <li><b>장투 배당 몫</b>: 평상 구간 월 200만 중 30만(15%)은 배당 ETF(SCHD·JEPI·DIVO·JEPQ 중 200일선 대비 가장 싼 것). 과열이면 QLD 몫 절반과(3개↑) QQQM 20만을 배당으로 돌리고, QQQ가 1년 고점 −15% 이하인데 배당 ETF가 10%p 이상 덜 빠졌으면 배당 보유분 30%를 QQQM으로 교체(6개월 1회).</li>
+    <li><b>코어 배당 몫</b>: 평상 구간 월 200만 중 30만(15%)은 배당 ETF(SCHD·JEPI·DIVO·JEPQ 중 200일선 대비 가장 싼 것). 과열이면 위성 30% QLD 몫 절반과(3개↑) QQQM 20만을 배당으로 돌리고, QQQ가 1년 고점 −15% 이하인데 배당 ETF가 10%p 이상 덜 빠졌으면 배당 보유분 30%를 QQQM으로 교체(6개월 1회).</li>
     <li><b>연금·IRP 나스닥100 종목</b>: 평상시 TIGER 미국나스닥100(지수형). QQQ가 5년 고점 대비 −20% 이하인 폭락장에서는 TIME 미국나스닥100액티브(최근 6개월 변동성 QQQ의 약 1.8배)로 모읍니다. 연금 계좌는 레버리지 ETF를 못 사서 고베타 1배를 대신 쓰는 것이고, 매도 없이 보유합니다.</li>
     <li><b>새 지표가 규칙에 들어간 곳</b>: ① 볼린저 하단 이탈 → 현금 투입 보조지표 1개 + 스윙 2·3회차 매수일 신호. ② 인간지표 공포(한국 반대매매 2년 상위 10% 또는 AAII 하위 10%) → 현금 투입 보조지표 1개 + 스윙 분할 매수일 신호. ③ 인간지표 과열(미국 빚투 또는 AAII 상위 10%) → 과열 점수 +1, 단 가격 과열 신호가 1개 이상 있을 때만(지표 단독으로는 매도 안 함). ④ 오늘 탭 RSI·공포탐욕·VIX 단계 라벨은 현재 위치 안내이고, 실제 금액은 주문표·현금 차수표를 따릅니다.</li>
     <li><b>보조지표 검증 (2026-11-08)</b>: QQQ·SPY·SOXX·코스피 전 기간. 볼린저 하단 이탈은 이후 21일 수익률이 평소의 약 2배(QQQ 하락 국면 +2.0% vs +0.4%, SOXX +3.2% vs +1.3%)라 스윙 분할매수 날짜 신호로 추가. 슬로우 스토캐스틱은 평소와 차이가 없어 제외. '바닥 확인 후 매수'(스토캐스틱 골든크로스·볼린저 재진입 대기)는 회차 도달일 즉시 매수보다 평균 0.7~2.9% 비싸게 사서 채택 안 함 — 회차 가격에 닿으면 바로 삽니다.</li>
-    <li><b>반등 가속</b>: QQQ 5년 고점 −20% 이상 하락 후 회복 상태(200일선 +3% 2일)면 장투 현금 풀 SGOV → QLD(현금 계좌 제외). 1차·2차 차별화(11-16): 1차 30%·200일선 이탈 즉시 정리, 2차 골든크로스 남은 70%·데드크로스 정리. 2000년 이후 하락장 6회(3년 추적) SGOV 풀 기하 평균 +66%, 최악 +6% (기존 50/50·−3% 손절 +53%, 최악 −17%). 최대 낙폭은 −41%로 기존 −39%와 비슷.</li>
-    <li><b>계좌 역할</b>: 장투(직투, 월 ${won(E.H.settings.monthly_longterm_krw)}) = QQQM·SPYM 코어 + QLD 위성(상한 30%), 1배는 팔지 않음, 과열 시 QLD 일부만 현금 풀로 · 현금(월 ${won(E.H.settings.monthly_ammo_krw)}, SGOV) = QQQ −25/−40/−55%에만 모은 돈의 35/35/30% 투입, 전고점 회복 시 산 종목 절반 현금화·절반 장투 이관 · 스윙 계좌(700만) = 1배·2배 지수·섹터 ETF·빅테크 과대낙폭, 3배는 극단 구간 관심만 · IRP = 위험자산 비중 조절(S&P500 40·나스닥100 30·미국배당다우존스 30) + KODEX 200 음봉 매매 · 연금저축(월 ${won(E.H.settings.monthly_pension_krw)}) = 국내상장 배당·나스닥100 초장기 적립, 매도 없음. 미국배당다우존스 60 + 나스닥100 40 (QQQ -10% 이하면 50:50).</li>
-    <li><b>QLD 3층</b>: 1층 QQQ 200일선 위 −2% 적립(과열 2개↑ 보류, RSI ≤50 2배, 월말 절반 이월) · 2층 낙폭 −10/−15/−20/−30% 현금 10/20/30/나머지 (QLD 비중 30→40→80→80+TQQQ) · 3층 30% 초과분 QQQM, 전고점 회복 시 TQQQ 전량·2층 QLD 절반 → QQQM, 과열 3개↑에서 QLD 20% → 현금 풀(연 2회).</li>
+    <li><b>(구) 반등 가속 — 폐지(2026-12-22)</b>: QQQ 5년 고점 −20% 이상 하락 후 회복 상태(200일선 +3% 2일)면 장투 SGOV → QLD로 옮기던 규칙은 위성 30%(QLD 전용) 변동성 25% 필터로 통합했습니다. 당시 백테스트(2000년 이후 하락장 6회, 3년 추적): SGOV 풀 기하 평균 +66%, 최악 +6%, 최대 낙폭 −41%.</li>
+    <li><b>계좌 역할</b>: <b>① 코어 70%</b>(장투 월 ${won(E.H.settings.monthly_longterm_krw)}의 70%) = QQQM · SCHD, 매달 적립 유지·매도 없음, QLD 제외 · <b>② 위성 30%</b> = QLD 전용, 변동성 25% 필터 하나로만 관리 · <b>③ 현금 계좌(저수지, 월 ${won(E.H.settings.monthly_ammo_krw)}, SGOV, 별도 적립)</b> = 위성 필터와 분리, 깊은 하락장(QQQ −25/−40/−55%)에서만 모은 돈의 35/35/30% 투입, 전고점 회복 시 산 종목 절반 현금화·절반 장투 이관 · 스윙 계좌(700만) = 1배·2배 지수·섹터 ETF·빅테크 과대낙폭, 3배는 극단 구간 관심만 · IRP = 위험자산 비중 조절(S&P500 40·나스닥100 30·미국배당다우존스 30) + KODEX 200 음봉 매매 · 연금저축(월 ${won(E.H.settings.monthly_pension_krw)}) = 국내상장 배당·나스닥100 초장기 적립, 매도 없음. 미국배당다우존스 60 + 나스닥100 40 (QQQ -10% 이하면 50:50).</li>
+    <li><b>위성 30% QLD 필터</b>: QQQ 20일 변동성 ≤25%면 QLD, &gt;25%면 SGOV 대기. VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할로 QLD 진입, VIX ≤ 20 복귀. 이미 QLD 보유 중 급락으로 VIX 40+가 되면 추가 매수 없이 홀드. (구) QLD 3층 규칙(1층 QQQ 200일선 위 −2% 적립 · 2층 낙폭 −10/−15/−20/−30% 현금 10/20/30/나머지 · 3층 30% 상한)은 폐지.</li>
     <li><b>시장 상태</b>는 QQQ 일봉 종가로 자동 판정. 200일선 −3% 2일 연속 = 추세 이탈, +3% 2일 연속 = 회복.</li>
     <li><b>거시 신호등</b> 빨강 2개가 3주 연속(빨강 1개 이하 4주면 해제) 또는 HY ≥ 6% → 신규 레버리지 중단. 10년물은 6개월 +1%p, 실업수당은 52주 저점 +20%가 빨강(11-18 변화폭 기준).</li>
-    <li><b>대피 경보</b> QQQ 월말 종가 10개월선 아래 + 실업률 12개월 평균 위 → 장투 QLD·TQQQ 보유분을 3개월에 나눠 SGOV로(1/3 → 남은 것 절반 → 전량, 경보 꺼지면 중단). 신규 적립은 규칙대로, 신규 레버리지만 멈춤. 1배 보유분·다른 계좌 매도 없음.</li>
+    <li><b>대피 경보</b> QQQ 월말 종가 10개월선 아래 + 실업률 12개월 평균 위 → 보유 QLD·TQQQ(위성 30% 포함)를 3개월에 나눠 SGOV로(1/3 → 남은 것 절반 → 전량, 경보 꺼지면 중단). 신규 적립은 규칙대로, 신규 레버리지만 멈춤. 1배 보유분·다른 계좌 매도 없음.</li>
     <li><b>나스닥 −3%</b>(조던 룰)은 장투 매도 신호로 쓰지 않음. 경보 + 스윙 신규 비중 절반, 23일 내 4회면 스윙 신규 중단. 원조 룰은 −3% 마감 뒤 23거래일(그 안에 4회↑면 42거래일) 대기, 8일 연속 상승·VIX ≤15면 조기 복귀. 대기 중 −3%가 또 나오면 그날부터 다시 23거래일을 셉니다. <b>말뚝박기</b>(업그레이드): 전량 현금 대기 대신 고점 대비 −5%마다 10%씩 분할 매수(제로금리 때는 −2.5%마다), 2구간 상승(V자 반등) 시 재진입 — 이 대시보드에선 현금 풀을 QQQ −25/−40/−55%에 35/35/30%로 나눠 넣고, IRP는 −5%마다 1/3씩 넣는 방식으로 적용 중.</li>
     <li><b>현금 비중</b>: 직투 1억 도달 시 스윙 계좌 현금 50%. IRP 위험자산 평상 55~60%, 폭락 70%.</li>
   </ol></div>
