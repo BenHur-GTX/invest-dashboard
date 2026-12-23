@@ -246,6 +246,9 @@ dl.act{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0} dl.act
 .ddlg{display:flex;flex-wrap:wrap;gap:1px 10px;margin-top:7px;font-size:11px;line-height:1.45;color:var(--ink2)} .ddlg>span{white-space:nowrap} .ddlg .hd{color:var(--ink2)}
 .ddr .ddv{text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .ddax{display:grid;grid-template-columns:76px 1fr 56px;gap:8px} .ddax div{position:relative;height:14px;font-size:10.5px;color:var(--ink2)} .ddax div i{position:absolute;transform:translateX(-50%);font-style:normal}
+/* 12-23 Ben: 나스닥100 행 아래 저수지투자법 QQQ 기준 한 줄 (별도 QQQ 카드와 병합) */
+.ddq{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;margin:1px 0 6px;padding:5px 8px;border-radius:7px;background:#eef4f8;font-size:11.5px;line-height:1.45;color:var(--ink2);word-break:keep-all}
+.ddq .k{color:#1f6c8a;font-weight:700} .ddq b{color:var(--ink)} .ddq .now{margin-left:auto;white-space:nowrap;color:#1f4f63;font-weight:600} .ddq .now b{color:var(--ink)}
 .lnx{display:flex;gap:6px} .lnx div{flex:1;background:#f7f6f2;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink2)} .lnx b{display:block;font-size:18px;color:var(--ink)}
 .th3{margin:14px 2px 8px} .th3 .muted{font-size:12px;font-weight:400}
 .tic{min-width:42px;height:28px;padding:0 8px;border-radius:6px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px} .tic.buy{background:var(--ok)} .tic.sell{background:var(--bad)} .tic.wait,.tic.chk{background:#c9c5bc}
@@ -558,6 +561,32 @@ svg.spark{display:block}
 .cs-cash b{font-size:12.5px;color:var(--ink)}
 .cs-plan .cs-row.cash{border-left-color:#8a7a5c}
 .cs-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--ink2);background:#efede7;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+/* 12-23 Ben: 오늘 탭 2번 카드 — 현 시나리오 · 코어 & 위성 (한눈에 ETF 비율·비중) */
+.cs-scn{display:block;margin:0 0 10px;padding:11px 12px 10px;word-break:keep-all}
+.cs-scn .cs-sh{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14.5px;line-height:1.4}
+.cs-scn .cs-sh b{letter-spacing:-.2px}
+.cs-scn .cs-sh .cs-go{margin-left:auto;font-weight:700;color:var(--ink2)}
+.cs-blk{display:block;border-radius:8px;padding:8px 9px;margin:0 0 7px;background:#f7f6f2;border-left:3px solid var(--brand)}
+.cs-blk.sat.rough{border-left-color:var(--accent)} .cs-blk.sat.calm{border-left-color:var(--ok)} .cs-blk.sat.panic{border-left-color:var(--bad)}
+.cs-bh{display:flex;align-items:center;justify-content:space-between;gap:4px 6px;flex-wrap:wrap;font-size:12.5px;line-height:1.4}
+.cs-bh>b{font-size:13px;color:var(--ink)}
+.cs-wbar{display:flex;gap:1px;height:6px;border-radius:3px;overflow:hidden;margin:7px 0 5px}
+.cs-wbar i{display:block;min-width:2px} .cs-wbar .q{background:var(--brand)} .cs-wbar .s{background:#3d7d80} .cs-wbar .d{background:#7aa9ab}
+.cs-wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cs-wg{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 2px;min-width:0}
+.cs-wg .t{font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.2px}
+.cs-wg b{font-size:19px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.cs-wg.q b{color:var(--brand)} .cs-wg.s b{color:#3d7d80} .cs-wg.d b{color:#5c7f6f}
+.cs-bs{display:block;font-size:11.5px;line-height:1.45;color:var(--ink2);margin-top:5px}
+.cs-satbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:6px 0 1px}
+.cs-satit{display:flex;align-items:baseline;gap:5px}
+.cs-satit .t{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.cs-satit b{font-size:25px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.cs-blk.sat.rough .cs-satit b{color:var(--accent)} .cs-blk.sat.calm .cs-satit b{color:var(--ok)} .cs-blk.sat.panic .cs-satit b{color:var(--bad)}
+.cs-scn-oh{display:block;font-size:11.5px;line-height:1.45;color:var(--ink);margin-top:4px}
+.cs-scn-foot{display:block;font-size:11.5px;line-height:1.5;color:var(--ink2);margin-top:2px;padding-top:7px;border-top:1px dashed var(--line)}
+.cs-scn-foot b{color:var(--ink);font-size:12px}
+@media (max-width:420px){ .cs-wg b{font-size:18px} .cs-satit b{font-size:23px} }
 .vr-sub{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:0 0 8px;word-break:keep-all}
 .vr-sub b{color:var(--ink)}
 .b3sum .cs-row.sat{border-left-color:var(--accent)}
@@ -2111,11 +2140,29 @@ function csInfo(){
   const reason = rg==="panic_qld"? "VIX 40+ 돌파 사이클 (예외 3분할 QLD)" : rg==="calm_qld"? `${fVol} AND ${fMode}` : rg==="def_wait"? `${fMode} · 변동성 ${cd}거래일 연속 확인 ${cdShort}` : fVol;
   return {v, th, rg, rawRg, key, badge, vrBadge, seg, target, targetSub, legend, todayMain, planAct, planNote, vol, absP, vix, hi, volHi, conf, cd, streak, pending, lastFlip, cdShort, cdState, cdLine, inC, days, fill, ex, tgt, segs, v40hd, v40foot, stageFull, stageShort, defMode, modeName, fVol, fMode, reason};
 }
+// 12-23 Ben: 오늘 탭 2번 카드 — 현 시나리오 · 코어 & 위성. 코어 ETF 비율은 3칸 그리드, 위성은 현재 대상 ETF·비중을 크게 한눈에
 function csTodayLineHTML(){
   const c = csInfo(); if(!c) return "";
   const amt = csAmounts(), oh = csOverheat(), w = amt.w;
-  const ohLine = oh.n>=3? `<span class="cs-t2i"><b class="dn">${esc(oh.note)}</b></span>` : oh.n===2? `<span class="cs-t2i"><b>과열 2개</b> · 신규 매수 주의</span>` : "";
-  return `<a class="cs-today ${c.key}" href="#trade"><span class="cs-tr"><span class="cs-pill">직투 위성 계좌 · 30%</span><span class="cs-tx"><b>${c.todayMain}</b><span class="muted"> · 변동성 ${num(c.th,0)}% · ${c.cd}거래일 연속 확인</span></span><span class="cs-go" aria-hidden="true">→</span></span><span class="cs-tx2"><span class="cs-t2i"><b>직투 장기 계좌 · 코어 70%</b> ${csCoreBadge(amt)} QQQM ${w.QQQM}% · SPYM ${w.SPYM}% · SCHD ${w.SCHD}% <span class="muted">(QLD 제외 · 매도 0원 · BITO 별도 1% 한도)</span></span>${ohLine}<span class="cs-t2i"><b>현금 계좌 (저수지)</b> · 깊은 하락장 전용 · <b>금현물 계좌</b> KRX 금 1g · <b>직투 스윙 계좌</b> 표 밖 별도</span></span></a>`;
+  const ohLine = oh.n>=3? `<span class="cs-scn-oh"><b class="dn">${esc(oh.note)}</b></span>` : oh.n===2? `<span class="cs-scn-oh"><b>과열 2개</b> · 신규 매수 주의</span>` : "";
+  const satBadge = c.rg==="calm_qld"? `<span class="tb ok">QLD 진입</span>` : c.rg==="panic_qld"? `<span class="tb bad">VIX40 · QLD 3분할</span>` : c.rg==="def_wait"? `<span class="tb warn">거시 수비 · SGOV 대기</span>` : `<span class="tb warn">거침 · SGOV 대기</span>`;
+  const sp = csSatPlan(E), satTot = (sp.items||[]).reduce((a,x)=>a+(+x.amt||0), 0);
+  const satItems = (satTot>0 && sp.items?.length)? sp.items.filter(x=>x.amt>0).map(x=>({t:x.t, p:Math.round(x.amt/satTot*100)})) : [{t: c.rg==="calm_qld"? "QLD" : "SGOV", p:100}];
+  const cdTxt = c.streak>0? `${c.cd}거래일 연속 확인 전환 대기 ${c.streak}/${c.cd}일` : `${c.cd}거래일 연속 확인`;
+  const satCond = c.rg==="calm_qld"? `변동성 ${num(c.vol,1)}% ≤ ${num(c.th,0)}% · ${cdTxt} · 거시 ${esc(c.modeName)} ≠ 수비`
+    : c.rg==="panic_qld"? `VIX 40+ 예외 3분할 · ${esc(c.stageShort)}${c.defMode? " · 거시 수비 예외 진입":""}`
+    : c.rg==="def_wait"? `거시 수비 → 변동성과 무관하게 SGOV 100% · ${cdTxt}`
+    : `변동성 ${num(c.vol,1)}% &gt; ${num(c.th,0)}% · ${cdTxt} · 거시 ${esc(c.modeName)} ≠ 수비`;
+  return `<a class="cs-today cs-scn ${c.key}" href="#trade" aria-label="현 시나리오 · 코어 70% 위성 30% — 트레이딩 탭에서 상세 보기">
+    <span class="cs-sh"><b>현 시나리오 · 코어 &amp; 위성</b><span class="cs-ratio">70 : 30</span><span class="cs-go" aria-hidden="true">→</span></span>
+    <span class="cs-blk core"><span class="cs-bh"><b>직투 장기 계좌 · 코어 70%</b>${csCoreBadge(amt)}</span>
+      <span class="cs-wbar" aria-hidden="true"><i class="q" style="flex:${w.QQQM}"></i><i class="s" style="flex:${w.SPYM}"></i><i class="d" style="flex:${w.SCHD}"></i></span>
+      <span class="cs-wgrid" role="img" aria-label="코어 70% 새 적립금 비중 QQQM ${w.QQQM}%, SPYM ${w.SPYM}%, SCHD ${w.SCHD}%"><span class="cs-wg q"><span class="t">QQQM</span><b>${w.QQQM}%</b></span><span class="cs-wg s"><span class="t">SPYM</span><b>${w.SPYM}%</b></span><span class="cs-wg d"><span class="t">SCHD</span><b>${w.SCHD}%</b></span></span>
+      <span class="cs-bs">새 적립금만 · QLD 제외 · 매도 0원 · <span style="white-space:nowrap">BITO 별도 1% 한도</span></span></span>
+    <span class="cs-blk sat ${c.key}"><span class="cs-bh"><b>직투 위성 계좌 · 위성 30%</b>${satBadge}</span>
+      <span class="cs-satbig">${satItems.map(it=>`<span class="cs-satit"><span class="t">${esc(it.t)}</span><b>${it.p}%</b></span>`).join("")}</span>
+      <span class="cs-bs">${satCond}</span>${ohLine}</span>
+    <span class="cs-scn-foot"><b>현금 계좌(저수지)</b> 깊은 하락장 전용 · <b>금현물&nbsp;계좌</b> KRX 금 1g · <b>직투&nbsp;스윙&nbsp;계좌</b> 표 밖 별도</span></a>`;
 }
 function csTodoLine(){
   const c = csInfo(); if(!c) return "";
@@ -2384,19 +2431,8 @@ function todayActions(lt, am, irp, bw){
   }
   return A;
 }
-function ladderHTML(){   // 12-22: QQQ 낙폭 사다리 = 현금 계좌(저수지) 전용 — QQQ −25/−40/−55% (위성 30%는 변동성 25% 필터로 별도)
-  const dd = E.dd ?? 0, cut = RULES.tranches.map(t=>t.dd);
-  const span = Math.max(33, -dd+12), X = v => Math.min(100, -v/span*100);
-  const shown = cut.filter(v=>-v<=span);
-  const nC = RULES.tranches.findIndex(t=>dd>t.dd);
-  const ca = nC>=0? RULES.tranches[nC] : null;
-  const sub = v => dd<=v? "✓" : (ca&&v===ca.dd)? `현금 저수지 ${ca.n}차` : "";
-  return `<div class="panel lad" id="dd_ladder"><div class="ltop"><span class="muted">QQQ 5년 고점 대비</span><span class="lnow">${pct(dd,1)}</span></div>
-    <div class="lbar"><div class="lf" style="width:${X(dd)}%"></div><span class="lme" style="left:${X(dd)}%">지금</span>
-    ${shown.map(v=>`<span class="lm c" style="left:${X(v)}%"></span><span class="lml" style="left:${X(v)}%"><b>${v}</b><br>${sub(v)}</span>`).join("")}</div>
-    <div class="lnx"><div>직투 위성 30%는 변동성·거시 이중 필터로 별도</div><div>${ca? `현금 저수지 ${ca.n}차 ${ca.dd}%까지<b>${Math.round(dd-ca.dd)}%p</b>` : `현금 저수지<b>모두 투입</b>`}</div></div></div>`;
-}
 // 11-20 Ben: 다른 자산도 나스닥처럼 고점 대비 하락률 (최근 5년 고점, 같은 0~−60% 눈금). 참고용, 매매 판정 미반영
+// 12-23 Ben: 별도 'QQQ 5년 고점 대비' 카드를 이 카드로 병합 — 나스닥100 행에 저수지투자법(-25/-40/-55%) 핀과 현재 차수·남은 폭을 표기
 const DD_CMP = [["QQQ","나스닥100"],["^GSPC","S&P 500"],["^KS11","코스피"],["^KQ11","코스닥"],["BTC-USD","비트코인"],["GLD","금"]];
 // 12-01 저수지 투자법(여운봉) 기준선 [낙폭%, 모은 돈 대비 투입%] — 참고용, 매매 판정 미반영
 const RSV = {"^GSPC":[[-20,40],[-30,40],[-40,20]], "^KS11":[[-30,30],[-45,40],[-55,30]]};
@@ -2405,12 +2441,20 @@ function ddCompareHTML(){
   if(R.length<2) return "";
   const MAX=60, X=v=>Math.min(100, -v/MAX*100), col=d=> d<=-30?"var(--bad)" : d<=-10?"#b77f00" : "#4f7d63", fill=d=> d<=-30?"var(--bad)" : d<=-10?"#d99a00" : "#9bb8a8";
   const tk=[-10,-20,-30,-40,-50];
-  const rsv = t => (RSV[t]||[]).filter(([v])=>-v<=MAX);
-  const rl = R.map(r=>({n:r.n, rv:rsv(r.t)})).filter(r=>r.rv.length);
-  return `<div class="panel ddp"><div class="ddh"><span class="muted">고점 대비 하락률 · 5년 고점</span><span class="muted">참고</span></div>
-    ${R.map(r=>{ const rv=rsv(r.t); return `<div class="ddr"><button type="button" class="symbtn" data-chart="${esc(r.t)}" aria-label="${esc(r.n)} 차트 보기">${esc(r.n)}</button>
+  // 12-23 Ben: QQQ 저수지 기준선은 실제 규칙(RULES.tranches −25/−40/−55%)을 그대로 사용
+  const rsv = t => t==="QQQ"? RULES.tranches.map(x=>[x.dd, x.pct]) : (RSV[t]||[]).filter(([v])=>-v<=MAX);
+  const rl = R.filter(r=>r.t!=="QQQ").map(r=>({n:r.n, rv:rsv(r.t)})).filter(r=>r.rv.length);
+  // 지금 QQQ 위치 — 다음 현금 저수지 차수와 남은 낙폭
+  const dd = E.dd ?? 0;
+  const nC = RULES.tranches.findIndex(t=>dd>t.dd);
+  const ca = nC>=0? RULES.tranches[nC] : null;
+  const qTxt = ca? `현금 저수지 ${ca.n}차 ${ca.dd}%까지 <b>${num(dd-ca.dd,1)}%p</b>` : `현금 저수지 <b>모두 투입</b>`;
+  const qLv = RULES.tranches.map(t=>`<b>${t.dd}% ${t.n}차</b>`).join(" · ");
+  return `<div class="panel ddp" id="dd_cmp"><div class="ddh"><span class="muted">고점 대비 하락률 · 5년 고점</span><span class="muted">참고</span></div>
+    ${R.map(r=>{ const rv=rsv(r.t); const row = `<div class="ddr"><button type="button" class="symbtn" data-chart="${esc(r.t)}" aria-label="${esc(r.n)} 차트 보기">${esc(r.n)}</button>
       <div class="ddb" role="img" aria-label="${esc(r.n)} 고점 대비 ${num(r.d,1)}%${rv.length? `, 저수지 기준 ${rv.map(([v,p])=>`${v}%(${p}%)`).join(", ")}`:""}"><i style="width:${Math.max(1.5,X(r.d))}%;background:${fill(r.d)}"></i>${tk.map(v=>`<s style="left:${X(v)}%"></s>`).join("")}${rv.map(([v,p])=>{ const w=Math.round(4+p/10); return `<u class="rsv" style="left:${X(v)}%"></u><b class="rsvd" style="left:${X(v)}%;width:${w}px;height:${w}px;margin-left:${-w/2}px"></b>`; }).join("")}</div>
-      <span class="ddv" style="color:${col(r.d)}">${num(r.d,1)}%</span></div>`; }).join("")}
+      <span class="ddv" style="color:${col(r.d)}">${num(r.d,1)}%</span></div>`;
+      return row + (r.t==="QQQ"? `<div class="ddq"><span class="k">💧 저수지투자법 기준</span><span>QQQ ${qLv}</span><span class="now">${qTxt}</span></div>` : ""); }).join("")}
     <div class="ddax"><span></span><div>${[0,...tk,-60].map(v=>`<i style="left:${X(v)}%">${v}</i>`).join("")}</div><span></span></div>
     ${rl.length? `<div class="ddlg"><span class="hd">💧 저수지 기준(참고)</span>${rl.map(r=>`<span>${esc(r.n)} ${r.rv.map(([v])=>v).join("/")}% <b>(${r.rv.map(([,p])=>p).join("·")})</b></span>`).join("")}</div>`:""}</div>`;
 }
@@ -2428,7 +2472,7 @@ function todayActionsHTML(lt, am, irp, bw){
   { const w2=E.w200; if(w2) chips.push(`<span class="tchip ${w2.lvl>=2?"r":w2.lvl===1?"y":"g"}" title="주봉 200주 이동평균(200주선) 이격도 · ${w2.lvl>0? (w2.lvl>=2? "도달·이탈":"근접(5% 이내)")+" 경보 중":"경보 대기(5% 이내 근접 · 1% 이내면 도달)"} · 경보 전용, 매매 규칙은 그대로">200주선 ${pct(w2.gap,1)} (${usd(w2.ma,0)})</span>`); }
   hs.forEach(r=>chips.push(`<span class="tchip y">${esc(r.k.split(" (")[0])} 과열</span>`));
   const auxT = E.aux?.length || 6;
-  return `${ladderHTML()}${ddCompareHTML()}
+  return `
   <h3 class="th3">지금 살 것 <span class="muted">매수 ${act.filter(a=>a.k==="buy").length}건</span></h3>
   <div class="panel tact">${show.map(a=>`<a class="tr" href="#${a.go}"><span class="tic ${a.k}">${IC[a.k]}</span><span class="tm"><b>${esc(a.n)}</b> <span class="tx">${esc(a.x)}</span>${bar(a.bar)}</span><span class="ta">${esc(a.a)}</span></a>`).join("")}
     ${!act.length? `<div class="tnone">오늘 살 것 없음</div>`:""}${more>0? `<div class="tmore">+${more}개 더 · 상세 점검에서</div>`:""}</div>
@@ -2485,6 +2529,7 @@ function vToday(){
   ${!DATA.owner? `<div class="alert info">보유 내역 없이 시장 판단과 추천 금액만 보여줍니다. 월 저축액과 계좌 비율은 <a href="#plan">이번 달 매수</a> 탭 맨 위에서 바꾸세요.${DATA.locked? " 보유 내역 키가 있으면 규칙 탭 맨 아래에서 등록하세요.":""}</div>`:""}
   ${w2box}
   <h2>오늘 할 일</h2>
+  ${ddCompareHTML()}
   ${csTodayLineHTML()}
   ${todayActionsHTML(lt, am, irp, bw)}
   <details class="mexp sm"><summary>상세 점검 ${todo.length}줄 보기</summary><ol class="steps">${todo.map(t=>`<li>${t}</li>`).join("")}</ol></details>
@@ -4544,7 +4589,7 @@ const METRICS = {
   liq:{view:"macro", id:"m_lamp_liq"},     // 유동성 → 거시 점검 · 유동성 신호등
   cred:{view:"macro", id:"m_lamp_cred"},   // 신용 → 거시 점검 · 신용 신호등
   qstate:{view:"crash", id:"crash_state"}, // QQQ 시장 상태 → 폭락 대응 · 지금 상태에서 할 일
-  dd:{view:"today", id:"dd_ladder"},       // 고점 대비 → 오늘 · QQQ 낙폭 사다리
+  dd:{view:"today", id:"dd_cmp"},          // 고점 대비 → 오늘 · 고점 대비 하락률 (저수지 QQQ 병합)
   vix:{view:"macro", id:"m_series_vix"},   // VIX → 거시 점검 · 추이
   fng:{view:"macro", id:"m_fng"},          // 공포탐욕 → 거시 점검 · 공포탐욕 게이지
   rsi:{view:"today", id:"aux_rsi"},        // RSI → 오늘 · 현금 투입 보조지표
