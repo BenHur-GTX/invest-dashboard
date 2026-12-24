@@ -248,7 +248,7 @@ dl.act{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0} dl.act
 .ddax{display:grid;grid-template-columns:76px 1fr 56px;gap:8px} .ddax div{position:relative;height:14px;font-size:10.5px;color:var(--ink2)} .ddax div i{position:absolute;transform:translateX(-50%);font-style:normal}
 /* 12-23 Ben: 나스닥100 행 아래 저수지투자법 QQQ 기준 한 줄 (별도 QQQ 카드와 병합) */
 .ddq{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;margin:1px 0 6px;padding:5px 8px;border-radius:7px;background:#eef4f8;font-size:11.5px;line-height:1.45;color:var(--ink2);word-break:keep-all}
-.ddq .k{color:#1f6c8a;font-weight:700} .ddq b{color:var(--ink)} .ddq .now{margin-left:auto;white-space:nowrap;color:#1f4f63;font-weight:600} .ddq .now b{color:var(--ink)}
+.ddq .k{color:#1f6c8a;font-weight:700} .ddq b{color:var(--ink)}
 .lnx{display:flex;gap:6px} .lnx div{flex:1;background:#f7f6f2;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink2)} .lnx b{display:block;font-size:18px;color:var(--ink)}
 .th3{margin:14px 2px 8px} .th3 .muted{font-size:12px;font-weight:400}
 .tic{min-width:42px;height:28px;padding:0 8px;border-radius:6px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px} .tic.buy{background:var(--ok)} .tic.sell{background:var(--bad)} .tic.wait,.tic.chk{background:#c9c5bc}
@@ -2444,17 +2444,12 @@ function ddCompareHTML(){
   // 12-23 Ben: QQQ 저수지 기준선은 실제 규칙(RULES.tranches −25/−40/−55%)을 그대로 사용
   const rsv = t => t==="QQQ"? RULES.tranches.map(x=>[x.dd, x.pct]) : (RSV[t]||[]).filter(([v])=>-v<=MAX);
   const rl = R.filter(r=>r.t!=="QQQ").map(r=>({n:r.n, rv:rsv(r.t)})).filter(r=>r.rv.length);
-  // 지금 QQQ 위치 — 다음 현금 저수지 차수와 남은 낙폭
-  const dd = E.dd ?? 0;
-  const nC = RULES.tranches.findIndex(t=>dd>t.dd);
-  const ca = nC>=0? RULES.tranches[nC] : null;
-  const qTxt = ca? `현금 저수지 ${ca.n}차 ${ca.dd}%까지 <b>${num(dd-ca.dd,1)}%p</b>` : `현금 저수지 <b>모두 투입</b>`;
   const qLv = RULES.tranches.map(t=>`<b>${t.dd}% ${t.n}차</b>`).join(" · ");
   return `<div class="panel ddp" id="dd_cmp"><div class="ddh"><span class="muted">고점 대비 하락률 · 5년 고점</span><span class="muted">참고</span></div>
     ${R.map(r=>{ const rv=rsv(r.t); const row = `<div class="ddr"><button type="button" class="symbtn" data-chart="${esc(r.t)}" aria-label="${esc(r.n)} 차트 보기">${esc(r.n)}</button>
       <div class="ddb" role="img" aria-label="${esc(r.n)} 고점 대비 ${num(r.d,1)}%${rv.length? `, 저수지 기준 ${rv.map(([v,p])=>`${v}%(${p}%)`).join(", ")}`:""}"><i style="width:${Math.max(1.5,X(r.d))}%;background:${fill(r.d)}"></i>${tk.map(v=>`<s style="left:${X(v)}%"></s>`).join("")}${rv.map(([v,p])=>{ const w=Math.round(4+p/10); return `<u class="rsv" style="left:${X(v)}%"></u><b class="rsvd" style="left:${X(v)}%;width:${w}px;height:${w}px;margin-left:${-w/2}px"></b>`; }).join("")}</div>
       <span class="ddv" style="color:${col(r.d)}">${num(r.d,1)}%</span></div>`;
-      return row + (r.t==="QQQ"? `<div class="ddq"><span class="k">💧 내 현금 저수지 (QQQ 커스텀)</span><span>QQQ ${qLv}</span><span class="now">${qTxt}</span></div>` : ""); }).join("")}
+      return row + (r.t==="QQQ"? `<div class="ddq"><span class="k">💧 내 현금 저수지 (QQQ 커스텀)</span><span>QQQ ${qLv}</span></div>` : ""); }).join("")}
     <div class="ddax"><span></span><div>${[0,...tk,-60].map(v=>`<i style="left:${X(v)}%">${v}</i>`).join("")}</div><span></span></div>
     ${rl.length? `<div class="ddlg"><span class="hd">💧 저수지 기준(참고)</span>${rl.map(r=>`<span>${esc(r.n)} ${r.rv.map(([v])=>v).join("/")}% <b>(${r.rv.map(([,p])=>p).join("·")})</b></span>`).join("")}</div>`:""}</div>`;
 }
