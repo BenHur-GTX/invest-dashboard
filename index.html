@@ -896,6 +896,63 @@ footer{color:#6b6860}
 .cs-wg:first-child{border-left:0}
 .cs-sum>div{background:none;border-left:1px solid var(--line);border-radius:0;padding-left:9px}
 .cs-sum>div:first-child{border-left:0;padding-left:0}
+
+/* ===== 12-26 2차: 과감한 정리 (내용·신호 그대로, 모양만) =====
+   원칙: 색 면(채운 블록)은 '지금 상태'를 알릴 때만. 나머지는 흰 바탕 + 얇은 선. 빛 번짐(glow) 제거. */
+.hdot{box-shadow:none!important;width:9px;height:9px}
+.hero{background:rgba(255,255,255,.10)}
+.hero .k{color:#a9c4c4}
+.tlamp{flex-direction:row;background:none;padding:0;gap:5px;align-self:flex-start;margin-top:6px}
+.tlamp i{width:12px;height:12px;background:#dcd9d2;box-shadow:none!important}
+.msum .mn{font-size:20px;font-weight:700}
+/* 비율 막대: 짙은 색 덩어리 → 얇은 막대 + 아래 글자 */
+.cs-bar{height:auto;gap:3px;margin:4px 0 10px}
+.cs-seg{align-items:flex-start;background:none!important;color:var(--ink)!important;border-radius:0;padding:8px 0 0;border-top:6px solid var(--brand)}
+.cs-seg.sat.rough{border-top-color:var(--accent)} .cs-seg.sat.calm{border-top-color:var(--ok)} .cs-seg.sat.panic{border-top-color:var(--bad)}
+.cs-seg b{font-size:13px;font-weight:600}
+.cs-seg span{font-size:12px;color:var(--ink2)!important;opacity:1}
+/* 카드 속 색 띠 카드 → 얇은 구분선 줄 */
+.cs-blk,.cs-row{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:10px 0 4px!important;margin:0!important;box-shadow:none!important}
+.cs-blk .cs-bh>b::before,.cs-row .cs-rh>b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px;background:var(--brand)}
+.cs-blk.sat.rough .cs-bh>b::before,.cs-row.sat.rough .cs-rh>b::before{background:var(--accent)}
+.cs-blk.sat.calm .cs-bh>b::before,.cs-row.sat.calm .cs-rh>b::before{background:var(--ok)}
+.cs-blk.sat.panic .cs-bh>b::before,.cs-row.sat.panic .cs-rh>b::before{background:var(--bad)}
+.cs-row.cash .cs-rh>b::before{background:#8a8577}
+.cs-rh>b,.cs-bh>b{font-weight:600}
+.cs-amt{font-size:17px;font-weight:700}
+/* 경보: 색 면 → 흰 바탕 + 왼쪽 점 */
+.alert{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:10px;padding:10px 12px 10px 28px;position:relative;font-size:14px}
+.alert::before{content:"";position:absolute;left:12px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.alert.bad::before{background:var(--bad)} .alert.info::before{background:var(--brand)}
+/* 시나리오 카드: 짙은 머리 띠 → 흰 머리 + 아래 선, '지금'만 주황 */
+.scard header{background:none!important;color:var(--ink)!important;border-bottom:1px solid var(--line)}
+.scard header b{font-size:16px;color:var(--brand)}
+.scard header span{color:var(--ink2);opacity:1}
+.scard.now{border:2px solid var(--accent)} .scard.now header{background:var(--accent-soft)!important} .scard.now header b{color:var(--accent)}
+.scard dt{font-weight:600}
+/* 휴대폰 주문표: 주수를 오른쪽 큰 숫자로 (실제로 넣을 숫자라서 강조) */
+@media (max-width:640px){
+  table.stack.ordt tr{position:relative;padding-right:84px;min-height:58px}
+  table.stack.ordt td:last-child{position:absolute;right:12px;top:50%;transform:translateY(-50%);text-align:right;font-size:20px;font-weight:700;line-height:1.1}
+  table.stack.ordt td:last-child::before{display:block;margin:0 0 2px;font-size:11px;font-weight:400}
+  table.stack.ordt tr.total{padding-right:12px;min-height:0}
+}
+/* 표 머리·행 */
+th{font-size:12px;color:var(--ink2)}
+table.stack tr.buy2,table.stack tr.buy1,table.stack tr.hot{background:none}
+h3{color:var(--ink)}
+.cs-cash{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:8px 0 2px!important}
+.light{box-shadow:none}
+@media(max-width:640px){ .mtbl td:first-child{width:122px;max-width:122px} .mtbl .sig{font-size:11px} }
+.mtbl tr.buy2 td,.mtbl tr.buy1 td{background-image:none}
+.panel .light,.cy-chip{border:0!important;background:#f6f5f1;border-radius:8px}
+.cy-chip .v{font-weight:700}
+/* 규칙 글: 항목 제목만 진하게, 본문 속 강조는 보통 굵기로 (이유 없는 굵은 글씨 제거) */
+ol.steps li b:not(:first-child),.cs-rd b,.cs-rd2 b,.cs-base b{font-weight:500}
+ol.steps li>b:first-child{font-weight:700}
+ol.steps li{line-height:1.6}
+.steps li::before{background:none!important;color:var(--brand);border:1.5px solid currentColor;font-size:12px;width:22px;height:22px}
+.steps li.done::before{color:var(--ok)} .steps li.now::before{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -2322,8 +2379,10 @@ function csPlanHTML(){
       <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-amt">${krwExact(ammo)}</span></div>
       <div class="cs-rd">깊은 하락장(QQQ −25/−40/−55% 낙폭 사다리) 코어 시나리오 전용 <span class="muted">· 위성 30% 필터와 분리 · 매달 SGOV 적립</span></div>
     </div>
-    <p class="note">※ 이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 보유 QLD 전량 매도 → SGOV 100%(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
-    <p class="note">※ 계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p>
+    <details class="mexp sm"><summary>설명 보기</summary>
+    <p>이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 보유 QLD 전량 매도 → SGOV 100%(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
+    <p>계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p>
+    </details>
   </div>`;
 }
 function vTrade(){
@@ -2476,7 +2535,7 @@ function renderHero(){
   $("#hero").innerHTML = `
     <div class="mode" data-metric="stage" role="link" tabindex="0" aria-label="거시 단계 상세 보기"><div class="k">${D(E.ladder.c)}거시 단계</div><div class="v">${esc(E.ladder.name)}</div><div class="s">빨강 ${E.L.filter(l=>(l.mode??l.c)==="r").length} · 노랑 ${E.L.filter(l=>(l.mode??l.c)==="y").length}</div></div>
     <div data-metric="fed" role="link" tabindex="0" aria-label="기준금리 상세 보기"><div class="k">${D(Lr?.c||"n")}기준금리</div><div class="v">${mm.fedu?.v!=null? num(mm.fedu.v,2)+"%":"–"}</div><div class="s">연준 ${esc(Lr?.st||"–")}</div></div>
-    <div data-metric="emp" role="link" tabindex="0" aria-label="고용 상세 보기"><div class="k">${D(Le?.c||"n")}고용</div><div class="v">${esc(Le?.st||"–")}</div><div class="s">실업률 ${num(mm.unrate?.v,1)}%<br>샴 ${num(mm.sahm?.v,2)}</div></div>
+    <div data-metric="emp" role="link" tabindex="0" aria-label="고용 상세 보기"><div class="k">${D(Le?.c||"n")}고용</div><div class="v">${esc(Le?.st||"–")}</div><div class="s">실업률&nbsp;${num(mm.unrate?.v,1)}%<br>샴&nbsp;${num(mm.sahm?.v,2)}</div></div>
     <div data-metric="liq" role="link" tabindex="0" aria-label="유동성 상세 보기"${nl?.weeks_down>=4? ' class="alarm"':""}><div class="k">${D(Ll?.c||"n")}유동성${nl?.weeks_down>=4? '<span class="tag">경고</span>':""}</div><div class="v">${esc(Ll?.st||"–")}</div><div class="s">${nl? "4주 "+(nl.chg4w>0?"+":"")+num(nl.chg4w,0)+"B$"+(nl.weeks_down? " · "+nl.weeks_down+"주 감소":"") : "–"}</div></div>
     <div data-metric="cred" role="link" tabindex="0" aria-label="신용 상세 보기"><div class="k">${D(Lc?.c||"n")}신용</div><div class="v">${mm.hy?.v!=null? num(mm.hy.v,2)+"%":"–"}</div><div class="s">하이일드<br>${esc(Lc?.st||"–")}</div></div>
     <div class="state" data-metric="qstate" role="link" tabindex="0" aria-label="QQQ 시장 상태 상세 보기"><div class="k">${D(cS)}QQQ 시장 상태</div><div class="v" style="color:${stateColor}">${st.name}</div><div class="s">${esc((E.state===3||E.state===4)&&q.vs200!=null? `200일선 ${pct(q.vs200)} · 회복 = +3% 위 2일 연속` : st.desc)}</div></div>
@@ -2744,7 +2803,7 @@ function planBody(){
   ${planNotes.length? `<div class="nlist">${planNotes.map(n=>{ const [k,v,t,full]=Array.isArray(n)? n : ["참고", n, "n"]; return `<div class="nrow"${full? ` title="${esc(full)}"`:""}><span class="ntag t-${t}">${esc(k)}</span><span>${esc(v)}</span></div>`; }).join("")}</div>`:""}
   <details class="mexp sm"><summary>설명 보기</summary><p>위 메모는 최종 D안(거시 S2 코어 + 위성 이중 필터) 기준입니다. 아래 ①·②·③·⑥ 표는 이번 달 주문 내역이며, ①은 3-버킷 분배(직투 장기 · 코어 70% + 직투 위성 · 30%)를 주수로 환산한 것입니다. <b>QLD 매수는 직투 위성 계좌 30%(QLD↔SGOV 전용) 이중 필터(변동성 ≤25% · ${c? c.cd : 3}거래일 연속 확인 AND 거시 ≠ 수비 · VIX 40+ 3분할 예외)에서만</b> 집행합니다.</p></details>
   <h3>① 직투 장기·위성 주문표 ${num(amt.budget/1e4,1)}만${lt.side?.bito? ` + 직투 장기 · BITO ${num(lt.side.bito,0)}만`:""} → 달러 환전 (${num(E.fx,1)}원 기준) <span class="muted" style="font-weight:400;font-size:13px">· 직투 장기 코어 70% ${num(amt.core/1e4,1)}만 + 직투 위성 30% ${num(amt.sat/1e4,1)}만</span></h3>
-  <div class="tbl"><table>
+  <div class="tbl"><table class="ordt">
     <tr><th>종목</th><th>금액</th><th>달러</th><th>현재가</th><th>${E.H.settings.fractional?"주수(소수점)":"주수"}</th></tr>
     ${ordRows.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${num(r.man, r.man<10?1:0)}만</td><td>${usd(r.dollars,0)}</td><td>${usd(r.px)}</td><td>${r.sh!=null? (r.sh>0? num(r.sh, E.H.settings.fractional?2:0): "1주 미만"):"–"}</td></tr>`).join("")}
     <tr class="total"><td>합계</td><td>${num(ordTot,0)}만</td><td>${usd(ordTot*1e4/E.fx,0)}</td><td></td><td></td></tr>
@@ -2755,7 +2814,7 @@ function planBody(){
   <details class="mexp sm"><summary>설명 보기</summary><p>매달 SGOV로 적립합니다(원하면 SGOV 80 + 엔화 20). <b>위성 30% 이중 필터와 분리된 저수지</b>로, 코어 시나리오의 깊은 하락장(QQQ 5년 고점 대비 −25/−40/−55% 낙폭 사다리)에서만 꺼내 씁니다.</p></details></div>
   <h3>③ 연금저축 계좌 ${won(pn.amt)} (국내상장, 레버리지 불가)</h3>
   ${pensionCheckHTML(pensionCheck(pn.amt, irpAnnual()), false)}
-  <div class="tbl"><table>
+  <div class="tbl"><table class="ordt">
     <tr><th>종목</th><th>비중</th><th>금액</th><th>현재가</th><th>주수</th></tr>
     ${pn.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.w}%</td><td>${won(r.won)}</td><td>${r.px? num(r.px,0)+"원":"가격 대기"}</td><td>${r.sh??"–"}</td></tr>`).join("")}
   </table></div>
