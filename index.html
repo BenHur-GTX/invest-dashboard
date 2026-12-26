@@ -1672,6 +1672,21 @@ function swingOrders(E){
   }
   return {sw, out, skip, cashLeft:cash, cash0:a.cash};
 }
+/* 12-26 초안(Ben 결정 대기): IRP TIME(426030) ↔ 머니마켓 전환 칸.
+   기존 지수 3종(S&P500·나스닥100 지수형·배당)은 그대로 두고, 위험자산 법정 한도 70%까지 남는 자리를 TIME으로 채움.
+   신호는 위성과 같은 QQQ 20일 변동성 25% · 3거래일 연속 확인만 (거시 필터·VIX40 없음). 거침이면 TIME 전량 → 머니마켓. 빅컷 45일 안이면 0. */
+const IRP_TIME = {on:true, t:"426030", mmf:"0048J0", cap:70};
+function irpTimeSwitch(E){
+  if(!IRP_TIME.on) return null;
+  const a = E.acc.list.find(x=>x.id==="irp"), c = csInfo(); if(!a || !c) return null;
+  const tv = (a.pos||[]).filter(p=>p.t===IRP_TIME.t).reduce((x,p)=>x+p.v,0);
+  const other = (a.pos||[]).filter(p=>p.risk && p.t!==IRP_TIME.t).reduce((x,p)=>x+p.v,0);
+  const room = Math.max(0, a.val*IRP_TIME.cap/100 - other);
+  const bc = bigCut(E.M.macro||{}), calm = !c.volHi && !bc;
+  const target = calm? room : 0, diff = target - tv;
+  const why = bc? "빅컷 45일 안 · TIME 칸 0" : calm? `변동성 ${num(c.vol,1)}% ≤ 25% · ${c.cd}거래일 연속 확인 → 70%까지 TIME` : `변동성 ${num(c.vol,1)}% > 25% · ${c.cd}거래일 연속 확인 → TIME 전량 매도 → 머니마켓`;
+  return {a, tv, other, room, target, diff, calm, why, otherPct: a.val? other/a.val*100 : 0, roomPct: a.val? room/a.val*100 : 0};
+}
 function irpOrders(E){
   const irp = planIRP(E); if(!irp) return null;
   const rows = []; const hi=E.q.high5y||E.q.ath; const nxt = k => hi? hi*(1+(E.dd-k)/100) : null;
@@ -1711,7 +1726,7 @@ function planIRP(E){
   const sleeveLeft = Math.max(0, sleeve - kxCost), tick = Math.min(tick0, sleeveLeft);
   const kxSell = kxQ && kxRet!=null ? (kxRet>=8 ? {q:kxQ, why:`평단 대비 ${pct(kxRet,1)} ≥ +8% → 나머지 전량`} : kxRet>=5 ? {q:Math.ceil(kxQ/2), why:`평단 대비 ${pct(kxRet,1)} ≥ +5% → 절반 (이미 절반 팔았다면 +8%까지 보유)`} : null) : null;
   // 위험자산 구성(Ben 2026-11-08): S&P500 40 · 나스닥100 30 · 미국배당다우존스 30. 부족분은 이 비율로, 모자란 종목부터.
-  const NQ = nasdaqPick(E); const MIX = {"360750":40, [NQ]:30, "458730":30};   // 나스닥100: 신규는 TIGER 지수형(11-08), 기존 TIME 액티브 보유분도 같은 칸으로 계산
+  const NQ = IRP_TIME.on? "133690" : nasdaqPick(E); const MIX = {"360750":40, [NQ]:30, "458730":30};   // 12-26 초안: IRP의 TIME은 전환 칸 전용 → −20% TIME 매수 규칙은 IRP에서 끔(연금저축은 그대로)   // 나스닥100: 신규는 TIGER 지수형(11-08), 기존 TIME 액티브 보유분도 같은 칸으로 계산
   const riskPos = (a.pos||[]).filter(p=>p.risk); const riskV = riskPos.reduce((x,p)=>x+p.v,0);
   const after = riskV + Math.max(0,gapLo);
   const buys = Object.entries(MIX).map(([t,w])=>{ const have=riskPos.filter(p=>p.t===t || (t===NQ && (p.t==="426030"||p.t==="133690"))).reduce((x,p)=>x+p.v,0); return {t, w, name:KR_NAMES[t], have, need: Math.max(0, after*w/100 - have)}; });
