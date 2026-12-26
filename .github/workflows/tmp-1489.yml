@@ -1,0 +1,22 @@
+name: tmp-1489-check
+on:
+  push:
+    branches: [claude/project-thread-lslj5y]
+    paths: [.github/workflows/tmp-1489.yml]
+jobs:
+  chk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          cd scripts && python - <<'P'
+          import build_data as bd
+          r = bd.yahoo("1489.T")
+          c=[x[4] for x in r]; i=c.index(max(c))
+          print("rows",len(r),"first",r[0][0],r[0][4],"max",r[i][0],max(c),"last",r[-1][0],c[-1])
+          for k in range(1,len(c)):
+              if c[k]/c[k-1]>1.5 or c[k]/c[k-1]<0.67: print("jump",r[k][0],c[k-1],c[k])
+          s=bd.summarize("1489.T","t","g","JPY",r); print({k:s[k] for k in ("ath","dd_ath","high52","dd52","high5y","dd5y","min3y","avg3y","vs200")})
+          P
