@@ -1277,7 +1277,7 @@ function bigCutWait(m){
 const BIGCUT_PLAN = [
   {id:"irp", n:"IRP", tgt:30, steps:"1일차에 한 번에 위험자산 → 머니마켓", why:"계좌 안 매매는 세금이 없어 비용이 가장 작습니다. 가장 먼저."},
   {id:"swing", n:"직투 스윙 계좌", tgt:10, steps:"1일차 레버리지·3배 전량 → 3~5일차 개별주·섹터 절반 → 7~10일차 남은 것 정리", why:"단기 계좌라 가장 많이 줄입니다. 손실 종목부터 팔아 양도세(22%, 연 250만 공제)를 줄입니다."},
-  {id:"longterm", n:"직투 장기 계좌 (코어)", cut:30, steps:"지금 보유 주식의 30%를 2주에 나눠 매도(1주차 15% → 2주차 15%) · 위성 QLD는 기존 전환 규칙대로", why:"12-26 Ben 확정: 코어도 30% 매도(매도 0원 원칙의 빅컷 예외). 세금(22%) 때문에 더 팔수록 비용이 커져 30%로 제한. 매도 대금은 SGOV, 손실·이익 작은 종목부터, 연 250만 공제 안에서 먼저 실현."},
+  {id:"longterm", n:"직투 장기 계좌 (코어)", cut:30, steps:"지금 보유 주식의 30%를 2주에 나눠 매도(1주차 15% → 2주차 15%) · 빅컷 기간 새 적립금은 30%만 매수, 70%는 SGOV → 복귀 때 코어로 · 위성 QLD는 기존 전환 규칙대로", why:"12-26 Ben 확정: 코어도 30% 매도(매도 0원 원칙의 빅컷 예외). 세금(22%) 때문에 더 팔수록 비용이 커져 30%로 제한. 매도 대금은 SGOV, 손실·이익 작은 종목부터, 연 250만 공제 안에서 먼저 실현."},
   {id:"pension", n:"연금저축 계좌", tgt:null, steps:"매도 없음, 적립도 평소대로", why:"초장기 계좌라 빅컷과 무관하게 그대로 둡니다(Ben 11-14)."},
   {id:"ammo", n:"현금 계좌 (SGOV)", tgt:0, steps:"그대로. 45일 동안 낙폭 사다리 투입 금지", why:"빅컷 직후 첫 반등에 투입하지 않습니다(박종훈: 한 달 반등 후 폭락 사례)."},
   {id:"gold", n:"금현물", tgt:null, steps:"그대로, 매달 1g 계속", why:"금은 위기 때 3~4개월 먼저 반응하는 닻입니다."},
@@ -2060,8 +2060,11 @@ function csAmounts(){
   const budget = Math.max(0, base - cut);
   const core = Math.round(budget*0.7), sat = Math.max(0, budget - core);
   const mode = coreMode(), w = coreW(mode);
-  const q = Math.round(core*w.QQQM/100), sp = Math.round(core*w.SPYM/100), dv = Math.max(0, core - q - sp);
-  return {base, cut, sw, budget, core, sat, q, sp, dv, mode, w};
+  // 12-26 Ben: 빅컷 기간(인하 후 45일 + 이후 QQQ 200일선 아래로 복귀 대기)엔 코어 새 적립금 30%만 매수, 70%는 SGOV로 모았다가 복귀 때 코어에
+  const mac = E?.M?.macro||{}, bcw = bigCutWait(mac), bcOn = !!(bigCut(mac) || (bcw && bcw.below)), bcBack = !!(bcw && !bcw.below && bcw.days<=120);   // 복귀 안내는 인하 후 120일까지만
+  const bcSgov = bcOn? Math.round(core*0.7) : 0, buy = core - bcSgov;
+  const q = Math.round(buy*w.QQQM/100), sp = Math.round(buy*w.SPYM/100), dv = Math.max(0, buy - q - sp);
+  return {base, cut, sw, budget, core, sat, q, sp, dv, mode, w, bcOn, bcBack, bcSgov};
 }
 /* 12-22 Ben: 위성 30% 이번 달 목표 — 이중 필터(변동성 ≤ 기준 AND 거시 ≠ 수비) → QLD · 아니면 SGOV 대기 · VIX40+ 3분할 예외 */
 function csSatPlan(E){
@@ -2086,6 +2089,7 @@ function csOrderRows(E){
   if(amt.q>0) rows.push(mk("QQQM", amt.q, `코어 ${amt.w.QQQM}%`));
   if(amt.sp>0) rows.push(mk("SPYM", amt.sp, `코어 ${amt.w.SPYM}%`));
   if(amt.dv>0) rows.push(mk("SCHD", amt.dv, `코어 배당 ${amt.w.SCHD}%`));
+  if(amt.bcSgov>0) rows.push(mk("SGOV", amt.bcSgov, "코어 70% → 빅컷 대기"));
   sp.items.forEach(it=>{ if(it.amt>0) rows.push(mk(it.t, it.amt, "위성 30%")); });
   if(sd.bito>0) rows.push(mk("BITO", Math.round(sd.bito*1e4), "BITO"));
   return rows;
@@ -2234,6 +2238,7 @@ function csPlanHTML(){
     <div class="cs-row core">
       <div class="cs-rh"><b>직투 장기 계좌 · 코어 70% (QLD 제외)</b><span class="cs-amt">${krwExact(amt.core)}</span></div>
       <div class="cs-rd">${csCoreBadge(amt)} <b>QQQM · SPYM · SCHD</b> — <b>보유분 매도 0원</b> <span class="muted">(새 적립금만 거시 S2 비중 · 빅컷만 예외 30%)</span></div>
+      ${amt.bcOn? `<div class="cs-rd2"><span class="tb bad">빅컷</span> 새 적립금 30%만 매수 · <b>70% ${krwExact(amt.bcSgov)} → SGOV</b> <span class="muted">(복귀 조건: 45일 경과 + QQQ 200일선 위)</span></div>` : amt.bcBack? `<div class="cs-rd2"><span class="tb ok">빅컷 복귀</span> 빅컷 동안 SGOV로 모은 코어 몫을 이번 달 코어 비중대로 매수</div>` : ""}
       <div class="cs-rd2">QQQM ${w.QQQM}% ${krwExact(amt.q)} · SPYM ${w.SPYM}% ${krwExact(amt.sp)} · SCHD ${w.SCHD}% ${krwExact(amt.dv)}</div>
       <div class="cs-rd2 muted">중립 35:30:35 · 수비 15:25:60 — 거시 신호등이 바뀌면 새 적립금 비중만 바뀝니다(세금 0원)</div>
       <div class="cs-rd2">+ <b>직투 장기 · BITO</b> <span class="muted">(별도 1% 한도 · 위성 아님)</span></div>
@@ -2699,7 +2704,7 @@ const SCEN_SUMMARY = [   // 12-22 Ben: 최종 D안(코어 70% 거시 S2 · 위�
   {id:"s3", n:"−20%", c:"−20 ~ −30%", lt:"코어 70%: 거시 S2 그대로 · 위성 30%: 변동성(3일 연속)·거시 이중 필터", pen:"50 : 50 (나스닥은 액티브)", irp:"62~65%", am:"−25%에서 35% 투입"},
   {id:"s4", n:"−30% 이하", c:"폭락", lt:"코어 70%: 거시 S2 그대로 · 위성 30%: 이중 필터 (VIX 40+ 3분할 예외)", pen:"50 : 50 (나스닥은 액티브)", irp:"68~70%", am:"−40% 35% · −55% 30% 투입", sw:"3배는 1회 3%만", gb:"금 팔지 않음"},
   {id:"def", n:"거시 수비", c:"신호등 빨강 2개 3주 연속", lt:"코어 70%: 수비 15:25:60 · 위성 30%: SGOV 100% 대기 (VIX 40+ 예외)", am:"그대로 (저수지 −25%부터)", sw:"1회 금액 절반"},
-  {id:"cut", n:"빅컷", c:"0.5%p 이상 인하", lt:"코어 보유 주식 30% 2주 분할 매도 · 위성 기존 전환", irp:"위험자산 30%", am:"45일 투입 금지", sw:"주식 10%까지"},
+  {id:"cut", n:"빅컷", c:"0.5%p 이상 인하", lt:"코어 보유 주식 30% 2주 분할 매도 · 새 적립금 30%만 매수(70% SGOV) · 위성 기존 전환", irp:"위험자산 30%", am:"45일 투입 금지", sw:"주식 10%까지"},
   {id:"rec", n:"회복", c:"−20%↑ 하락 뒤 200일선 회복", lt:"코어 70%: 거시 S2 그대로 · 위성 30%: 변동성(3일 연속)·거시 이중 필터 (VIX ≤ 20 복귀)", am:"전고점에서 산 것 절반 차익"},
 ];
 const SCEN_COLS = [["lt","장투 3-버킷"],["pen","연금저축"],["irp","IRP"],["am","현금"],["sw","스윙"],["gb","금·BITO"]];
@@ -4277,6 +4282,7 @@ function allocBody(){
       {t:"QQQM", amt: amt.q, why:`${amt.w.QQQM}% · 핵심 나스닥100`},
       {t:"SPYM", amt: amt.sp, why:`${amt.w.SPYM}% · 분산 S&P500`},
       {t:"SCHD", amt: amt.dv, why:`${amt.w.SCHD}% · 배당`},
+      ...(amt.bcSgov>0? [{t:"SGOV", amt: amt.bcSgov, why:"빅컷 · 코어 70% 대기 (복귀 때 코어로)"}] : []),
     ]});
     if(side.bito>0){ const bw = Math.round(side.bito*1e4); accts.push({n:"직투 장기 · BITO (별도 1% 한도)", sub:"직투 장기 계좌 안 별도 한도", tot: bw, items:[{t:"BITO", amt: bw, why: side.share<1? "비트코인 · 1%까지 채우는 중" : "비트코인 · 월 1%"}]}); }
     const sp = csSatPlan(E);
@@ -4377,9 +4383,10 @@ function pensionCheck(psMonthly, irp){
   const ps = psMonthly*12, tot = ps+irp, ded = Math.min(Math.min(ps,PEN_LIM.ps)+irp, PEN_LIM.all);
   const msgs = [];
   if(tot > PEN_LIM.pay) msgs.push({c:"bad", t:`연금저축+IRP 연 납입 ${won(tot)}이 납입 한도 1,800만을 ${won(tot-PEN_LIM.pay)} 넘습니다. 초과분은 넣을 수 없습니다(ISA 만기 전환분은 별도).`});
-  if(ps > PEN_LIM.ps) msgs.push({c:"warn", t:`연금저축 ${won(ps)} 중 600만 초과분 ${won(ps-PEN_LIM.ps)}은 연금저축 한도라 공제가 안 됩니다. IRP로 넣으면 합산 900만까지 공제됩니다.`});
+  if(ps > PEN_LIM.ps) msgs.push({c:"warn", t:`연금저축 ${won(ps)} 중 600만 초과분 ${won(ps-PEN_LIM.ps)}은 연금저축 한도라 공제가 안 됩니다(IRP는 추가 입금하지 않음 · 월 적립 50만 이하면 600만 안).`});
   if(tot > PEN_LIM.all && tot <= PEN_LIM.pay) msgs.push({c:"warn", t:`합산 ${won(tot)}으로 공제 한도 900만을 ${won(tot-PEN_LIM.all)} 넘습니다. 초과분은 공제 없이 과세이연만 됩니다. 1,800만까지 더 넣을 수 있고, 두 번째 연금저축 계좌에 따로 넣으면 공제 안 받은 원금을 나중에 세금 없이 꺼내기 쉽습니다.`});
-  if(tot < PEN_LIM.all) msgs.push({c:"info", t:`공제 한도 900만까지 ${won(PEN_LIM.all-tot)} 남았습니다${ps<PEN_LIM.ps? ` (연금저축은 600만까지 ${won(PEN_LIM.ps-ps)})`:""}.`});
+  // 12-26 Ben: IRP 추가 입금 안 함 · 연금저축만 연 600만 채움 (부족분은 연말 전 일시 납입)
+  if(ps < PEN_LIM.ps) msgs.push({c:"info", t:`연금저축 600만까지 ${won(PEN_LIM.ps-ps)} 남았습니다 — 연말 전에 따로 넣어 채웁니다. IRP는 추가 입금하지 않습니다.`});
   return {ps, irp, tot, ded, refund:[ded*0.132, ded*0.165], msgs};
 }
 function pensionCheckHTML(pc, compact){
