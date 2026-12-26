@@ -1513,12 +1513,15 @@ function divPick(S){ // 200일선 대비 가장 싼(이격 낮은) 배당 ETF
 
 /* ---------- 과열 점수 (현금화) ---------- */
 /* 인간지표 → 규칙 연결 (Ben 2026-11-08): 과열은 가격 신호와 겹칠 때만 +1, 공포는 분할매수 날짜 신호 */
-function humanHeat(M){ const H=M.sentiment||{}; const m=H.margin?.pctile, a=H.aaii?.pctile;
+// 12-26: AAII 원본(sentiment.xls)이 갱신을 멈추면 옛 값이 과열·공포 신호에 계속 들어간다 → 21일 넘게 묵으면 제외
+function aaiiStale(H){ const d=H?.aaii?.date; return !!d && (Date.now()-new Date(d+"T00:00:00Z"))/864e5 > 21; }
+function aaiiP(H){ return aaiiStale(H)? null : H?.aaii?.pctile; }
+function humanHeat(M){ const H=M.sentiment||{}; const m=H.margin?.pctile, a=aaiiP(H);
   const on=(m!=null&&m>=90)||(a!=null&&a>=90);
   return {on, text:`빚투 ${m!=null? "상위 "+(100-m)+"%":"–"} · AAII ${a!=null? "상위 "+(100-a)+"%":"–"}`}; }
-function humanFear(M){ const H=M.sentiment||{}; const f=H.kofia?.forced?.pctile_2y, a=H.aaii?.pctile;
+function humanFear(M){ const H=M.sentiment||{}; const f=H.kofia?.forced?.pctile_2y, a=aaiiP(H);
   return (f!=null&&f>=90)||(a!=null&&a<=10); }
-function humanFearText(M){ const H=M.sentiment||{}; const f=H.kofia?.forced?.pctile_2y, a=H.aaii?.pctile;
+function humanFearText(M){ const H=M.sentiment||{}; const f=H.kofia?.forced?.pctile_2y, a=aaiiP(H);
   return `반대매매 ${f!=null? "상위 "+(100-f)+"%":"–"} · AAII ${a!=null? "하위 "+a+"%":"–"}`; }
 function overheat(E){
   // 2000~2026 QQQ·QLD 검증(data/overheat_study.json)으로 고른 신호. RSI ≥70·VIX 저점은 이후 수익이 평균 이상이라 제외.
@@ -2202,7 +2205,7 @@ function csCardHTML(){
       <div class="vr-seg">${c.segs}</div>
       <p class="vr40f">${c.v40foot}</p>
     </div>
-    <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}직투 장기 계좌 코어 70%는 거시 S2 새 적립금 비중(${esc(amt.mode)} ${w.QQQM}:${w.SPYM}:${w.SCHD}) · BITO는 직투 장기 계좌의 별도 1% 한도(위성 아님) · 직투 위성 계좌 30%는 이중 필터(변동성 ≤${num(c.th,0)}% · ${c.cd}거래일 연속 확인 ${c.cdShort} AND 거시 ≠ 수비) · 현금 계좌 (저수지)는 깊은 하락장 전용 · 금현물 계좌(KRX 금 1g)와 직투 스윙 계좌(표 밖 별도)는 별도 계좌이며, 이번 달 금액 분배는 <a href="#plan">이번 달 매수</a> 탭에 있습니다.</p>
+    <details class="mexp sm"><summary>설명 보기</summary><p>${lastD? esc(lastD)+" 종가 기준 · " : ""}직투 장기 계좌 코어 70%는 거시 S2 새 적립금 비중(${esc(amt.mode)} ${w.QQQM}:${w.SPYM}:${w.SCHD}) · BITO는 직투 장기 계좌의 별도 1% 한도(위성 아님) · 직투 위성 계좌 30%는 이중 필터(변동성 ≤${num(c.th,0)}% · ${c.cd}거래일 연속 확인 ${c.cdShort} AND 거시 ≠ 수비) · 현금 계좌 (저수지)는 깊은 하락장 전용 · 금현물 계좌(KRX 금 1g)와 직투 스윙 계좌(표 밖 별도)는 별도 계좌이며, 이번 달 금액 분배는 <a href="#plan">이번 달 매수</a> 탭에 있습니다.</p></details>
   </div>`;
 }
 function csPlanHTML(){
@@ -2237,8 +2240,8 @@ function csPlanHTML(){
       <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-amt">${krwExact(ammo)}</span></div>
       <div class="cs-rd">깊은 하락장(QQQ −25/−40/−55% 낙폭 사다리) 코어 시나리오 전용 <span class="muted">· 위성 30% 필터와 분리 · 매달 SGOV 적립</span></div>
     </div>
-    <p class="note">※ 이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 SGOV 100% 대기(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
-    <p class="note">※ 계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p>
+    <details class="mexp sm"><summary>설명 보기</summary><p>이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 SGOV 100% 대기(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
+    <p>계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p></details>
   </div>`;
 }
 function vTrade(){
@@ -2394,7 +2397,7 @@ function renderHero(){
     <div data-metric="emp" role="link" tabindex="0" aria-label="고용 상세 보기"><div class="k">${D(Le?.c||"n")}고용</div><div class="v">${esc(Le?.st||"–")}</div><div class="s">실업률 ${num(mm.unrate?.v,1)}%<br>샴 ${num(mm.sahm?.v,2)}</div></div>
     <div data-metric="liq" role="link" tabindex="0" aria-label="유동성 상세 보기"${nl?.weeks_down>=4? ' class="alarm"':""}><div class="k">${D(Ll?.c||"n")}유동성${nl?.weeks_down>=4? '<span class="tag">경고</span>':""}</div><div class="v">${esc(Ll?.st||"–")}</div><div class="s">${nl? "4주 "+(nl.chg4w>0?"+":"")+num(nl.chg4w,0)+"B$"+(nl.weeks_down? " · "+nl.weeks_down+"주 감소":"") : "–"}</div></div>
     <div data-metric="cred" role="link" tabindex="0" aria-label="신용 상세 보기"><div class="k">${D(Lc?.c||"n")}신용</div><div class="v">${mm.hy?.v!=null? num(mm.hy.v,2)+"%":"–"}</div><div class="s">하이일드<br>${esc(Lc?.st||"–")}</div></div>
-    <div class="state" data-metric="qstate" role="link" tabindex="0" aria-label="QQQ 시장 상태 상세 보기"><div class="k">${D(cS)}QQQ 시장 상태</div><div class="v" style="color:${stateColor}">${st.name}</div><div class="s">${esc(st.desc)}</div></div>
+    <div class="state" data-metric="qstate" role="link" tabindex="0" aria-label="QQQ 시장 상태 상세 보기"><div class="k">${D(cS)}QQQ 시장 상태</div><div class="v" style="color:${stateColor}">${st.name}</div><div class="s">${esc((E.state===3||E.state===4)&&q.vs200!=null? `200일선 ${pct(q.vs200)} · 회복 = +3% 위 2일 연속` : st.desc)}</div></div>
     <div data-metric="dd" role="link" tabindex="0" aria-label="고점 대비 상세 보기"><div class="k">${D(cDD)}고점 대비</div><div class="v">${pct(E.dd,1)}</div><div class="s">QQQ 5년 고점</div></div>
     <div data-metric="vix" role="link" tabindex="0" aria-label="VIX 상세 보기"><div class="k">${D(cV)}VIX</div><div class="v">${num(E.vix,1)}</div><div class="s">${E.vix==null?"–":E.vix>=30?"공포":E.vix>=20?"불안":E.vix>=15?"보통":"방심"}</div></div>
     <div data-metric="fng" role="link" tabindex="0" aria-label="공포탐욕 상세 보기"><div class="k">${D(cF)}공포탐욕</div><div class="v">${E.fng!=null? num(E.fng,0) : `<a href="${RULES.fngLink}" style="color:#ffd8b8" target="_blank" rel="noopener">확인</a>`}</div><div class="s">${E.fng==null? "CNN" : E.fng>=80?"극단적 탐욕":E.fng>=55?"탐욕":E.fng>=45?"중립":E.fng>25?"공포":"극단적 공포"}</div></div>`;
@@ -2474,7 +2477,7 @@ function todayActionsHTML(lt, am, irp, bw){
   <div class="tsig">
     <a class="tsc" href="#crash"><div class="k">현금 투입 지표</div><div class="v">${E.auxN}/${auxT}</div>${dots([...rep(E.auxN,"g"), ...rep(auxT-E.auxN,"")])}</a>
     <a class="tsc" href="#trade"><div class="k">트레이딩 진입</div><div class="v">${t.on}</div><div class="tlab">근접 대기 ${t.near}</div>${dots([...rep(t.on,"g"), ...rep(Math.min(t.near,6),"y")])}</a>
-    <a class="tsc" href="#heat"><div class="k">과열</div><div class="v">${oh.score}/5</div>${dots([...rep(oh.score,"r"), ...rep(5-oh.score,"")])}</a>
+    <a class="tsc" href="#heat"><div class="k">과열</div><div class="v">${oh.score}/6</div>${dots([...rep(oh.score,"r"), ...rep(6-oh.score,"")])}</a>
   </div>
   ${chips.length? `<div class="tchips">${chips.join("")}</div>`:""}`;
 }
@@ -2651,7 +2654,7 @@ function planBody(){
   ${fxHTML()}
   ${candAcctHTML()}
   ${planNotes.length? `<div class="nlist">${planNotes.map(n=>{ const [k,v,t,full]=Array.isArray(n)? n : ["참고", n, "n"]; return `<div class="nrow"${full? ` title="${esc(full)}"`:""}><span class="ntag t-${t}">${esc(k)}</span><span>${esc(v)}</span></div>`; }).join("")}</div>`:""}
-  <p class="note">※ 위 메모는 최종 D안(거시 S2 코어 + 위성 이중 필터) 기준입니다. 아래 ①·②·③·⑥ 표는 이번 달 주문 내역이며, ①은 3-버킷 분배(직투 장기 · 코어 70% + 직투 위성 · 30%)를 주수로 환산한 것입니다. <b>QLD 매수는 직투 위성 계좌 30%(QLD↔SGOV 전용) 이중 필터(변동성 ≤25% · ${c? c.cd : 3}거래일 연속 확인 AND 거시 ≠ 수비 · VIX 40+ 3분할 예외)에서만</b> 집행합니다.</p>
+  <details class="mexp sm"><summary>설명 보기</summary><p>위 메모는 최종 D안(거시 S2 코어 + 위성 이중 필터) 기준입니다. 아래 ①·②·③·⑥ 표는 이번 달 주문 내역이며, ①은 3-버킷 분배(직투 장기 · 코어 70% + 직투 위성 · 30%)를 주수로 환산한 것입니다. <b>QLD 매수는 직투 위성 계좌 30%(QLD↔SGOV 전용) 이중 필터(변동성 ≤25% · ${c? c.cd : 3}거래일 연속 확인 AND 거시 ≠ 수비 · VIX 40+ 3분할 예외)에서만</b> 집행합니다.</p></details>
   <h3>① 직투 장기·위성 주문표 ${num(amt.budget/1e4,1)}만${lt.side?.bito? ` + 직투 장기 · BITO ${num(lt.side.bito,0)}만`:""} → 달러 환전 (${num(E.fx,1)}원 기준) <span class="muted" style="font-weight:400;font-size:13px">· 직투 장기 코어 70% ${num(amt.core/1e4,1)}만 + 직투 위성 30% ${num(amt.sat/1e4,1)}만</span></h3>
   <div class="tbl"><table>
     <tr><th>종목</th><th>금액</th><th>달러</th><th>현재가</th><th>${E.H.settings.fractional?"주수(소수점)":"주수"}</th></tr>
@@ -2836,7 +2839,7 @@ function humanSignals(){
   const H=E.M.sentiment||{}; const rows=[];
   const st=(p,hiBad=true)=> p==null? ["n","기준선 쌓는 중"] : (hiBad? (p>=90?["r","과열 극단"]: p<=10?["g","공포 극단"]:["n","보통"]) : (p>=90?["g","공포 극단"]: p<=10?["r","과열 극단"]:["n","보통"]));
   if(H.margin){ const m=H.margin, s=st(m.pctile); rows.push({k:"미국 빚투 (연준 가계 마진 대출, 전년 대비)", v:`${pct(m.yoy,1)} · ${m.quarter.slice(0,4)}년 ${Math.floor((+m.quarter.slice(5,7)-1)/3)+1}분기`, p:m.pctile, c:s[0], st:s[1], note:"상위 10%였던 뒤 QQQ 1년 평균 −4.1% (평소 +14.3%). 발표가 약 5개월 늦어 매매 신호로는 부적합(백테스트)", g:"미국", use:"과열 점수 +1 (가격 과열과 겹칠 때만)", alert:m.pctile>=90}); }
-  if(H.aaii){ const a=H.aaii, s=st(a.pctile); rows.push({k:"AAII 개인투자자 강세−약세", v:`${num(a.value,1)}%p (강세 ${num(a.bull,0)} · 약세 ${num(a.bear,0)}) · ${esc(a.date)}`, p:a.pctile, c:s[0], st:s[1], note:"상위 10% 뒤 QQQ 1년 +3.8% (평소 +13.5%), 하위 10% 뒤 3개월 +4.1% (평소 +3.2%)", g:"미국", use:"낙관 극단 → 과열 +1 · 비관 극단 → 현금·스윙 매수일 보조지표", alert:a.pctile>=90}); }
+  if(H.aaii){ const a=H.aaii, old=aaiiStale(H), s=old? ["n","갱신 멈춤 · 신호 제외"] : st(a.pctile); rows.push({k:"AAII 개인투자자 강세−약세", v:`${num(a.value,1)}%p (강세 ${num(a.bull,0)} · 약세 ${num(a.bear,0)}) · ${esc(a.date)}`, p:old? null : a.pctile, c:s[0], st:s[1], note:"상위 10% 뒤 QQQ 1년 +3.8% (평소 +13.5%), 하위 10% 뒤 3개월 +4.1% (평소 +3.2%)", g:"미국", use:"낙관 극단 → 과열 +1 · 비관 극단 → 현금·스윙 매수일 보조지표", alert:a.pctile>=90}); }
   const k=H.kofia;
   if(k?.credit){ const s=st(k.credit.pctile_2y); rows.push({k:"한국 신용융자 잔고", v:`${num(k.credit.value/1e12,1)}조 · 20일 ${pct(k.credit.chg_20d,1)} · ${esc(String(k.credit.date).replace(/(\d{4})(\d{2})(\d{2})/,"$1-$2-$3"))}`, p:k.credit.pctile_2y, c:s[0], st:s[1], note:"20일 변화가 크게 마이너스면 빚투 정리(디레버리징) 진행 중", g:"한국", use:"참고만", alert:false}); }
   if(k?.deposit){ rows.push({k:"투자자예탁금", v:`${num(k.deposit.value/1e12,1)}조 · 20일 ${pct(k.deposit.chg_20d,1)}${k.credit_to_deposit!=null? " · 신용/예탁 "+num(k.credit_to_deposit,1)+"%":""}`, p:k.deposit.pctile_2y, c:"n", st:"참고", note:"신용/예탁 비율이 높을수록 빚투 비중↑", g:"한국", use:"참고만", alert:false}); }
@@ -2868,7 +2871,7 @@ function humanHTML(){
   const grp=[["미국","미국 빚투·개인 심리"],["한국","한국 빚투·투매"],["여론","뉴스·유튜브 여론"]];
   return grp.map(([g,t])=>{ const rs=rows.filter(r=>r.g===g); if(!rs.length) return "";
     return `<h3>${t}</h3><div class="panel hp">${rs.map(r=>`<div class="hrow">
-      <div class="h1"><span class="dot ${r.c}"></span><b>${r.k}</b><span class="hst">${r.st}${r.p==null?"":" · 상위 "+num(100-r.p,0)+"%"}</span></div>
+      <div class="h1"><span class="dot ${r.c}"></span><b>${r.k}</b><span class="hst">${r.st}${r.p==null?"": r.p<50? " · 하위 "+num(r.p,0)+"%" : " · 상위 "+num(100-r.p,0)+"%"}</span></div>
       <div class="hv">${r.v}</div>
       <div class="hn">${r.note}</div>
       <div class="hu">매매 연결: ${r.use}</div></div>`).join("")}</div>`; }).join("") +
@@ -4281,7 +4284,7 @@ function allocBody(){
     ${a.items.map(i=>`<tr><td class="l"><span class="tk">${esc(i.t)}</span>${i.why? ` <span class="why">${esc(i.why)}</span>`:""}</td><td>${pctTxt(a.tot? i.amt/a.tot*100:0)}</td><td>${w0(i.amt)}</td></tr>`).join("")}`).join("")}
     <tr class="total"><td class="l">합계</td><td>100%</td><td>${w0(G)}</td></tr></table></div>
     <p class="note">계좌 줄의 %는 전체 대비, 종목 줄은 계좌 안 비율. IRP는 월 적립이 없어 빠집니다. 주수는 아래 ① 주문표에 있습니다. <b>직투 스윙 계좌(개별주·단타·레버리지)는 표 밖 별도 계좌</b>이고, 금현물 계좌(KRX 금 1g)는 별도 계좌입니다.</p>
-    <p class="note">※ <b>직투 장기 계좌</b> = 코어 70% (거시 ${esc(amt.mode)} S2 ${amt.w.QQQM}:${amt.w.SPYM}:${amt.w.SCHD} · QQQM·SPYM·SCHD — QLD 제외 · 보유분 매도 0원) + <b>BITO (별도 1% 한도)</b>. ${c? `<b>직투 위성 계좌 (신설 · 스윙 별도)</b> = QLD↔SGOV 전용 · ${esc(c.legend)}` : "<b>직투 위성 계좌 (신설 · 스윙 별도)</b> = QLD↔SGOV 전용 · 변동성·거시 이중 필터"} · <b>현금 계좌 (저수지)</b>는 별도입니다.</p>`;
+    <details class="mexp sm"><summary>설명 보기</summary><p><b>직투 장기 계좌</b> = 코어 70% (거시 ${esc(amt.mode)} S2 ${amt.w.QQQM}:${amt.w.SPYM}:${amt.w.SCHD} · QQQM·SPYM·SCHD — QLD 제외 · 보유분 매도 0원) + <b>BITO (별도 1% 한도)</b>. ${c? `<b>직투 위성 계좌 (신설 · 스윙 별도)</b> = QLD↔SGOV 전용 · ${esc(c.legend)}` : "<b>직투 위성 계좌 (신설 · 스윙 별도)</b> = QLD↔SGOV 전용 · 변동성·거시 이중 필터"} · <b>현금 계좌 (저수지)</b>는 별도입니다.</p></details>`;
   const modeTxt = {공격:"코어 60:25:15 · 위성 QLD 허용", 중립:"코어 35:30:35 · 위성 QLD 허용", 수비:"코어 15:25:60 · 위성 SGOV 대기"}[E.mode.name] || "";
   const ohTile = oh.score>=3? "위성 QLD 20% → SGOV" : oh.score===2? "신규 매수 주의" : "매수 정상";
   const tiles = [
@@ -4474,7 +4477,7 @@ function shareData(){
   const fngR = s => s==null? "" : s<25? "Extreme fear" : s<45? "Fear" : s<=55? "Neutral" : s<=75? "Greed" : "Extreme greed";
   const vixR = v => v==null? "" : v>=30? "Fear" : v>=20? "Elevated" : v>=15? "Normal" : "Calm";
   const rsiR = v => v==null? "" : v<=30? "Oversold" : v>=70? "Overbought" : "Neutral";
-  const q=S.QQQ||{}, sp5=S["^GSPC"]||{}, aa=E.M.sentiment?.aaii, F=E.M.fng;
+  const q=S.QQQ||{}, sp5=S["^GSPC"]||{}, aa=aaiiStale(E.M.sentiment)? null : E.M.sentiment?.aaii, F=E.M.fng;   // 갱신 멈춘 AAII는 공유 카드에서 뺌
   const sent = [
     {t:"VIX", sub:"S&P 500 volatility", v:E.vix, txt:enNum(E.vix,1), r:vixR(E.vix), c:E.vix>=30?"r":E.vix>=20?"y":"g", lo:10, hi:50, ticks:[[20,"20"],[30,"30 fear"]], ends:["10","50"]},
     {t:"Fear & Greed", sub:F?.prev_week!=null? `CNN · 1 wk ago ${enNum(F.prev_week,0)}`:"CNN", v:E.fng, txt:enNum(E.fng,0), r:fngR(E.fng), c:E.fng==null?"n":E.fng<25||E.fng>75?"r":E.fng<45||E.fng>55?"y":"g", lo:0, hi:100, ticks:[[25,"25"],[50,"50"],[75,"75"]], ends:["0 fear","100 greed"]},
