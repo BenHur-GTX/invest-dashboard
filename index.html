@@ -936,12 +936,12 @@ function loadCfg(){ try{ const c=JSON.parse(localStorage.getItem("user_cfg")||"n
 function saveCfg(c){ try{ localStorage.setItem("user_cfg", JSON.stringify(c)); }catch(e){} }
 function skeletonHoldings(){
   return {updated:null, skeleton:true, settings:{monthly_longterm_krw:2000000, monthly_ammo_krw:850000, monthly_pension_krw:450000, monthly_swing_krw:0, buy_day:25, qld_cap_pct:30, tqqq_cap_total_pct:10, irp_risk_max_pct:70, swing_trade_pct:4, swing_ticker_max_pct:30, cash_trigger_krw:1e8, conflict_rule:"macro"},
-    accounts:{longterm:{name:"장투 계좌",principal_krw:0,cash_usd:0,positions:[]}, ammo:{name:"현금 계좌",principal_krw:0,cash_usd:0,tranches_done:[],positions:[]}, pension:{name:"연금저축",principal_krw:0,cash_krw:0,positions:[]}}, trades:[]};
+    accounts:{longterm:{name:"직투 장기 계좌",principal_krw:0,cash_usd:0,positions:[]}, ammo:{name:"현금 계좌",principal_krw:0,cash_usd:0,tranches_done:[],positions:[]}, pension:{name:"연금저축",principal_krw:0,cash_krw:0,positions:[]}}, trades:[]};
 }
 function applyCfg(H){
   const c = loadCfg() || (H.skeleton ? CFG_DEFAULT : null); H.cfgSource = c ? "user" : "holdings";   // 보유 내역 없는 방문자는 기본 200만
   if(c){
-    const m = k => Math.round(c.total*(c.pct[k]||0)/100/1e3)*1e3;
+    const m = k => Math.round(c.total*(c.pct[k]||0)/100/5e3)*5e3;   // 12-26: 0.1% 단위 비율 반올림 오차(330만 → 85.1만·44.9만) 제거, 5천원 단위
     Object.assign(H.settings, {monthly_longterm_krw:c.total-m("ammo")-m("pension")-m("swing"), monthly_ammo_krw:m("ammo"), monthly_pension_krw:m("pension"), monthly_swing_krw:m("swing"), fractional:!!c.fractional, gold_extra:!!c.gold_extra});
   }
   H.settings.monthly_swing_krw = H.settings.monthly_swing_krw||0;
@@ -1276,8 +1276,8 @@ function bigCutWait(m){
 }
 const BIGCUT_PLAN = [
   {id:"irp", n:"IRP", tgt:30, steps:"1일차에 한 번에 위험자산 → 머니마켓", why:"계좌 안 매매는 세금이 없어 비용이 가장 작습니다. 가장 먼저."},
-  {id:"swing", n:"스윙 계좌", tgt:10, steps:"1일차 레버리지·3배 전량 → 3~5일차 개별주·섹터 절반 → 7~10일차 남은 것 정리", why:"단기 계좌라 가장 많이 줄입니다. 손실 종목부터 팔아 양도세(22%, 연 250만 공제)를 줄입니다."},
-  {id:"longterm", n:"장투 계좌", tgt:30, steps:"1일차 QLD·TQQQ 전량 → 5일차 배당 ETF·O 절반 → 10일차 1배 지수로 합계 30%", why:"매도 대금은 SGOV. 수익이 큰 종목은 마지막에, 연 250만 공제 안에서 먼저 실현."},
+  {id:"swing", n:"직투 스윙 계좌", tgt:10, steps:"1일차 레버리지·3배 전량 → 3~5일차 개별주·섹터 절반 → 7~10일차 남은 것 정리", why:"단기 계좌라 가장 많이 줄입니다. 손실 종목부터 팔아 양도세(22%, 연 250만 공제)를 줄입니다."},
+  {id:"longterm", n:"직투 장기 계좌", tgt:30, steps:"1일차 QLD·TQQQ 전량 → 5일차 배당 ETF·O 절반 → 10일차 1배 지수로 합계 30%", why:"매도 대금은 SGOV. 수익이 큰 종목은 마지막에, 연 250만 공제 안에서 먼저 실현."},
   {id:"pension", n:"연금저축 계좌", tgt:null, steps:"매도 없음, 적립도 평소대로", why:"초장기 계좌라 빅컷과 무관하게 그대로 둡니다(Ben 11-14)."},
   {id:"ammo", n:"현금 계좌 (SGOV)", tgt:0, steps:"그대로. 45일 동안 낙폭 사다리 투입 금지", why:"빅컷 직후 첫 반등에 투입하지 않습니다(박종훈: 한 달 반등 후 폭락 사례)."},
   {id:"gold", n:"금현물", tgt:null, steps:"그대로, 매달 1g 계속", why:"금은 위기 때 3~4개월 먼저 반응하는 닻입니다."},
@@ -1309,7 +1309,7 @@ function empLight(m){
 }
 
 function priceOf(t, S){ const s=S[t]; return s?.price ?? null; }
-const ACC_LABEL = {longterm:"장투 계좌", ammo:"현금 계좌", pension:"연금저축 계좌", swing:"스윙 계좌", irp:"IRP 계좌", gold:"금현물 계좌"};   // 11-14 Ben: 계좌명 통일
+const ACC_LABEL = {longterm:"직투 장기 계좌", ammo:"현금 계좌", pension:"연금저축 계좌", swing:"직투 스윙 계좌", irp:"IRP 계좌", gold:"금현물 계좌"};   // 11-14 Ben: 계좌명 통일
 function valueAccounts(H, S, fx){
   const res = {list:[], total:0, cost:0, directTotal:0};
   if(!H) return res;
@@ -2047,13 +2047,13 @@ function csOverheat(){
 function csAmounts(){
   const s = E?.H?.settings || {};
   const base = Math.max(0, Math.round(+(s.monthly_longterm_krw||0)));
-  let cut = 0;
-  try { const sd = sideBuys(E); cut = Math.round((sd.goldExtra? 0 : (sd.gold||0)*1e4) + (sd.bito||0)*1e4 + (sd.swing||0)*1e4); } catch(_){}
+  let cut = 0, sw = 0;
+  try { const sd = sideBuys(E); sw = sd.swing||0; cut = Math.round((sd.goldExtra? 0 : (sd.gold||0)*1e4) + (sd.bito||0)*1e4 + (sd.swing||0)*1e4); } catch(_){}
   const budget = Math.max(0, base - cut);
   const core = Math.round(budget*0.7), sat = Math.max(0, budget - core);
   const mode = coreMode(), w = coreW(mode);
   const q = Math.round(core*w.QQQM/100), sp = Math.round(core*w.SPYM/100), dv = Math.max(0, core - q - sp);
-  return {base, cut, budget, core, sat, q, sp, dv, mode, w};
+  return {base, cut, sw, budget, core, sat, q, sp, dv, mode, w};
 }
 /* 12-22 Ben: 위성 30% 이번 달 목표 — 이중 필터(변동성 ≤ 기준 AND 거시 ≠ 수비) → QLD · 아니면 SGOV 대기 · VIX40+ 3분할 예외 */
 function csSatPlan(E){
@@ -2215,7 +2215,7 @@ function csPlanHTML(){
   const ammo = +(E.H?.settings?.monthly_ammo_krw||0);
   const per = Math.round(amt.sat/3);
   const planNote = c.rg==="panic_qld"? `현재 ${c.stageShort} · 1회당 ${krwExact(per)} (위성 30% ÷ 3) · 종료 조건 VIX ≤ ${c.ex} 복귀${c.defMode? " · 거시 수비 예외 진입":""}` : c.planNote;
-  const basis = amt.cut>0? `직투 장기 월 적립 ${krwExact(amt.base)} − 금현물·BITO ${krwExact(amt.cut)}` : `직투 장기 월 적립 ${krwExact(amt.base)}`;
+  const basis = amt.cut>0? `직투 장기 월 적립 ${krwExact(amt.base)} − 금현물·BITO${amt.sw? "·스윙":""} ${krwExact(amt.cut)}` : `직투 장기 월 적립 ${krwExact(amt.base)}`;
   return `<div class="cs-hd"><h2>3-버킷 매수 분배 <span class="cs-ratio">코어 70 : 위성 30</span></h2><a class="cs-more" href="#trade">변동성 상세 →</a></div>
   <div class="panel cs cs-plan">
     <div class="cs-bar" role="img" aria-label="직투 장기 계좌 코어 70% ${krwExact(amt.core)}, 직투 위성 계좌 30% ${krwExact(amt.sat)}">
@@ -3097,17 +3097,17 @@ function rankGroup(g, rows){   // rows: [[t,s]] → [[t,s,rk]] 우선순위 순
 // 매수 후보 → 계좌 (계좌 역할 기준, 11-14 Ben). 후보는 돈을 더 넣는 게 아니라 그 계좌의 이번 달 몫·현금 안에서 우선순위를 바꿉니다
 function acctFor(t, s){
   const div = ["SCHD","JEPI","JEPQ","DIVO","FDVV","VIG","DGRO"];
-  if(t==="QQQM"||t==="SPYM") return {a:"장투 계좌", how:`이번 달 장투 ${t} 몫을 그대로 사되 적립일 전이면 오늘 먼저 집행해도 됩니다. 연금저축·IRP는 같은 지수의 국내상장(${t==="QQQM"?"TIGER 미국나스닥100":"TIGER 미국S&P500"})으로.`};
-  if(t==="MGK") return {a:"장투 계좌", how:"이번 달 QQQM 몫의 최대 절반을 MGK로 바꿔 삽니다(빅테크 집중). 국내상장 대체 상품은 없습니다."};
-  if(div.includes(t)) return {a:"장투 계좌 (코어 SCHD 몫)", how:`이번 달 코어 70%의 SCHD 몫을 ${t}로. 연금저축 배당 몫은 TIGER 미국배당다우존스.`};
-  if(t==="O"||t==="MO") return {a:"장투 계좌 (배당 칸)", how:"배당 칸의 절반 이하로. 개별 인컴주라 한 종목 쏠림은 피합니다."};
+  if(t==="QQQM"||t==="SPYM") return {a:"직투 장기 계좌", how:`이번 달 장투 ${t} 몫을 그대로 사되 적립일 전이면 오늘 먼저 집행해도 됩니다. 연금저축·IRP는 같은 지수의 국내상장(${t==="QQQM"?"TIGER 미국나스닥100":"TIGER 미국S&P500"})으로.`};
+  if(t==="MGK") return {a:"직투 장기 계좌", how:"이번 달 QQQM 몫의 최대 절반을 MGK로 바꿔 삽니다(빅테크 집중). 국내상장 대체 상품은 없습니다."};
+  if(div.includes(t)) return {a:"직투 장기 계좌 (코어 SCHD 몫)", how:`이번 달 코어 70%의 SCHD 몫을 ${t}로. 연금저축 배당 몫은 TIGER 미국배당다우존스.`};
+  if(t==="O"||t==="MO") return {a:"직투 장기 계좌 (배당 칸)", how:"배당 칸의 절반 이하로. 개별 인컴주라 한 종목 쏠림은 피합니다."};
   if(t==="GLD") return {a:"금현물 계좌", how:"이번 달 KRX 금현물을 1g → 2g으로(GLD는 가격 참고용, 직접 사지 않음)."};
   if(t==="1489.T") return {a:"직투 엔화 예수금", how:"모아 둔 엔화로만 삽니다(원화 환전 매수 안 함). MDD −15/−25%에서 보조지표(RSI ≤ 30, 200일선 −10%, 볼린저 하단) 2개 이상이면 1/3씩, −35%면 남은 전부. 3~5거래일 나눠서."};
-  if(t==="BITO") return {a:"장투 계좌 (BITO 칸)", how:"상한은 비트코인 현물 낙폭에 따라 3%(평소)·6%(−70%)·9%(−80% 이하). 상한의 2배를 넘으면 상한까지 차익. 업비트·해외 거래소 현물은 쓰지 않습니다."};
+  if(t==="BITO") return {a:"직투 장기 계좌 (BITO 칸)", how:"상한은 비트코인 현물 낙폭에 따라 3%(평소)·6%(−70%)·9%(−80% 이하). 상한의 2배를 넘으면 상한까지 차익. 업비트·해외 거래소 현물은 쓰지 않습니다."};
   if(s?.group==="국내") return {a:"연금저축·IRP", how:"이번 달 연금저축·IRP 적립분 안에서 이 종목 칸을 먼저 채웁니다. 돈을 더 넣지 않습니다."};
-  if(s?.group==="레버리지") return {a:"스윙 계좌", how:"스윙 A안: 1회 계좌 25%, 최대 4개. +5% 절반·+10% 나머지 익절, −10% 손절, 10거래일 안에 정리. 거시 수비면 보류."};
-  if(s?.group==="성장주") return {a:"스윙 계좌", how:"1회 계좌 12.5%만, 종목당 2회(5거래일 간격). +5% 절반·+10% 나머지 익절, −10% 손절, 10거래일 안에 정리."};
-  if(s?.group==="빅테크"||s?.group==="섹터") return {a:"스윙 계좌", how:"스윙 현금으로 계좌의 3~5%씩 2~3번(5거래일 간격) 나눠 삽니다. 개별주는 동시에 3종목 이하."};
+  if(s?.group==="레버리지") return {a:"직투 스윙 계좌", how:"스윙 A안: 1회 계좌 25%, 최대 4개. +5% 절반·+10% 나머지 익절, −10% 손절, 10거래일 안에 정리. 거시 수비면 보류."};
+  if(s?.group==="성장주") return {a:"직투 스윙 계좌", how:"1회 계좌 12.5%만, 종목당 2회(5거래일 간격). +5% 절반·+10% 나머지 익절, −10% 손절, 10거래일 안에 정리."};
+  if(s?.group==="빅테크"||s?.group==="섹터") return {a:"직투 스윙 계좌", how:"스윙 현금으로 계좌의 3~5%씩 2~3번(5거래일 간격) 나눠 삽니다. 개별주는 동시에 3종목 이하."};
   return {a:"–", how:""};
 }
 function candList(){ return Object.entries(E.S).map(([t,s])=>[t,s,buySig(t,s)]).filter(x=>x[2] && x[2].lv>0).sort((a,b)=>b[2].lv-a[2].lv || (a[1].rsi??99)-(b[1].rsi??99)); }
@@ -3126,7 +3126,7 @@ function candPicks(){
   const pick = new Map();
   L.filter(x=>x[2].label!=="관찰").forEach(([t,s,b])=>{ const a=acctFor(t,s).a.replace(/ \(.*\)$/,""); const r=rankScore(t,s); const cur=pick.get(a);
     if(!cur || b.lv>cur.b.lv || (b.lv===cur.b.lv && r.sc>cur.r.sc)) pick.set(a,{t,s,b,r,a}); });
-  const ORDER=["장투 계좌","연금저축·IRP","금현물 계좌","스윙 계좌","직투 엔화 예수금"];
+  const ORDER=["직투 장기 계좌","연금저축·IRP","금현물 계좌","직투 스윙 계좌","직투 엔화 예수금"];
   return {all:L, picks:[...pick.values()].sort((x,y)=>ORDER.indexOf(x.a)-ORDER.indexOf(y.a))};
 }
 function candAcctHTML(){
@@ -4335,13 +4335,14 @@ function bindPlan(){
   const cur=()=>{ const {t,P}=read(); return {total:t, pct:P, fractional:$("#c_frac").checked, gold_extra:$("#c_gold").checked}; };
   const upd=(save=true)=>{ const {t,P}=read(); const bad = P.longterm<0 || t<=0;
     $("#p_longterm").value = Math.max(0,P.longterm);
-    keys.forEach(k=>{ $("#o_"+k).textContent = won(t*Math.max(0,P[k])/100); });
+    const r5 = v=>Math.round(v/5e3)*5e3, amtOf = k=> k==="longterm"? t-free.reduce((x,f)=>x+r5(t*Math.max(0,P[f])/100),0) : r5(t*Math.max(0,P[k])/100);
+    keys.forEach(k=>{ $("#o_"+k).textContent = won(amtOf(k)); });
     $("#c_sum").innerHTML = P.longterm<0 ? `<span class="r">현금·연금저축·스윙 합이 ${100-P.longterm}%입니다. 100% 이하로 줄여 주세요</span>` : `합계 100% = ${won(t)}`;
     $("#c_line").innerHTML = bad? "" : `직투 장기 ${P.longterm}% · 현금(저수지) ${P.ammo}% · 연금저축 ${P.pension}%${P.swing? " · 직투 스윙 "+P.swing+"%":""} · 금현물 1g은 ${$("#c_gold").checked? "저축 밖에서 추가":"직투 장기 몫에서"} (<a href="#c_more" id="c_open">바꾸기</a>). 종목·비중은 규칙이 정합니다.`;
     const op=$("#c_open"); if(op) op.onclick=e=>{ e.preventDefault(); $("#c_more").open=true; $("#c_more").scrollIntoView({behavior:"smooth"}); };
-    $("#c_pen").innerHTML = pensionCheckHTML(pensionCheck(t*Math.max(0,P.pension)/100, (+$("#c_irp").value||0)*1e4));
+    $("#c_pen").innerHTML = pensionCheckHTML(pensionCheck(amtOf("pension"), (+$("#c_irp").value||0)*1e4));
     if(bad) return;
-    const s=E.H.settings; const r3 = v=>Math.round(v/1e3)*1e3;
+    const s=E.H.settings; const r3 = v=>Math.round(v/5e3)*5e3;   // 12-26: 비율(0.1%) 반올림 오차 제거 — 330만이면 정확히 200/85/45
     Object.assign(s,{monthly_ammo_krw:r3(t*P.ammo/100), monthly_pension_krw:r3(t*P.pension/100), monthly_swing_krw:r3(t*P.swing/100)});
     Object.assign(s,{monthly_longterm_krw:t-s.monthly_ammo_krw-s.monthly_pension_krw-s.monthly_swing_krw, fractional:$("#c_frac").checked, gold_extra:$("#c_gold").checked});
     if(save) saveCfg(cur());
