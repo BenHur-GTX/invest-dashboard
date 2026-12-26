@@ -181,6 +181,30 @@ def crash_track(rows, vix_rows=None, macro=None):
 
 
 # ---------- 소스 ----------
+def clean_jumps(sym, rows):
+    """12-26: Yahoo 원자료의 하루짜리 튐(1489.T 2024-01-17~18 2,080→70엔)과 분할 미반영 계단을 정리.
+    하루 종가가 직전의 3배 초과·1/3 미만이면: 3거래일 안에 직전 값 ±20%로 돌아오면 튐 → 직전 봉으로 대체,
+    안 돌아오면 분할 → 그 전 기록을 비율만큼 맞춤(종가 기준 지표·고점이 끊기지 않게)."""
+    rows = [list(r) for r in rows]
+    i = 1
+    while i < len(rows):
+        p, c = rows[i - 1][4], rows[i][4]
+        if p and c and (c / p > 3 or c / p < 1 / 3):
+            back = next((j for j in range(i + 1, min(i + 4, len(rows))) if abs(rows[j][4] / p - 1) <= 0.2), None)
+            if back is not None:
+                for k in range(i, back):
+                    rows[k] = [rows[k][0]] + rows[i - 1][1:]
+                print(f"{sym}: 튐 {rows[i][0]} {c} → {p} ({back - i}일)", flush=True)
+                i = back
+                continue
+            f = c / p
+            for k in range(i):
+                rows[k][1:5] = [x * f for x in rows[k][1:5]]
+            print(f"{sym}: 계단 {rows[i][0]} ×{f:.4f} (분할 추정, 이전 기록 보정)", flush=True)
+        i += 1
+    return [tuple(r) for r in rows]
+
+
 def yahoo(sym, rng="10y"):
     """[(date, open, high, low, close, adjclose)]"""
     q = urllib.request.quote(sym)
@@ -214,6 +238,7 @@ def yahoo(sym, rng="10y"):
                 md = datetime.fromtimestamp(mt + off, tz=timezone.utc).strftime("%Y-%m-%d")
                 if md > rows[-1][0]:
                     rows.append((md, mp, m.get("regularMarketDayHigh") or mp, m.get("regularMarketDayLow") or mp, mp, mp))
+            rows = clean_jumps(sym, rows)
             if len(rows) > 300:
                 gaps = [(datetime.strptime(rows[i][0], "%Y-%m-%d") - datetime.strptime(rows[i-1][0], "%Y-%m-%d")).days for i in range(len(rows)-250, len(rows))]
                 if max(gaps) > 10:
