@@ -4439,10 +4439,10 @@ function stackTables(root){
    제외: 보유·매매내역, 계좌별 추천, 금액, 레버리지 경보, 거시 단계(공격/중립/수비), 보조지표 충족 개수 등 매수 지시 문구
    문구는 SHARE_TXT 한 곳에서 바꾼다. 판정 색은 기존 macroLights() 그대로(본 화면과 같은 값)
    ============================================================ */
-const SHARE_HANDLE = "";   // 채널 핸들 (예: "@yourchannel"). 비어 있으면 표시 안 함
+const SHARE_HANDLE = "@macro_gtx";   // 채널 핸들 (예: "@yourchannel"). 비어 있으면 표시 안 함
 const SHARE_DD = [["QQQ","Nasdaq 100"],["^GSPC","S&P 500"],["^KS11","KOSPI"],["^KQ11","KOSDAQ"],["BTC-USD","Bitcoin"],["GLD","Gold"]];
 const SHARE_TXT = {
-  brand:"Market Snapshot", src:"Data: Yahoo · FRED · CNN · AAII", nfa:"Not financial advice",
+  brand:"Market Snapshot", src:"Source: Yahoo, FRED, CNN, AAII", nfa:"Not financial advice",
   rate:{"긴급 인하":"Emergency cut","인상기":"Hiking","침체형 인하":"Recession cut","인하기":"Cutting","고점 동결":"Hold at peak","동결":"On hold"},
   t10:{"안정":"Low","보통":"Normal","주의":"Elevated","경고 (5%↑)":"High (5%+)","위험 (5.5%↑)":"Very high"},
   emp:{"양호":"Healthy","둔화":"Cooling","침체 신호":"Recession signal"},
@@ -4535,7 +4535,7 @@ function shareCard(i, n, title, sub, body, asof){
     <div class="shtop"><span>${esc(SHARE_TXT.brand)} · ${esc(enDate(asof))}</span><span><b>${i}</b> / ${n}</span></div>
     <div class="shh">${title}</div>${sub? `<p class="shsub">${sub}</p>`:""}
     <div class="shbody">${body}</div>
-    <div class="shft"><span>${esc(SHARE_TXT.src)}</span><b>${SHARE_HANDLE? esc(SHARE_HANDLE) : esc(SHARE_TXT.nfa)}</b></div>
+    <div class="shft"><span>${esc(SHARE_TXT.src)}${SHARE_HANDLE? " · "+esc(SHARE_TXT.nfa) : ""}</span><b>${SHARE_HANDLE? esc(SHARE_HANDLE) : esc(SHARE_TXT.nfa)}</b></div>
   </div></article>`;
 }
 function vShare(){
