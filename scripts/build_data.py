@@ -675,6 +675,14 @@ def summarize(sym, name, group, cur, rows):
     k5 = len(c) - min(1260, len(c)); seg = c[k5:]; pk_i = k5 + seg.index(max(seg))
     cyc_min = (min(c[pk_i:]) / c[pk_i] - 1) * 100   # 5년 고점 이후 최저 낙폭 (반등 가속 판정용)
     hi5y = max(c[-1260:])  # 낙폭 기준: 최근 5년 고점 (초대형 폭락 뒤 수년간 '폭락' 고정 방지)
+    # 12-26 Ben: 5년 최대 낙폭(MDD) — 최근 5년 안에서 고점 대비 가장 깊었던 하락과 그 날짜
+    pk5 = None; mdd5y = 0.0; mdd5y_i = None
+    for i in range(k5, len(c)):
+        if pk5 is None or c[i] > pk5:
+            pk5 = c[i]
+        d = (c[i] / pk5 - 1) * 100
+        if d < mdd5y:
+            mdd5y, mdd5y_i = d, i
     rs = rsi_series(c)
     ma = {n: sma(c, n) for n in (5, 20, 50, 60, 120, 200)}
     w = weekly(rows)
@@ -728,7 +736,7 @@ def summarize(sym, name, group, cur, rows):
         "price": r2(last, 4), "prev": r2(prev, 4), "chg": r2((last / prev - 1) * 100),
         "ath": r2(ath, 4), "dd_ath": r2((last / ath - 1) * 100),
         "high52": r2(hi52, 4), "dd52": r2((last / hi52 - 1) * 100),
-        "high5y": r2(hi5y, 4), "dd5y": r2((last / hi5y - 1) * 100), "cyc_min": r2(cyc_min),
+        "high5y": r2(hi5y, 4), "dd5y": r2((last / hi5y - 1) * 100), "cyc_min": r2(cyc_min), "mdd5y": r2(mdd5y), "mdd5y_date": rows[mdd5y_i][0] if mdd5y_i is not None else None,
         "ma": {str(k): r2(v, 4) for k, v in ma.items()},
         "vs200": r2((last / ma[200] - 1) * 100) if ma[200] else None,
         "vs50": r2((last / ma[50] - 1) * 100) if ma[50] else None,
