@@ -1990,7 +1990,7 @@ function volRegimeHTML(){
   const passVol = !c.volHi, passMacro = !c.defMode;
   return `<div class="vr-hd"><h2>변동성 25% · QLD 위성 필터 <span class="muted" style="font-weight:400;font-size:12px">D안 이중 필터 · 3거래일 연속 확인</span></h2>${badge}</div>
   <div class="panel vr">
-    <p class="vr-sub"><b>QLD는 직투 위성 계좌 30%에서만 매매</b> — 이중 필터: <b>QQQ 20일 변동성 ≤ ${num(th,0)}% · ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비</b> → QLD 100%, 하나라도 걸리면 SGOV 100% 대기 · VIX 40+ 돌파 3분할은 예외 진입</p>
+    <p class="vr-sub"><b>QLD는 직투 위성 계좌 30%에서만 매매</b> — 이중 필터: <b>QQQ 20일 변동성 ≤ ${num(th,0)}% · ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비</b> → QLD 100%, 하나라도 걸리면 보유 QLD 전량 매도 → SGOV 100% · VIX 40+ 돌파 3분할은 예외 진입</p>
     <p class="vr-sub" style="margin:-2px 0 6px"><span class="tb">${c.cd}거래일 연속 확인</span> <b>${esc(c.cdShort)}</b> ${esc(c.cdLine)}</p>
     <p class="vr-sub" style="margin:-2px 0 8px">① ${passVol? `<span class="tb ok">통과</span>`:`<span class="tb bad">막힘</span>`} 변동성 ${num(vol,1)}% ${hi? ">" : "≤"} ${num(th,0)}% (${esc(c.cdShort)}) &nbsp; ② ${passMacro? `<span class="tb ok">통과</span>`:`<span class="tb bad">막힘</span>`} 거시 ${esc(c.modeName)} ${passMacro? "≠ 수비" : (c.modeName==="수비"? "= 수비" : "· HY 6%↑")}</p>
     <div class="vr-sum">
@@ -2009,7 +2009,7 @@ function volRegimeHTML(){
     </div>
     <p class="note">※ ${lastD? esc(lastD)+" 종가 기준 · " : ""}QQQ·VIX 일봉 · 기준 ${num(th,0)}% · ${c.cd}거래일 연속 확인(휩소 방지) — 15년 <b>32.0% / MDD −35.8%</b> · 34년 <b>22.6% / MDD −52.6%</b> · 전환 연 ~2.8~3.0회 · 직투 장기 코어 적립·현금 저수지 사다리·조던 룰 변경 없음.</p>
     <details class="mexp sm"><summary>설명 보기</summary>
-      <p><b>QLD는 직투 위성 계좌 30%에서만 매매합니다.</b> 직투 장기 계좌 · 코어 70%는 거시 S2(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)로 새 적립금만 배분하고 보유분은 과열이어도 매도 0원, 현금 계좌(저수지)는 깊은 하락장 전용으로 이 필터와 완전히 분리합니다. 위성 30%는 <b>QQQ 20일 변동성이 ${c.cd}거래일 연속으로 기준(25%) 이하이고 거시가 수비가 아닐 때만</b> QLD 100%, 둘 중 하나라도 걸리면 SGOV 100% 대기. 반대로 거침 상태에서는 25% 이하가 ${c.cd}거래일 연속일 때만 안정으로 돌아옵니다(하루 이틀 튐은 무시). VIX 40+ 돌파 사이클 중이면 거시 수비여도 예외로 VIX 20 아래로 돌아올 때까지 +5·+10·+15거래일에 나눠 위성 SGOV를 QLD로 옮기고, VIX ≤ 20이면 복귀합니다. 과열 신호 3개↑면 위성 보유 QLD의 20%를 SGOV로 차익실현합니다(코어 70%는 매도 0원).</p>
+      <p><b>QLD는 직투 위성 계좌 30%에서만 매매합니다.</b> 직투 장기 계좌 · 코어 70%는 거시 S2(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)로 새 적립금만 배분하고 보유분은 과열이어도 매도 0원, 현금 계좌(저수지)는 깊은 하락장 전용으로 이 필터와 완전히 분리합니다. 위성 30%는 <b>QQQ 20일 변동성이 ${c.cd}거래일 연속으로 기준(25%) 이하이고 거시가 수비가 아닐 때만</b> QLD 100%, 둘 중 하나라도 걸리면 보유 QLD 전량 매도 → SGOV 100%. 반대로 거침 상태에서는 25% 이하가 ${c.cd}거래일 연속일 때만 안정으로 돌아옵니다(하루 이틀 튐은 무시). VIX 40+ 돌파 사이클 중이면 거시 수비여도 예외로 VIX 20 아래로 돌아올 때까지 +5·+10·+15거래일에 나눠 위성 SGOV를 QLD로 옮기고, VIX ≤ 20이면 복귀합니다. 과열 신호 3개↑면 위성 보유 QLD의 20%를 SGOV로 차익실현합니다(코어 70%는 매도 0원).</p>
       <p><b>실측 엣지 케이스 (1990~2026)</b>: VIX 40 돌파 9번 중 7번은 이미 SGOV 대기 중이었습니다. 급락으로 아직 QLD를 보유 중인 경우(2010·2015)는 추가 매수 없이 VIX ≤ 20까지 홀드합니다.</p>
       <p><b>실측 근거 (세전)</b></p>
       <p>· 휩소 방지 <b>3거래일 연속 확인</b>(위성 100% QLD↔SGOV): 15년 <b>32.0% / MDD −35.8%</b> · 34년 <b>22.6% / MDD −52.6%</b> · 전환 연 ~2.8~3.0회 (기존 1일 즉시 전환 15년 27.0% / −47.1% · 34년 15.3% / −61.8% · 연 4.8~5.5회)</p>
@@ -2063,8 +2063,8 @@ function csSatPlan(E){
     return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`VIX40+ 3분할 대기 · ${c.stageShort} · +5/+10/+15거래일 QLD 진입${exTxt}`}]};
   }
   if(c.rg==="calm_qld") return {rg:c.rg, items:[{t:"QLD", amt:amt.sat, why:`QLD 100% · 변동성 ${num(c.vol,1)}% ≤ ${num(c.th,0)}% ${c.cd}거래일 연속 확인 AND 거시 ${esc(E.mode.name)} ≠ 수비`}]};
-  if(c.rg==="def_wait") return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`SGOV 100% 대기 · 거시 수비 (변동성 ${c.cd}거래일 연속 확인 ${c.cdShort} · VIX 40+ 돌파 시 3분할 QLD 예외)`}]};
-  return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`SGOV 100% 대기 · 변동성 ${num(c.vol,1)}% > 기준 ${num(c.th,0)}% (${c.cd}거래일 연속 확인)`}]};
+  if(c.rg==="def_wait") return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`보유 QLD 전량 매도 → SGOV 100% 대기 · 거시 수비 (변동성 ${c.cd}거래일 연속 확인 ${c.cdShort} · VIX 40+ 돌파 시 3분할 QLD 예외)`}]};
+  return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`보유 QLD 전량 매도 → SGOV 100% 대기 · 변동성 ${num(c.vol,1)}% > 기준 ${num(c.th,0)}% (${c.cd}거래일 연속 확인)`}]};
 }
 /* 12-22 Ben: ① 장투 주문표 — 이번 달 3-버킷 분배(코어 S2 QQQM·SPYM·SCHD → 위성 SGOV/QLD → BITO)를 주문 수량으로 */
 function csOrderRows(E){
@@ -2120,17 +2120,17 @@ function csInfo(){
   const vrBadge = rg==="calm_qld"? `<span class="tb ok">QLD 허용</span>` : rg==="panic_qld"? `<span class="tb bad">VIX40 QLD 분할</span>` : rg==="def_wait"? `<span class="tb warn">거시 수비 · SGOV 대기</span>` : `<span class="tb warn">거침 · SGOV 대기</span>`;
   const seg = rg==="calm_qld"? "QLD" : rg==="panic_qld"? "QLD 3분할" : "SGOV 대기";
   const target = rg==="calm_qld"? "QLD 100%" : rg==="panic_qld"? "QLD 3분할" : "SGOV 100%";
-  const targetSub = rg==="calm_qld"? "위성 30% = QLD" : rg==="panic_qld"? `현재 목표 QLD ${num(tgt,0)}%` : rg==="def_wait"? "거시 수비 · 위성 30% = SGOV" : "위성 30% = SGOV";
-  const legend = rg==="calm_qld"? `보유/적립 구간 (변동성 ≤ ${num(th,0)}% · ${cd}거래일 연속 확인 · 거시 ${esc(modeName)})` : rg==="panic_qld"? `3분할 진입 중 · ${stageFull}` : rg==="def_wait"? `거시 수비 · SGOV 대기 (신규 QLD 보류 · 변동성 ${cd}거래일 연속 확인 ${cdShort})` : `SGOV 대기 (신규 QLD 보류) · 변동성 ${num(th,0)}% ${cd}거래일 연속 확인`;
+  const targetSub = rg==="calm_qld"? "위성 30% = QLD" : rg==="panic_qld"? `현재 목표 QLD ${num(tgt,0)}%` : rg==="def_wait"? "거시 수비 · 보유 QLD 전량 매도 → SGOV" : "보유 QLD 전량 매도 → SGOV";
+  const legend = rg==="calm_qld"? `보유/적립 구간 (변동성 ≤ ${num(th,0)}% · ${cd}거래일 연속 확인 · 거시 ${esc(modeName)})` : rg==="panic_qld"? `3분할 진입 중 · ${stageFull}` : rg==="def_wait"? `거시 수비 · SGOV 대기 (보유 QLD 전량 매도 → SGOV · 변동성 ${cd}거래일 연속 확인 ${cdShort})` : `보유 QLD 전량 매도 → SGOV 대기 · 변동성 ${num(th,0)}% ${cd}거래일 연속 확인`;
   const todayMain = rg==="calm_qld"? "안정 · QLD 보유/적립 구간"
     : rg==="panic_qld"? `VIX40 3분할 · ${stageShort}`
     : rg==="def_wait"? "거시 수비 · SGOV 100% 대기"
-    : "거침 · SGOV 대기 (신규 QLD 보류)";
-  const planAct = rg==="calm_qld"? "QLD 100% 매수" : rg==="panic_qld"? "QLD 3분할 진입 중" : "SGOV 100% 대기";
+    : "거침 · 보유 QLD 전량 매도 → SGOV 대기";
+  const planAct = rg==="calm_qld"? "QLD 100% 매수" : rg==="panic_qld"? "QLD 3분할 진입 중" : "보유 QLD 전량 매도 → SGOV 100%";
   const planNote = rg==="calm_qld"? `${fVol} AND 거시 ${esc(modeName)} ≠ 수비 → 위성 30% 전액 QLD`
     : rg==="panic_qld"? `현재 ${stageShort} · 1회당 위성 30% ÷ 3 · 종료 조건 VIX ≤ ${ex} 복귀${defMode? " · 거시 수비 예외 진입":""}`
-    : rg==="def_wait"? `거시 수비 → 변동성과 무관하게 SGOV 100% 대기 · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 QLD 예외 (변동성 ${cd}거래일 연속 확인 ${cdShort})`
-    : `신규 QLD 매수 보류 · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 투입 · ${fVol}`;
+    : rg==="def_wait"? `거시 수비 → 변동성과 무관하게 보유 QLD 전량 매도 → SGOV 100% · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 QLD 예외 (변동성 ${cd}거래일 연속 확인 ${cdShort})`
+    : `보유 QLD 전량 매도 → SGOV, 신규 QLD 매수 보류 · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 투입 · ${fVol}`;
   const v40hd = inC? `<span class="tb bad">진행 중 · ${esc(v40.start_date||"")} 돌파 · +${days}거래일</span>` : `<span class="tb">대기 · VIX 40 돌파 시 시작</span>`;
   const v40foot = inC
     ? `종료 조건 <b>VIX≤${ex} 복귀</b> · 지금 목표 QLD <b>${num(tgt,0)}%</b>${days<5? " · +5거래일 1/3까지 대기" : ""}`
@@ -2193,7 +2193,7 @@ function csCardHTML(){
       <div><div class="k">VIX</div><div class="v ${c.vix!=null && c.vix>=40? "hi" : ""}">${num(c.vix,1)}</div><div class="s">40+ 3분할</div></div>
       <div><div class="k">직투 위성 30% 목표</div><div class="v${c.rg==="panic_qld"? " sm" : ""}">${c.target}</div><div class="s">${c.targetSub}</div></div>
     </div>
-    <p class="cs-base" style="font-size:12px;margin:6px 0 2px;word-break:keep-all">이중 필터: ${c.volHi? `<b class="dn">${c.fVol}</b>` : c.fVol} AND ${c.defMode? `<b class="dn">${c.fMode}</b>` : c.fMode} → <b>${c.rg==="calm_qld"? "QLD 100%" : c.rg==="panic_qld"? "VIX40 예외 3분할 QLD" : "SGOV 100% 대기"}</b></p>
+    <p class="cs-base" style="font-size:12px;margin:6px 0 2px;word-break:keep-all">이중 필터: ${c.volHi? `<b class="dn">${c.fVol}</b>` : c.fVol} AND ${c.defMode? `<b class="dn">${c.fMode}</b>` : c.fMode} → <b>${c.rg==="calm_qld"? "QLD 100%" : c.rg==="panic_qld"? "VIX40 예외 3분할 QLD" : "보유 QLD 전량 매도 → SGOV 100%"}</b></p>
     ${oh.n>=2? `<p class="cs-base" style="font-size:12px;margin:4px 0 2px">${oh.badge} <span class="muted">${esc(oh.note)}</span></p>`:""}
     ${vrChart(spark, c.th, true)}
     <div class="vr40 cs-v40">
@@ -2237,7 +2237,7 @@ function csPlanHTML(){
       <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-amt">${krwExact(ammo)}</span></div>
       <div class="cs-rd">깊은 하락장(QQQ −25/−40/−55% 낙폭 사다리) 코어 시나리오 전용 <span class="muted">· 위성 30% 필터와 분리 · 매달 SGOV 적립</span></div>
     </div>
-    <p class="note">※ 이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 SGOV 100% 대기(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
+    <p class="note">※ 이 카드는 ${amt.cut>0? "직투 장기 월 적립에서 금현물·BITO를 뺀 금액을": "직투 장기 월 적립을"} 코어 70 : 위성 30으로 나눈 3-버킷 원칙입니다. 코어 70%는 거시 ${esc(amt.mode)} 기준 ${w.QQQM}:${w.SPYM}:${w.SCHD} 새 적립금만 배분(매도 0원), 위성 30%는 변동성 ≤${num(c.th,0)}%가 ${c.cd}거래일 연속 확인 AND 거시 ≠ 수비일 때만 QLD 100%·아니면 보유 QLD 전량 매도 → SGOV 100%(VIX 40+ 3분할 예외)·과열 3개↑면 보유 QLD 20% → SGOV. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다.</p>
     <p class="note">※ 계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p>
   </div>`;
 }
@@ -2493,7 +2493,7 @@ function vToday(){
     todo.push(`현금 계좌(저수지) <b>${a.t.n}차</b>${a.pre?" (RSI 30 선도착, 절반 선집행)":""}: ${a.ready? "<b>집행일</b>" : "보조지표 2개 미충족 — 대기"} · 잔액의 ${a.pctUse}% = ${am.bal>0? won(a.amt) : `잔액 0원(이번 달 ${won(E.H.settings.monthly_ammo_krw)} 적립 후 그 ${a.pctUse}%)`} · ${mixText(a.t.mix)} · ${a.split} 분할`);
   } else if(am.settle) todo.push(`<b>현금 계좌 회복 정산</b>: QQQ 전고점 회복. 투입분 ${won(am.settle.invVal)} 중 절반 ${won(am.settle.half)}은 매도해 SGOV로, 절반은 장투 계좌로 이관(대체 출고, 안 되면 매도 후 장투에서 재매수). 차수 초기화.`);
   else if(true) todo.push(`<b>현금 계좌 (저수지 · 별도)</b>: QQQ 고점 대비 ${RULES.tranches[0].dd}% 전이라 대기. 월 ${won(E.H.settings.monthly_ammo_krw)}은 SGOV에 적립 — 깊은 하락장 코어 시나리오 전용(위성 30% 필터와 분리).`);
-  todo.push(`<b>직투 위성 계좌 (신설 · 스윙 별도) · 30%</b>: <b>QLD↔SGOV 전용</b> 이중 필터 — 변동성 ≤25% 3거래일 연속 확인 AND 거시 ≠ 수비면 QLD 100%, 걸리면 SGOV 100% 대기 · VIX 40+ 돌파 3분할 예외 · 과열 3개↑면 보유 QLD 20% → SGOV. <b>직투 장기 계좌 · 코어 70%</b>(QQQM·SPYM·SCHD, + <b>BITO 별도 1% 한도</b>)는 거시 S2(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)로 새 적립금만 배분하고 매도 0원. <b>금현물 계좌</b>(KRX 금 1g) · <b>직투 스윙 계좌</b>(표 밖 별도)는 별도 계좌.`);
+  todo.push(`<b>직투 위성 계좌 (신설 · 스윙 별도) · 30%</b>: <b>QLD↔SGOV 전용</b> 이중 필터 — 변동성 ≤25% 3거래일 연속 확인 AND 거시 ≠ 수비면 QLD 100%, 걸리면 보유 QLD 전량 매도 → SGOV 100% · VIX 40+ 돌파 3분할 예외 · 과열 3개↑면 보유 QLD 20% → SGOV. <b>직투 장기 계좌 · 코어 70%</b>(QQQM·SPYM·SCHD, + <b>BITO 별도 1% 한도</b>)는 거시 S2(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)로 새 적립금만 배분하고 매도 0원. <b>금현물 계좌</b>(KRX 금 1g) · <b>직투 스윙 계좌</b>(표 밖 별도)는 별도 계좌.`);
   todo.unshift(tradeTodayLine(E));   // 11-16 Ben: 트레이딩 요약 한 줄, 상세는 트레이딩 탭
   { const ct=csTodoLine(); if(ct) todo.unshift(ct); }   // 12-22 Ben: 코어 70 : 위성 30 요약 한 줄
   { const x=w40Info(); if(x) todo.push(x.fresh? `<b>40주선 ${x.w.cross==="golden"? "골든 크로스":"데드 크로스"}</b> (경보): ${x.txt}. ${x.w.cross==="golden"? "추세 회복 신호, 규칙대로 적립을 이어갑니다." : "하락 추세 경계, 규칙(낙폭 사다리)은 그대로입니다."}` : x.long? `<b>40주선 하락 지속 경계</b>: ${x.txt}. 과거 11번 중 4번은 이후 10% 넘게 더 빠졌고 7번은 바닥 근처였습니다. 규칙(낙폭 사다리)은 그대로입니다.` : `40주선: ${x.txt}.`); }
@@ -2646,7 +2646,7 @@ function planBody(){
   ${csPlanHTML()}
   <h2>이번 달 적립 (${bw.label})</h2>
   <div class="panel"><p class="lead">현재 구간: <b>${esc(lt.row.label)}</b> · QQQ 고점 대비 ${pct(E.dd)} · 상태 ${E.state}. ${RULES.states[E.state].name}</p>
-  <details class="mexp sm"><summary>설명 보기</summary><p>위의 3-버킷 카드가 이번 달 매수 원칙입니다 — <b>직투 장기 계좌 · 코어 70%</b>(QQQM · SPYM · SCHD, QLD 제외 · 매도 0원, + <b>BITO 별도 1% 한도</b>)는 거시 S2 비중(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)으로 새 적립금만 배분, <b>직투 위성 계좌 (신설 · 스윙 별도) · 30%</b>(QLD↔SGOV 전용)는 이중 필터(변동성 ≤25% · ${c? c.cd : 3}거래일 연속 확인 AND 거시 ≠ 수비 → QLD 100% · 아니면 SGOV 100% 대기 · VIX 40+ 3분할 예외 · 과열 3개↑면 보유 QLD 20% → SGOV), <b>현금 계좌 (저수지)</b>는 별도 적립해 깊은 하락장에서만 씁니다. <b>금현물 계좌</b>(KRX 금 1g)와 <b>직투 스윙 계좌</b>(단기·레버리지, 표 밖 별도)는 별도 계좌입니다. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다. 주말·휴일이면 다음 영업일부터 3영업일 안에 집행합니다.</p></details></div>
+  <details class="mexp sm"><summary>설명 보기</summary><p>위의 3-버킷 카드가 이번 달 매수 원칙입니다 — <b>직투 장기 계좌 · 코어 70%</b>(QQQM · SPYM · SCHD, QLD 제외 · 매도 0원, + <b>BITO 별도 1% 한도</b>)는 거시 S2 비중(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)으로 새 적립금만 배분, <b>직투 위성 계좌 (신설 · 스윙 별도) · 30%</b>(QLD↔SGOV 전용)는 이중 필터(변동성 ≤25% · ${c? c.cd : 3}거래일 연속 확인 AND 거시 ≠ 수비 → QLD 100% · 아니면 보유 QLD 전량 매도 → SGOV 100% · VIX 40+ 3분할 예외 · 과열 3개↑면 보유 QLD 20% → SGOV), <b>현금 계좌 (저수지)</b>는 별도 적립해 깊은 하락장에서만 씁니다. <b>금현물 계좌</b>(KRX 금 1g)와 <b>직투 스윙 계좌</b>(단기·레버리지, 표 밖 별도)는 별도 계좌입니다. 아래 '이번 달 계좌별 매수' 표가 이번 달 실제 집행 내역입니다. 주말·휴일이면 다음 영업일부터 3영업일 안에 집행합니다.</p></details></div>
   ${allocBody()}
   ${fxHTML()}
   ${candAcctHTML()}
@@ -2758,14 +2758,14 @@ function vCrash(){
     <p class="muted" style="margin:8px 0 0">칸 = 차수 · QQQ 고점 대비 · 모아둔 돈 중 투입 비율 · 상태. 집행은 보조지표 2개 충족일에 3~5거래일 분할.</p>
     ${am.action? `<p style="margin:8px 0 0"><b>지금: ${am.action.t.n}차 ${am.action.ready? "집행" : "보조지표 대기"}</b> · ${mixText(am.action.t.mix)}</p>` : ""}
     ${(()=>{ const ci=csInfo(), amt=csAmounts(), w=amt.w, oh=csOverheat(); return `<div class="crs">
-      <div><span class="pill2 ${ci?.rg==="calm_qld"?"on":""}">위성 30% (QLD 전용) 이중 필터</span> QQQ 20일 변동성 ≤${ci? num(ci.th,0):25}%를 3거래일 연속 확인 AND 거시 ≠ 수비 → QLD 100%, 걸리면 SGOV 100% 대기${ci? ` · 지금 ${ci.badge} ${ci.planAct}`:""}</div>
+      <div><span class="pill2 ${ci?.rg==="calm_qld"?"on":""}">위성 30% (QLD 전용) 이중 필터</span> QQQ 20일 변동성 ≤${ci? num(ci.th,0):25}%를 3거래일 연속 확인 AND 거시 ≠ 수비 → QLD 100%, 걸리면 보유 QLD 전량 매도 → SGOV 100%${ci? ` · 지금 ${ci.badge} ${ci.planAct}`:""}</div>
       <div><span class="pill2 ${ci?.rg==="panic_qld"?"on":""}">VIX 40+ 예외</span> 거시 수비여도 +5/+10/+15거래일 3분할 QLD 진입 → VIX ≤ 20 복귀</div>
       <div><span class="pill2 ${oh.n>=3?"on":""}">과열 3개↑</span> 위성 보유 QLD 20% → SGOV 차익실현 · 코어 70%(${esc(amt.mode)} ${w.QQQM}:${w.SPYM}:${w.SCHD})는 매도 0원</div>
       <div><span class="pill2 ${am.settle?"on":""}">회복 정산</span> 전고점 회복 → 현금으로 산 종목(${won(am.invVal||0)}) 절반 SGOV, 절반 장투로</div>
       <div><span class="pill2">집행 순서</span> ① 현금(SGOV) → ② IRP 안전자산 → ③ 기존 1배 일부 전환(4단계만)</div></div>`;})()}
     <details class="mexp"><summary><b>세부 규칙 보기</b></summary><ul class="mx">
       <li><b>차수별 종목</b> ${am.list.map(t=>`${t.n}차 ${mixText(t.mix)}`).join(" · ")}. ${RULES.tranches.length}차는 남은 잔액 전부, 나머지는 그 시점 잔액 대비 비율로 계산합니다.</li>
-      <li><b>위성 30% (QLD 전용) 이중 필터</b> QQQ 20일 변동성이 25% 이하로 3거래일 연속 확인되고(25% 위로 3거래일 연속이면 거침 전환) 거시가 수비가 아니면 위성 30% 전액 QLD, 하나라도 걸리면 SGOV 100% 대기. VIX 40+ 돌파 사이클 중이면 거시 수비여도 예외로 +5/+10/+15거래일 3분할 QLD 진입(VIX ≤ 20 복귀). 과열 3개↑면 보유 QLD 20% → SGOV 차익실현. (구) 반등 가속(장투 SGOV → QLD) 규칙은 폐지합니다. 현금 계좌는 ${RULES.tranches.map(t=>t.dd).join("/")}% 규칙만 따릅니다.</li>
+      <li><b>위성 30% (QLD 전용) 이중 필터</b> QQQ 20일 변동성이 25% 이하로 3거래일 연속 확인되고(25% 위로 3거래일 연속이면 거침 전환) 거시가 수비가 아니면 위성 30% 전액 QLD, 하나라도 걸리면 보유 QLD 전량 매도 → SGOV 100%. VIX 40+ 돌파 사이클 중이면 거시 수비여도 예외로 +5/+10/+15거래일 3분할 QLD 진입(VIX ≤ 20 복귀). 과열 3개↑면 보유 QLD 20% → SGOV 차익실현. (구) 반등 가속(장투 SGOV → QLD) 규칙은 폐지합니다. 현금 계좌는 ${RULES.tranches.map(t=>t.dd).join("/")}% 규칙만 따릅니다.</li>
       <li><b>회복 정산</b> 매도분은 해외주식 양도세 대상(연 250만 공제 후 22%, 직투 계좌 합산). 큰 차익은 배우자 증여(10년 6억 공제, 3개월 내 신고) 후 매도, 단 증여 후 1년 안에 팔면 이월과세. 이관은 미래에셋 해외주식 대체 출고로 가능하면 세금이 없습니다. 정산 후 1차부터 다시 시작합니다.</li>
       <li><b>위험 제한</b> 코어 70%(QQQM·SPYM·SCHD)는 거시 S2(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60)로 새 적립금만 배분하고 매도 0원. 위성 30% QLD는 변동성·거시 이중 필터와 과열 3개↑ 20% 차익실현으로만 관리합니다. TQQQ 총자산 10% 상한, HY 6% 규칙은 그대로입니다. 전고점 회복 시 현금 계좌 차수를 초기화합니다.</li>
     </ul></details>
@@ -4380,7 +4380,7 @@ function vRules(){
     </div>
     <div class="cs-row sat">
       <div class="cs-rh"><b>직투 위성 계좌 (신설 · 스윙 별도) · 30%</b><span class="cs-tag">QLD↔SGOV 전용</span></div>
-      <div class="cs-rd"><b>이중 필터: 변동성 25% 이하 3거래일 연속 확인 AND 거시 ≠ 수비</b> — 둘 다 맞으면 QLD 100%, 하나라도 걸리면 SGOV 100% 대기 · <b>휩소 방지: 25% 위/아래 3거래일 연속일 때만 전환, 하루 이틀 튐은 무시(15년 32.0% / −35.8% · 34년 22.6% / −52.6% · 전환 연 ~2.8~3.0회)</b> · VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할 QLD 진입 · VIX ≤ 20 복귀 · <b>과열 3개↑면 보유 QLD 20% → SGOV 차익실현</b>. 이미 QLD를 보유 중인데 급락으로 VIX 40+가 되면 추가 매수 없이 홀드(1990~2026: 돌파 9번 중 7번은 이미 SGOV 대기, 2010·2015가 보유 중 돌파).</div>
+      <div class="cs-rd"><b>이중 필터: 변동성 25% 이하 3거래일 연속 확인 AND 거시 ≠ 수비</b> — 둘 다 맞으면 QLD 100%, 하나라도 걸리면 보유 QLD 전량 매도 → SGOV 100% · <b>휩소 방지: 25% 위/아래 3거래일 연속일 때만 전환, 하루 이틀 튐은 무시(15년 32.0% / −35.8% · 34년 22.6% / −52.6% · 전환 연 ~2.8~3.0회)</b> · VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할 QLD 진입 · VIX ≤ 20 복귀 · <b>과열 3개↑면 보유 QLD 20% → SGOV 차익실현</b>. 이미 QLD를 보유 중인데 급락으로 VIX 40+가 되면 추가 매수 없이 홀드(1990~2026: 돌파 9번 중 7번은 이미 SGOV 대기, 2010·2015가 보유 중 돌파).</div>
     </div>
     <div class="cs-row cash">
       <div class="cs-rh"><b>현금 계좌 (저수지 · 별도)</b><span class="cs-tag">월 ${won(E.H.settings.monthly_ammo_krw)}</span></div>
@@ -4404,7 +4404,7 @@ function vRules(){
     <li><b>보조지표 검증 (2026-11-08)</b>: QQQ·SPY·SOXX·코스피 전 기간. 볼린저 하단 이탈은 이후 21일 수익률이 평소의 약 2배(QQQ 하락 국면 +2.0% vs +0.4%, SOXX +3.2% vs +1.3%)라 스윙 분할매수 날짜 신호로 추가. 슬로우 스토캐스틱은 평소와 차이가 없어 제외. '바닥 확인 후 매수'(스토캐스틱 골든크로스·볼린저 재진입 대기)는 회차 도달일 즉시 매수보다 평균 0.7~2.9% 비싸게 사서 채택 안 함 — 회차 가격에 닿으면 바로 삽니다.</li>
     <li><b>(구) 반등 가속 — 폐지(2026-12-22)</b>: QQQ 5년 고점 −20% 이상 하락 후 회복 상태(200일선 +3% 2일)면 장투 SGOV → QLD로 옮기던 규칙은 위성 30%(QLD 전용) 변동성·거시 이중 필터로 통합했습니다. 당시 백테스트(2000년 이후 하락장 6회, 3년 추적): SGOV 풀 기하 평균 +66%, 최악 +6%, 최대 낙폭 −41%.</li>
     <li><b>계좌 5통 역할</b>: <b>① 직투 장기 계좌</b> = 코어 70%(직투 장기 월 ${won(E.H.settings.monthly_longterm_krw)}에서 금현물·BITO를 뺀 몫의 70%) QQQM · SPYM · SCHD, 거시 S2 새 적립금 비중(공격 60:25:15 · 중립 35:30:35 · 수비 15:25:60), 매도 0원 · QLD 제외 + <b>BITO(별도 1% 한도)</b> · <b>② 직투 위성 계좌 (신설 · 스윙 별도) · 30%</b> = QLD↔SGOV 전용, 변동성 ≤25% 3거래일 연속 확인 AND 거시 ≠ 수비 이중 필터 · 과열 3개↑ 20% → SGOV · <b>③ 직투 스윙 계좌</b>(표 밖 별도, 700만) = 1배·2배 지수·섹터 ETF·빅테크 과대낙폭, 3배는 극단 구간 관심만 · <b>④ 현금 계좌 (저수지 · 별도)</b>(월 ${won(E.H.settings.monthly_ammo_krw)}, SGOV, 별도 적립) = 위성 필터와 분리, 깊은 하락장(QQQ −25/−40/−55%)에서만 모은 돈의 35/35/30% 투입, 전고점 회복 시 산 종목 절반 현금화·절반 직투 장기 이관 · <b>⑤ 금현물 계좌 (KRX 금 1g)</b> = 안전자산, 매달 1g 별도 적립 · IRP = 위험자산 비중 조절(S&P500 40·나스닥100 30·미국배당다우존스 30) + KODEX 200 음봉 매매 · 연금저축(월 ${won(E.H.settings.monthly_pension_krw)}) = 국내상장 배당·나스닥100 초장기 적립, 매도 없음. 미국배당다우존스 60 + 나스닥100 40 (QQQ -10% 이하면 50:50).</li>
-    <li><b>직투 위성 계좌 · 30% QLD↔SGOV 필터</b>: QQQ 20일 변동성 ≤25%가 <b>3거래일 연속 확인 AND 거시 ≠ 수비</b> → QLD 100%, 하나라도 걸리면 SGOV 100% 대기. 대칭 확인: 25% 위로 3거래일 연속이면 거침(SGOV) 전환, 세는 도중 되돌아오면 숫자를 0으로 리셋하고 이전 확정 상태 유지. 휩소 방지 실측(세전): 15년 32.0% / MDD −35.8% · 34년 22.6% / MDD −52.6% · 전환 연 ~2.8~3.0회. VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할로 QLD 진입(거시 수비여도 예외), VIX ≤ 20 복귀. 이미 QLD 보유 중 급락으로 VIX 40+가 되면 추가 매수 없이 홀드. 과열 신호 3개↑면 위성 보유 QLD 20% → SGOV 차익실현, 2개면 신규 매수 주의. (구) QLD 3층 규칙(1층 QQQ 200일선 위 −2% 적립 · 2층 낙폭 −10/−15/−20/−30% 현금 10/20/30/나머지 · 3층 30% 상한)은 폐지.</li>
+    <li><b>직투 위성 계좌 · 30% QLD↔SGOV 필터</b>: QQQ 20일 변동성 ≤25%가 <b>3거래일 연속 확인 AND 거시 ≠ 수비</b> → QLD 100%, 하나라도 걸리면 보유 QLD 전량 매도 → SGOV 100%. 대칭 확인: 25% 위로 3거래일 연속이면 거침(SGOV) 전환, 세는 도중 되돌아오면 숫자를 0으로 리셋하고 이전 확정 상태 유지. 휩소 방지 실측(세전): 15년 32.0% / MDD −35.8% · 34년 22.6% / MDD −52.6% · 전환 연 ~2.8~3.0회. VIX 40+ 돌파 시 위성 SGOV를 +5/+10/+15거래일 3분할로 QLD 진입(거시 수비여도 예외), VIX ≤ 20 복귀. 이미 QLD 보유 중 급락으로 VIX 40+가 되면 추가 매수 없이 홀드. 과열 신호 3개↑면 위성 보유 QLD 20% → SGOV 차익실현, 2개면 신규 매수 주의. (구) QLD 3층 규칙(1층 QQQ 200일선 위 −2% 적립 · 2층 낙폭 −10/−15/−20/−30% 현금 10/20/30/나머지 · 3층 30% 상한)은 폐지.</li>
     <li><b>시장 상태</b>는 QQQ 일봉 종가로 자동 판정. 200일선 −3% 2일 연속 = 추세 이탈, +3% 2일 연속 = 회복.</li>
     <li><b>거시 신호등</b> 빨강 2개가 3주 연속(빨강 1개 이하 4주면 해제) 또는 HY ≥ 6% → 거시 수비: 코어 70%는 새 적립금 비중 15:25:60, 위성 30%는 SGOV 100% 대기(VIX 40+ 돌파 3분할만 예외), 신규 레버리지 중단. 10년물은 6개월 +1%p, 실업수당은 52주 저점 +20%가 빨강(11-18 변화폭 기준).</li>
     <li><b>대피 경보</b> QQQ 월말 종가 10개월선 아래 + 실업률 12개월 평균 위 → 보유 QLD·TQQQ(위성 30% 포함)를 3개월에 나눠 SGOV로(1/3 → 남은 것 절반 → 전량, 경보 꺼지면 중단). 신규 적립은 규칙대로, 신규 레버리지만 멈춤. 1배 보유분·다른 계좌 매도 없음.</li>
