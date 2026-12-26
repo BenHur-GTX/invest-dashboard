@@ -2053,14 +2053,24 @@ function csAmounts(){
   return {base, cut, budget, core, sat, q, sp, dv, mode, w};
 }
 /* 12-22 Ben: 위성 30% 이번 달 목표 — 이중 필터(변동성 ≤ 기준 AND 거시 ≠ 수비) → QLD · 아니면 SGOV 대기 · VIX40+ 3분할 예외 */
+/* 12-26: 위성 보유분 — 별도 위성 계좌(sat/satellite)가 있으면 그것, 없으면 직투 장기 계좌의 QLD·SGOV (원화) */
+function satHeld(E){
+  const L = E?.acc?.list || [], a = L.find(x=>x.id==="sat"||x.id==="satellite") || L.find(x=>x.id==="longterm");
+  const pos = a?.pos || [], v = t => pos.filter(p=>p.t===t).reduce((s,p)=>s+(+p.v||0),0);
+  return {qld: v("QLD"), sgov: v("SGOV"), acct: a?.id || null};
+}
 function csSatPlan(E){
   const c = csInfo(), amt = csAmounts();
   if(!c || !(amt.sat>0)) return {rg:"", items:[]};
   if(c.rg==="panic_qld"){
     const qp = Math.max(0, Math.min(100, Math.round(+c.tgt||0)));
     const exTxt = c.defMode? " · 거시 수비 예외 진입" : "";
-    if(qp>0){ const qw = Math.round(amt.sat*qp/100), out = [{t:"QLD", amt:qw, why:`VIX40 3분할 · 목표 QLD ${qp}% · ${c.stageShort}${exTxt}`}]; if(amt.sat-qw>0) out.push({t:"SGOV", amt:amt.sat-qw, why:`SGOV 대기 · ${100-qp}%`}); return {rg:c.rg, items:out}; }
-    return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`VIX40+ 3분할 대기 · ${c.stageShort} · +5/+10/+15거래일 QLD 진입${exTxt}`}]};
+    // 12-26 Ben: 3분할은 이번 달 적립금만이 아니라 위성 시드 전체(보유 QLD + 보유 위성 SGOV + 이번 달 적립)의 1/3씩
+    const h = satHeld(E), pool = h.qld + h.sgov + amt.sat, want = Math.round(pool*qp/100);
+    const buy = Math.max(0, want - h.qld), fromNew = Math.min(amt.sat, buy), conv = Math.min(h.sgov, Math.max(0, buy - fromNew));
+    const convObj = conv>0? {amt:conv, pool, want, held:h, why:`보유 위성 SGOV ${krwExact(conv)} 매도 → QLD · 위성 전체 ${krwExact(pool)}의 ${qp}% = QLD ${krwExact(want)}`} : null;
+    if(qp>0){ const out = []; if(fromNew>0) out.push({t:"QLD", amt:fromNew, why:`VIX40 3분할 · 위성 전체의 ${qp}% · ${c.stageShort}${exTxt}`}); if(amt.sat-fromNew>0) out.push({t:"SGOV", amt:amt.sat-fromNew, why: want<=h.qld? `QLD 이미 목표(${qp}%) 이상 · 나머지 SGOV` : `SGOV 대기 · ${100-qp}%`}); return {rg:c.rg, items:out, conv:convObj}; }
+    return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`VIX40+ 3분할 대기 · ${c.stageShort} · +5/+10/+15거래일에 위성 전체(보유 SGOV 포함)의 1/3씩 QLD${exTxt}`}], conv:null};
   }
   if(c.rg==="calm_qld") return {rg:c.rg, items:[{t:"QLD", amt:amt.sat, why:`QLD 100% · 변동성 ${num(c.vol,1)}% ≤ ${num(c.th,0)}% ${c.cd}거래일 연속 확인 AND 거시 ${esc(E.mode.name)} ≠ 수비`}]};
   if(c.rg==="def_wait") return {rg:c.rg, items:[{t:"SGOV", amt:amt.sat, why:`보유 QLD 전량 매도 → SGOV 100% 대기 · 거시 수비 (변동성 ${c.cd}거래일 연속 확인 ${c.cdShort} · VIX 40+ 돌파 시 3분할 QLD 예외)`}]};
@@ -2128,7 +2138,7 @@ function csInfo(){
     : "거침 · 보유 QLD 전량 매도 → SGOV 대기";
   const planAct = rg==="calm_qld"? "QLD 100% 매수" : rg==="panic_qld"? "QLD 3분할 진입 중" : "보유 QLD 전량 매도 → SGOV 100%";
   const planNote = rg==="calm_qld"? `${fVol} AND 거시 ${esc(modeName)} ≠ 수비 → 위성 30% 전액 QLD`
-    : rg==="panic_qld"? `현재 ${stageShort} · 1회당 위성 30% ÷ 3 · 종료 조건 VIX ≤ ${ex} 복귀${defMode? " · 거시 수비 예외 진입":""}`
+    : rg==="panic_qld"? `현재 ${stageShort} · 1회당 위성 전체(보유 QLD·SGOV + 적립) ÷ 3 · 종료 조건 VIX ≤ ${ex} 복귀${defMode? " · 거시 수비 예외 진입":""}`
     : rg==="def_wait"? `거시 수비 → 변동성과 무관하게 보유 QLD 전량 매도 → SGOV 100% · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 QLD 예외 (변동성 ${cd}거래일 연속 확인 ${cdShort})`
     : `보유 QLD 전량 매도 → SGOV, 신규 QLD 매수 보류 · VIX 40+ 돌파 시 +5/+10/+15거래일 3분할 투입 · ${fVol}`;
   const v40hd = inC? `<span class="tb bad">진행 중 · ${esc(v40.start_date||"")} 돌파 · +${days}거래일</span>` : `<span class="tb">대기 · VIX 40 돌파 시 시작</span>`;
@@ -4266,6 +4276,7 @@ function allocBody(){
     if(side.bito>0){ const bw = Math.round(side.bito*1e4); accts.push({n:"직투 장기 · BITO (별도 1% 한도)", sub:"직투 장기 계좌 안 별도 한도", tot: bw, items:[{t:"BITO", amt: bw, why: side.share<1? "비트코인 · 1%까지 채우는 중" : "비트코인 · 월 1%"}]}); }
     const sp = csSatPlan(E);
     if(sp.items.length) accts.push({n:"직투 위성 계좌 (신설 · 스윙 별도) · 30%", sub:`QLD↔SGOV 전용 · 변동성 ${c.cd}거래일 연속 확인·거시 이중 필터`, tot: amt.sat, items: sp.items});
+    if(sp.conv) accts.push({n:"직투 위성 · 보유 SGOV → QLD (VIX40 3분할)", sub:"새 돈이 아니라 보유 위성 SGOV를 팔아서", tot: sp.conv.amt, items:[{t:"SGOV → QLD", amt: sp.conv.amt, why: sp.conv.why}]});
   } else {
     accts.push({n:"직투 장기 계좌", sub:"미국 ETF · 달러", tot:ltRows.reduce((a,r)=>a+r.man*1e4,0), items:ltRows.map(r=>({t:r.t, amt:r.man*1e4, why:ltWhy(r)}))});
   }
