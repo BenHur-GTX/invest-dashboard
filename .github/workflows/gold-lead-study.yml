@@ -1,0 +1,26 @@
+name: gold-lead-study
+# 12-29 Ben: 금이 나스닥보다 먼저 바닥 찍는지 검증 → data/gold_lead_study.json (참고용, 매매 판정 미반영)
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/gold-lead-study]
+    paths: [scripts/gold_lead_study.py, .github/workflows/gold-lead-study.yml]
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -u scripts/gold_lead_study.py
+      - run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add data/gold_lead_study.json
+          git diff --cached --quiet || git commit -m "study: gold lead"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}
