@@ -3875,7 +3875,7 @@ function tipsHTML(m){
 function goldLeadVerdict(t){
   if(!t || !t.n) return "검증할 약세장이 없습니다.";
   const sig = t.p_value!=null && t.p_value<0.1;
-  return `금이 먼저 바닥 ${t.gold_first}/${t.n}번. 금 장기 상승 추세만으로도 ${num(t.expected_first,1)}번은 나오는 구성이라 ${sig? "우연보다 많지만 표본이 작습니다" : "우연과 구분되지 않습니다"}. 금 저점에 나스닥을 샀다면 바닥까지 중앙값 ${pct(t.median_further_drop_after_gold_low,0,false)} 더 빠졌습니다.`;
+  return `금이 먼저 바닥 ${t.gold_first}/${t.n}번. 금 장기 상승 추세만으로도 ${num(t.expected_first,1)}번은 나오는 구성이라 ${sig? "우연보다 많지만 표본이 작습니다" : "우연과 구분되지 않습니다"}. 금 저점에 나스닥을 샀다면 바닥까지 중앙값 ${num(Math.abs(t.median_further_drop_after_gold_low??0),0)}% 더 빠졌습니다.`;
 }
 function goldLeadChart(el, d){
   const X=d.indices?.ndx; if(!X || !(d.weekly||[]).length){ el.innerHTML=`<p class="muted">검증 데이터 대기</p>`; return; }
