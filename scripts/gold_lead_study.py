@@ -87,8 +87,10 @@ def main():
             return round((a[j] / a[i] - 1) * 100, 1)
 
         legs = turning_points(days, c)
-        legs = [lg for lg in legs if lg[0] >= i0 or (lg[1] is not None and lg[1] >= i0) or (len(lg) > 2 and lg[2] >= i0)]
-        cycles = merge_cycles(legs, c)
+        cycles = merge_cycles(legs, c)     # 합치기는 금 시작일 전 다리까지 포함해서 (2000-03 고점이 잘리지 않게)
+        keep = lambda lg: (lg[1] if lg[1] is not None else lg[2]) >= i0 + 21   # 지수 저점이 금 데이터 시작 1개월 뒤 이후인 구간만
+        legs = [lg for lg in legs if keep(lg)]
+        cycles = [lg for lg in cycles if keep(lg)]
 
         # 기준선: 무작위 창에서 금 최저일이 앞 k/L 안에 들 확률
         def base_rate(L, k):
@@ -137,7 +139,13 @@ def main():
             first = [e for e in done if e["lead_td"] > 5]
             real = [e for e in first if not e["trivial"]]
             leads = [e["lead_td"] for e in done]
-            return {"n": n, "gold_first": len(first), "gold_first_real": len(real),
+            # 우연 기준: 구간마다 '금 최저가 앞쪽에 올' 확률(base_rate)로 독립 시행 → 관측 이상 나올 확률
+            ps = [e["base_rate"] / 100 for e in done]
+            dist = [1.0]
+            for q in ps:
+                dist = [a * (1 - q) + (dist[k - 1] * q if k else 0) for k, a in enumerate(dist + [0])]
+            pval = round(sum(dist[len(first):]), 2) if n else None
+            return {"n": n, "gold_first": len(first), "expected_first": round(sum(ps), 1), "p_value": pval, "gold_first_real": len(real),
                     "same": sum(-5 <= e["lead_td"] <= 5 for e in done), "gold_after": sum(e["lead_td"] < -5 for e in done),
                     "median_lead_td": round(st.median(leads)) if leads else None,
                     "median_base_rate": round(st.median([e["base_rate"] for e in done])) if done else None,
