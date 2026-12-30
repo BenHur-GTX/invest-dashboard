@@ -852,6 +852,65 @@ body.share-clean nav{display:none}
 .shg .ends span.el{transform:none}.shg .ends span.er{transform:translateX(-100%)}
 .shml .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shml>div{min-width:0}
+/* 12-30 버핏 스크린 탭 — 서브 전환은 글자+밑줄, 탭 강조는 청록 */
+.bsub{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:8px 0 10px}
+.bsub::-webkit-scrollbar{display:none}
+.bsub button{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;padding:9px 13px 8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--ink2);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.bsub button:first-child{padding-left:2px}
+.bsub button:hover{color:#0e6f69}
+.bsub button:focus-visible{outline:2px solid #22a59a;outline-offset:-2px}
+.bsub button[aria-pressed="true"]{color:#0e6f69;font-weight:700;border-bottom-color:#22a59a}
+.bsub .bn{display:inline-block;margin-left:5px;font-size:12px;font-weight:600;color:#8a877f;font-variant-numeric:tabular-nums}
+.bsub button[aria-pressed="true"] .bn{color:#128777}
+.bdiff{font-size:13px;line-height:1.55;margin:2px 0 8px;color:var(--ink2);word-break:keep-all}
+.bdiff b{color:var(--ink)}
+.bdsec{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin-left:8px}
+.bdsec b{font-weight:600;font-size:12px;color:var(--ink2);margin-right:2px}
+.bdchip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 5px;line-height:18px;white-space:nowrap}
+.bdchip.add{background:#e6f2eb;color:#14532d}
+.bdchip.rem{background:#fdecea;color:#8a1c12}
+.bdnone{display:inline-block;margin-left:8px;font-size:12.5px;color:var(--ink2)}
+.bh4{font-size:14px;margin:18px 0 6px}
+.bh4 .muted{font-size:12px;font-weight:400}
+.btbl{font-size:13px}
+.btbl th,.btbl td{padding:7px 6px}
+.btbl td.l{white-space:normal}
+.btbl td.l:first-child{min-width:190px;max-width:270px}
+.btbl .bind{display:block;font-size:11px;line-height:1.35;color:var(--ink2);font-weight:400;margin-top:1px}
+.btbl .bsrc{display:block;font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap}
+.btbl .bsrc.warn{color:var(--warn);font-weight:700}
+.bgrow{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bgrow i{font-style:normal;color:#b9b6ae;margin:0 2px}
+.bflags{margin-bottom:2px}
+.bflag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;line-height:16px;margin:1px 3px 1px 0;white-space:nowrap;background:#f0eee8;color:var(--ink2)}
+.bflag.cyc{background:var(--accent-soft);color:#9a3d06}
+.bflag.mid{background:#f7f2e6;color:#7a5a12}
+.bflag.lev{background:#fdecea;color:var(--bad)}
+.bflag.dist{background:#ece7f7;color:#4f3c9a}
+.bflag.roe{background:#eef0f4;color:#42506b}
+.bflag.fcf{background:var(--brand-soft);color:var(--brand)}
+.bnote{display:block;font-size:12px;line-height:1.45;color:var(--ink2);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.bnote.data{font-size:11px;margin-top:2px}
+.breason{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
+.bmore{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin:8px 0 4px;padding:9px 10px;font-size:13px;font-weight:600;color:#0e6f69;border:1px solid #b9dcd6;border-radius:8px;background:#f2fbf9}
+.bmore:hover{background:#e4f5f1}
+.bmore:focus-visible{outline:2px solid #22a59a;outline-offset:2px}
+.bcyc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.bcycrow{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:baseline}
+.bcycrow:last-child{border-bottom:0}
+.bcyctag{display:flex;align-items:baseline;gap:6px;font-size:13px}
+.bcyctag b{font-weight:600}
+.bcyctag .n{font-size:11.5px;font-weight:700;color:#0e6f69;background:#e4f5f1;border-radius:4px;padding:0 5px}
+.bcyclist{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12.5px}
+.bct{white-space:nowrap}
+.bct b{font-weight:600}
+.bct i{font-style:normal;color:var(--ink2)}
+@media(max-width:640px){
+  .bcycrow{grid-template-columns:1fr}
+  .btbl th,.btbl td{padding:8px 5px}
+  .btbl td.l:first-child{min-width:0;max-width:none}
+  .bsub button{padding:9px 11px 8px}
+}
 </style>
 </head>
 <body>
@@ -2338,7 +2397,7 @@ function bindTrade(){
 /* ============================================================
    렌더
    ============================================================ */
-const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["moat","주도주"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"],["share","공유용"]];
+const VIEWS = [["plan","이번 달 매수"],["today","오늘"],["trade","트레이딩"],["moat","주도주"],["buffett","버핏 스크린"],["market","시세"],["macro","거시 점검"],["people","인간지표"],["crash","폭락 대응"],["scenario","시나리오"],["heat","과열·현금화"],["accounts","계좌·수익률"],["rules","규칙"],["share","공유용"]];
 const NAV_GROUP = new Set(["market","macro"]);   // 11-21 Ben: 시세·거시 점검은 글자색만 청록으로 구분
 // 탭 바 HTML. 그룹 탭은 이웃끼리 한 span으로 묶어 색만 다르게 준다(모양은 나머지 탭과 같다)
 function navHTML(view){
@@ -3339,6 +3398,151 @@ function vMoat(){
     <p><b>세일 구간</b> — 52주 고점 대비 낙폭 −20%↓, RSI 40↓, 200일선 −10%↓ 중 2개 이상이면 관찰, 3개 또는 −30%↓에 RSI·200일선이 같이 눌리면 세일 찬스입니다. 기업 체력(점수)과 진입 자리(타이밍)는 따로 봅니다.</p>
     <p>재무는 야후 파이낸스 분기 집계(최대 1일 지연)이고, TSMC처럼 재무제표 통화가 다른 회사는 그 통화로 표시합니다. 점수는 참고용이며 매수 신호·적립 규칙에 넣지 않습니다.</p>
   </details>`;
+}
+
+/* ============================================================
+   12-30 버핏·콤스 3조건 S&P 500 스크린 (주 1회 갱신, data/buffett_screen.json)
+   후보 발굴용 참고 화면 — 매수 판정·적립 규칙(이번 달 매수·오늘 탭)에 넣지 않는다.
+   ============================================================ */
+const BSTATE = {sub:"strict", allStrict:false, allExpanded:false};
+const BF_FLAG_C = {"고레버리지":"lev", "이익기저왜곡":"dist"};
+function bfPct(v){ return v==null || isNaN(v) ? "–" : pct(v*100, 0); }
+function bfMcap(v){ if(v==null) return "–"; return v>=1000 ? "$"+num(v/1000,2)+"T" : "$"+num(v,0)+"B"; }
+function bfFlags(r, withMid){
+  const out=[];
+  if(withMid && r.cyclical_class==="MID" && r.cyclical_tag) out.push(`<span class="bflag mid" title="경기민감 MID — HIGH보다는 약하지만 경기 연동">MID · ${esc(r.cyclical_tag)}</span>`);
+  (r.flags||"").split("|").filter(Boolean).forEach(x=>{
+    if(x==="사이클") out.push(`<span class="bflag cyc">HIGH${r.cyclical_tag? " · "+esc(r.cyclical_tag):""}</span>`);
+    else if(x.indexOf("ROE미상")===0) out.push(`<span class="bflag roe" title="자기자본 음수로 ROE 미상 — 탈락 대신 플래그">ROE 미상</span>`);
+    else if(x.indexOf("FCF면제")===0) out.push(`<span class="bflag fcf" title="은행·보험·증권·자산운용 — FCF 검사 면제">FCF 면제</span>`);
+    else out.push(`<span class="bflag ${BF_FLAG_C[x]||""}">${esc(x)}</span>`);
+  });
+  return out.join("");
+}
+function bfCoreTable(list, kind, shown, meta){
+  const src2d = meta?.src2_asof_date || "";
+  const rows = list.slice(0, shown).map((r,i)=>{
+    const pe=r.forward_pe, s2=r.forward_pe_src2;
+    const bound = s2!=null && (kind==="strict"? s2>15 : s2>20);
+    const peCell = `<b>${pe!=null? num(pe,1)+"x":"–"}</b>` + (s2!=null? `<span class="bsrc${bound?" warn":""}" title="2차 소스 stockanalysis.com(S&P Global)${src2d? " · "+esc(src2d):""} 기준 선행 P/E — 기준(차기 회계연도 vs NTM)이 달라 경계 종목은 값이 갈립니다">2차 ${num(s2,1)}x${bound? " · 경계":""}</span>`:"");
+    const roe = r.roe!=null? num(r.roe*100,0)+"%" : ((r.flags||"").includes("ROE미상")? `<span class="muted" title="자기자본 음수">음의자본</span>` : "–");
+    const de = r.debt_to_equity_pct!=null? num(r.debt_to_equity_pct/100,2)+"x" : "–";
+    const fcf = r.fcf_margin!=null? num(r.fcf_margin*100,0)+"%" : ((r.flags||"").includes("FCF면제")? `<span class="muted">면제</span>` : "–");
+    const fl = bfFlags(r, true);
+    const memo = `${fl? `<div class="bflags">${fl}</div>`:""}${r.note? `<span class="bnote">${esc(r.note)}</span>`:""}${r.data_note? `<span class="bnote data">※ ${esc(r.data_note)}</span>`:""}${(fl||r.note||r.data_note)? "":'<span class="muted">–</span>'}`;
+    return `<tr>
+      <td class="l"><span class="rk${i===0?" r1":i<3?" r2":""}">${i+1}</span><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.name)}</span><span class="bind">${esc(r.gics_sub_industry)} · ${esc(r.gics_sector)}</span></td>
+      <td>${peCell}</td>
+      <td>${r.trailing_pe!=null? num(r.trailing_pe,1)+"x":"–"}</td>
+      <td>${roe}</td>
+      <td>${de}</td>
+      <td title="TTM FCF${r.fcf_ttm_bn!=null? " $"+num(r.fcf_ttm_bn,1)+"B":""}">${fcf}</td>
+      <td><span class="bgrow">${bfPct(r.implied_eps_growth)}<i>/</i>${bfPct(r.eps_cagr_3y)}<i>/</i>${bfPct(r.rev_cagr_3y)}</span></td>
+      <td>${bfMcap(r.market_cap_bn)}</td>
+      <td class="l">${memo}</td></tr>`;
+  }).join("");
+  return `<div class="tbl"><table class="btbl">
+    <tr><th class="l">종목</th><th>선행 P/E</th><th>후행</th><th>ROE</th><th>D/E</th><th>FCF%</th><th>성장 내재/EPS/매출</th><th>시총</th><th class="l">메모·플래그</th></tr>
+    ${rows||'<tr><td colspan="9" class="muted">해당 종목이 없습니다.</td></tr>'}</table></div>`;
+}
+function bfCycGroups(names, order){
+  const g={};
+  (names||[]).forEach(r=>{ const t=r.tag||"기타"; (g[t]=g[t]||[]).push(r); });
+  const tags = Object.keys(g).sort((a,b)=>((order?.[b]||0)-(order?.[a]||0)) || g[b].length-g[a].length || a.localeCompare(b,"ko"));
+  return tags.map(t=>{
+    const items = g[t].slice().sort((a,b)=>((b.score||0)-(a.score||0)) || ((a.forward_pe||99)-(b.forward_pe||99)));
+    return `<div class="bcycrow"><div class="bcyctag"><b>${esc(t)}</b><span class="n">${g[t].length}</span></div><div class="bcyclist">${items.map(r=>{
+      const tip = `${r.name||r.symbol} · 선행 ${r.forward_pe!=null? num(r.forward_pe,1)+"x":"–"}${r.trailing_pe!=null? " · 후행 "+num(r.trailing_pe,1)+"x":""}${r.score!=null? " · 점수 "+num(r.score,0):""}${r.note? " · "+r.note:""}`;
+      return `<span class="bct" title="${esc(tip)}"><b>${esc(r.symbol)}</b> <i>${r.forward_pe!=null? num(r.forward_pe,1)+"x":"–"}</i></span>`;
+    }).join("")}</div></div>`;
+  }).join("");
+}
+function bfDiffHTML(d){
+  if(!d || !d.prev_date) return `<p class="bdiff"><b>신규 진입·이탈</b> <span class="muted">첫 실행 — 기준 스냅샷 (다음 회차부터 직전 대비 변동 표시)</span></p>`;
+  const chips = (arr, c) => (arr||[]).map(s=>`<span class="bdchip ${c}">${c==="add"?"+":"−"}${esc(s)}</span>`).join("");
+  const seg = (name, add, rem) => (!(add||[]).length && !(rem||[]).length) ? `<span class="bdnone">${name} 변동 없음</span>`
+    : `<span class="bdsec"><b>${name}</b>${chips(add,"add")}${chips(rem,"rem")}</span>`;
+  return `<p class="bdiff"><b>신규 진입·이탈</b> <span class="muted">${esc(d.prev_date)} 대비</span> ${seg("Strict", d.added_strict, d.removed_strict)} ${seg("Expanded", d.added_expanded, d.removed_expanded)}</p>`;
+}
+function bindBuffett(){
+  document.querySelectorAll(".bsub [data-bsub]").forEach(b=>b.onclick=()=>{
+    BSTATE.sub=b.dataset.bsub; const y=scrollY; render(); scrollTo({top:y});
+  });
+  document.querySelectorAll("[data-bmore]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.bmore==="strict") BSTATE.allStrict=!BSTATE.allStrict;
+    if(b.dataset.bmore==="expanded") BSTATE.allExpanded=!BSTATE.allExpanded;
+    const y=scrollY; render(); scrollTo({top:y});
+  });
+}
+function vBuffett(){
+  if(!DATA.buffett && DATA.buffettError) return `<h2>버핏 스크린 <span class="muted">S&P 500 · 버핏·콤스 3조건</span></h2><div class="alert bad">데이터를 불러오지 못했습니다: ${esc(DATA.buffettError)}</div>`;
+  const B = DATA.buffett;
+  if(!B) return `<h2>버핏 스크린 <span class="muted">S&P 500 · 버핏·콤스 3조건</span></h2><p class="muted">데이터를 불러오는 중…</p>`;
+  const M = B.meta||{}, F = M.funnel||{}, mc = M.market_context||{}, cy = B.cyclical_traps||{}, V = M.verification||{};
+  const strict = B.strict_core_ranked||[], expanded = B.expanded_core_ranked||[];
+  const nS = strict.length, nE = expanded.length, pass = (F.pass_strict_le_15x||0)+(F.pass_expanded_15_to_20x||0);
+  const asof = M.price_asof_date || (M.price_asof||"").slice(0,10) || "–";
+  const cycStrict = cy.strict_high_count||0, cycExp = cy.expanded_high_count||0;
+  const pctOf = (a,b) => b? Math.round(a/b*100) : 0;
+  const head = `<h2>버핏 스크린 <span class="muted">S&amp;P 500 · 버핏·콤스 3조건</span></h2>
+    <p class="btline"><span class="muted">기준 ${esc(asof)} 미국 종가 · 주 1회(월 07:00 KST) 갱신 · 1차 Yahoo Finance · 2차 stockanalysis.com(S&amp;P Global) 교차검증${M.src2_asof_date? "("+esc(M.src2_asof_date)+")":""} · 후보 발굴용 참고</span></p>`;
+  const kpis = `<div class="kpis">
+    <div><div class="k">기준일 (미국 종가)</div><div class="v">${esc(asof)}</div><div class="s">${esc(M.asof_date_kst||"")} 수집</div></div>
+    <div><div class="k">퍼널 (S&amp;P 500 → 통과)</div><div class="v">${F.total||0} → ${pass}</div><div class="s">REIT −${F.reit_excluded||0} · P/E 밖 −${F.out_of_range_pe_gt_20_or_negative||0} · 내구성 −${F.fail_durability||0} · 성장 −${F.fail_growth||0}</div></div>
+    <div><div class="k">깨끗한 core 후보</div><div class="v">${nS+nE}</div><div class="s">Strict ${nS} · Expanded ${nE} — 사이클·레버리지·왜곡 제외</div></div>
+    <div><div class="k">S&amp;P 500 선행 P/E 중앙값</div><div class="v">${mc.median_forward_pe!=null? num(mc.median_forward_pe,1)+"x":"–"}</div><div class="s">S&amp;P ${mc.sp500_close!=null? num(mc.sp500_close,0):"–"} · 1년 ${mc.sp500_1y_change_pct!=null? pct(mc.sp500_1y_change_pct,1):"–"} · VIX ${mc.vix!=null? num(mc.vix,1):"–"}${mc.us10y_pct!=null? " · 10년 "+num(mc.us10y_pct,2)+"%":""}</div></div>
+  </div>`;
+  const subs = [["strict",`Strict ≤15x`,nS],["expanded",`Expanded 15~20x`,nE],["cyclical",`경기민감 주의`,cycStrict+cycExp],["excluded",`탈락·관심주`,null]];
+  const subbar = `<div class="bsub" role="group" aria-label="버핏 스크린 보기">${subs.map(([k,l,n])=>`<button type="button" data-bsub="${k}" aria-pressed="${BSTATE.sub===k}">${l}${n!=null? `<span class="bn">${n}</span>`:""}</button>`).join("")}</div>`;
+  let body = "";
+  if(BSTATE.sub==="strict" || BSTATE.sub==="expanded"){
+    const isS = BSTATE.sub==="strict";
+    const list = isS? strict : expanded, all = isS? BSTATE.allStrict : BSTATE.allExpanded;
+    const base = isS? 20 : 15, shown = all? list.length : Math.min(base, list.length);
+    const more = list.length>shown? `<button type="button" class="bmore" data-bmore="${isS?"strict":"expanded"}">나머지 ${list.length-shown}개 더 보기</button>` : ((all && list.length>base)? `<button type="button" class="bmore" data-bmore="${isS?"strict":"expanded"}">접기</button>`:"");
+    body = `<h3 class="sumh">${isS? "Strict ≤15x core" : "Expanded 15~20x core"} <span class="muted">${isS? "선행 P/E ≤ 15x" : "15x < 선행 P/E ≤ 20x"} · 경기민감 HIGH·고레버리지·이익기저왜곡 제외 · 점수 순 ${list.length}개</span></h3>
+      <p class="note">성장 = 내재(차기 컨센서스) / 3년 EPS CAGR / 3년 매출 CAGR · 2차 = stockanalysis.com(S&amp;P Global) 선행 P/E(${isS? "15x":"20x"} 넘으면 '경계'). 표는 옆으로 밀고, 줄을 누르면 기준 설명은 맨 아래.</p>
+      ${bfCoreTable(list, isS?"strict":"expanded", shown, M)}${more}`;
+  } else if(BSTATE.sub==="cyclical"){
+    body = `<h3 class="sumh">경기민감 주의 <span class="muted">정점 이익 착시 — 사이클 HIGH</span></h3>
+      <p class="note">Strict ≤15x 통과 ${F.pass_strict_le_15x||0}개 중 <b>${cycStrict}개(${pctOf(cycStrict,F.pass_strict_le_15x||0)}%)</b>, Expanded 15~20x 통과 ${F.pass_expanded_15_to_20x||0}개 중 <b>${cycExp}개(${pctOf(cycExp,F.pass_expanded_15_to_20x||0)}%)</b>가 경기민감 HIGH입니다. 저P/E가 아니라 <b>정점 이익을 정점 컨센서스로 나눈 값</b>일 수 있습니다 — 메모리·반도체·에너지·은행·보험·브로커. 티커에 마우스를 올리면 회사·점수·메모.</p>
+      <h4 class="bh4">Strict ≤15x 경기민감 <span class="muted">${cycStrict}개 · 태그 ${Object.keys(cy.strict_by_tag||{}).length}개</span></h4>
+      ${cycStrict? `<div class="bcyc">${bfCycGroups(cy.strict_names, cy.strict_by_tag)}</div>` : `<p class="muted">해당 종목이 없습니다.</p>`}
+      <details class="mexp sm"><summary><b>Expanded 15~20x 경기민감 ${cycExp}개 보기</b></summary>${cycExp? `<div class="bcyc" style="margin-top:8px">${bfCycGroups(cy.expanded_names, null)}</div>` : `<p class="muted">해당 종목이 없습니다.</p>`}</details>`;
+  } else {
+    const ne = B.notable_exclusions_biggest_25||[], fb = B.failed_big_names||[], fp = B.flagged_big_passes||[];
+    body = `<h3 class="sumh">왜 빠졌나 <span class="muted">시총 상위주 탈락·플래그 사유</span></h3>
+      <p class="note">P/E는 통과했어도 경기민감 HIGH·고레버리지·이익기저왜곡이면 core에서 뺍니다. 반대로 P/E 20x를 넘거나 내구성·성장 조건을 못 채우면 아예 후보에서 빠집니다.</p>
+      <h4 class="bh4">P/E 20x 초과 — 시총 상위 <span class="muted">${ne.length}개</span></h4>
+      <div class="tbl"><table class="btbl"><tr><th class="l">종목</th><th>시총</th><th>선행 P/E</th><th class="l">탈락 사유</th></tr>
+      ${ne.map(r=>`<tr><td class="l"><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.name)}</span></td><td>${bfMcap(r.market_cap_bn)}</td><td>${r.forward_pe!=null? num(r.forward_pe,1)+"x":"–"}</td><td class="l">${esc(r.reason||"")}</td></tr>`).join("")}</table></div>
+      <h4 class="bh4">내구성·성장 탈락 대형주 <span class="muted">${fb.length}개</span></h4>
+      <div class="tbl"><table class="btbl"><tr><th class="l">종목</th><th>시총</th><th>선행 P/E</th><th>후행</th><th class="l">사유·메모</th></tr>
+      ${fb.map(r=>`<tr><td class="l"><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.name)}</span></td><td>${bfMcap(r.market_cap_bn)}</td><td>${r.forward_pe!=null? num(r.forward_pe,1)+"x":"–"}</td><td>${r.trailing_pe!=null? num(r.trailing_pe,1)+"x":"–"}</td><td class="l"><b class="breason">${esc(r.reason||"")}</b>${r.note? `<span class="bnote">${esc(r.note)}</span>`:""}</td></tr>`).join("")}</table></div>
+      <h4 class="bh4">통과했지만 core에서 빠진 대형주 <span class="muted">사이클·고레버리지·이익기저왜곡 ${fp.length}개</span></h4>
+      <div class="tbl"><table class="btbl"><tr><th class="l">종목</th><th>시총</th><th>선행 P/E</th><th>후행</th><th>점수</th><th class="l">플래그·사유</th></tr>
+      ${fp.map(r=>`<tr><td class="l"><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.name)}</span><span class="bind">${esc(r.gics_sector)}</span></td><td>${bfMcap(r.market_cap_bn)}</td><td>${r.forward_pe!=null? num(r.forward_pe,1)+"x":"–"}</td><td>${r.trailing_pe!=null? num(r.trailing_pe,1)+"x":"–"}</td><td>${r.buffett_score!=null? num(r.buffett_score,0):"–"}</td><td class="l"><div class="bflags">${bfFlags(r,true)}</div>${r.reason? `<span class="breason">${esc(r.reason)}</span>`:""}${r.note? `<span class="bnote">${esc(r.note)}</span>`:""}</td></tr>`).join("")}</table></div>`;
+  }
+  const sc = B.sector_counts||[];
+  const sectorTbl = `<div class="tbl" style="margin-top:8px"><table class="btbl"><tr><th class="l">섹터</th><th>종목</th><th>≤15x 통과</th><th>core</th><th>15~20x 통과</th><th>core</th></tr>
+    ${sc.map(s=>`<tr><td class="l">${esc(s.sector)}</td><td>${s.total}</td><td>${s.strict_pass}</td><td><b>${s.strict_core}</b></td><td>${s.expanded_pass}</td><td><b>${s.expanded_core}</b></td></tr>`).join("")}
+    <tr class="total"><td class="l">합계</td><td>${F.total||0}</td><td>${F.pass_strict_le_15x||0}</td><td>${F.strict_core_non_cyclical_co||0}</td><td>${F.pass_expanded_15_to_20x||0}</td><td>${F.expanded_core_non_cyclical_co||0}</td></tr></table></div>`;
+  const ver = V.n_cross_checked? `stockanalysis.com(S&amp;P Global) ${V.n_cross_checked}종목 교차검증${M.src2_asof_date? " ("+esc(M.src2_asof_date)+")":""}: 후행 P/E 중앙값 차이 ${V.trailing_pe_median_diff_pct!=null? num(V.trailing_pe_median_diff_pct,1)+"%":"–"}, Yahoo 선행 P/E가 S&amp;P보다 중앙값 ${V.forward_pe_yf_over_src2_median!=null? num(V.forward_pe_yf_over_src2_median,2)+"배(약 "+Math.round((1-V.forward_pe_yf_over_src2_median)*100)+"% 낮음)":"–"}.` : "";
+  const notes = (M.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");
+  const foot = `<details class="mexp"><summary><b>버핏·콤스 3조건 · 데이터 소스 · 한계 보기</b></summary>
+    <ul class="mx">
+      <li><b>① 밸류에이션</b> 0 &lt; 선행 P/E ≤ 15x(Strict) / 15~20x(Expanded). 적자·P/E 결측과 REIT(27개, P/FFO 필요)는 제외.</li>
+      <li><b>② 이익 내구성</b> TTM EPS &gt; 0 · TTM FCF &gt; 0(은행·보험·증권·자산운용은 FCF 면제) · ROE &gt; 0. 자기자본 음수로 ROE가 없으면 탈락 대신 ROE 미상 플래그.</li>
+      <li><b>③ 성장</b> 내재 EPS 성장(차기 컨센서스 ÷ TTM − 1) ≥ 7% 또는 3년 희석 EPS CAGR ≥ 7%. 3년 매출 CAGR은 참고 지표.</li>
+      <li><b>점수 0~100</b> 밸류 25 + 수익성·현금 30 + 재무 15 + 성장 30 − 사이클 페널티(HIGH −20 · MID −8) − 이익기저왜곡 −12 − 순부채/EBITDA 3.5x↑ −10. 순위는 점수 순, 동점은 선행 P/E 오름차순.</li>
+      <li><b>플래그</b> 경기민감 HIGH/MID · 고레버리지(비금융 D/E &gt; 2.0x, 결측 시 순부채/EBITDA &gt; 2.5x) · 이익기저왜곡(후행 P/E ≥ 2.5×선행 P/E 또는 내재 성장 &gt; 300%) · ROE 미상 · FCF 면제.</li>
+      <li><b>core</b> PASS(Strict/Expanded) 중 사이클 HIGH·고레버리지·이익기저왜곡이 아닌 '깨끗한 후보'.</li>
+      <li><b>데이터</b> 유니버스 Wikipedia S&amp;P 500(503 티커) · 1차 Yahoo Finance(yfinance), TTM FCF는 분기 현금흐름 최근 4분기 합(info.freeCashflow는 부정확해 사용 안 함).${ver? " "+ver : ""}</li>
+      ${notes}
+    </ul>
+    <details class="mexp sm"><summary>퍼널·섹터별 통과 현황 보기</summary>${sectorTbl}</details>
+  </details>`;
+  return head + kpis + bfDiffHTML(B.diff) + subbar + body + foot;
 }
 
 function vMarket(){
@@ -4641,7 +4845,7 @@ function render(){
   renderedView = view;
   if(view!==h && location.hash) history.replaceState(null,"",location.pathname+location.search+"#"+view);   // 없어진 탭 주소(#settings 등) 정리
   $("#nav").innerHTML = navHTML(view);
-  const fn = {today:vToday, plan:vPlan, trade:vTrade, moat:vMoat, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules, share:vShare}[view];
+  const fn = {today:vToday, plan:vPlan, trade:vTrade, moat:vMoat, buffett:vBuffett, crash:vCrash, scenario:vScenario, heat:vHeat, people:vPeople, accounts:vAccounts, market:vMarket, macro:vMacro, backtest:vBacktest, rules:vRules, share:vShare}[view];
   document.body.classList.toggle("share-mode", view==="share");
   if(view!=="share") document.body.classList.remove("share-clean");
   try{ $("#app").innerHTML = fn() + footer(); }catch(err){ $("#app").innerHTML = `<div class="alert bad">화면 계산 오류: ${esc(err.message)}</div>`; console.error(err); }
@@ -4653,6 +4857,13 @@ function render(){
   if(view==="trade"){ bindTrade(); bindOversold(); }
   if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); const k=$("#kru"); if(k) krUsRateChart(k,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
   document.querySelectorAll("[data-chart]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openChart(b.dataset.chart); });   // 시세 표는 줄 전체를 눌러도 열림
+  if(view==="buffett"){ bindBuffett();   // 12-30 버핏 스크린: 처음 열 때만 data/buffett_screen.json 지연 로드(약 130KB)
+    if(!DATA.buffett && !DATA.buffettLoading){
+      DATA.buffettLoading = true;
+      getJSON("data/buffett_screen.json").then(d=>{ DATA.buffett=d; DATA.buffettLoading=false; DATA.buffettError=null; if(renderedView==="buffett") render(); })
+        .catch(e=>{ DATA.buffettLoading=false; DATA.buffettError=e.message; if(renderedView==="buffett") render(); });
+    }
+  }
   if(view==="rules"){
     $("#pkfile").onchange=async e=>{ const f=e.target.files[0]; if(f){ $("#pk").value=(await f.text()).trim(); } };
     $("#pksave").onclick=()=>{ try{ localStorage.setItem("holdings_key", $("#pk").value.trim()); location.reload(); }catch(e){} };
