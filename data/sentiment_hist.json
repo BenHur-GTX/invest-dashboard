@@ -57,11 +57,9 @@
 "news_greed": 16
 },
 "2026-W53": {
-"yt_score": 74.1,
-"yt_comments": 421,
-"news_fear_ratio": 69.2,
-"news_fear": 45,
-"news_greed": 20
+"news_fear_ratio": 74.2,
+"news_fear": 49,
+"news_greed": 17
 }
 },
 "cache": {
