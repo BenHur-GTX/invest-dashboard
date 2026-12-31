@@ -42,5 +42,10 @@ jobs:
           git config user.email "data-bot@users.noreply.github.com"
           git add data/market.json data/charts.json data/backtest.json data/sentiment_hist.json
           git diff --cached --quiet || git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase origin main
-          git push
+          # 12-26: 예약 실행과 외부 호출이 같은 분에 겹치면 rebase 충돌로 실패하던 문제 → 이번 실행 값(더 최신)을 우선해 재시도
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          exit 1
