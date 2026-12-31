@@ -4036,6 +4036,7 @@ function vMacro(){
   <h2 id="m_oil">유가 (WTI) <span class="muted">보조 지표</span></h2>${oilHTML(m)}${reboundCheckHTML(m)}${crashSimHTML(E.M)}
   <h2 id="m_tips10">실질 금리 (10년 TIPS) <span class="muted">보조 지표</span></h2>${tipsHTML(m)}
   <h2 id="m_cbgold">중앙은행 금 매입 <span class="muted">(주요 27개국)</span></h2>${cbGoldHTML(m)}
+  <h2 id="m_goldlead">금은 나스닥보다 먼저 바닥을 찍나 <span class="muted">검증 · 참고용</span></h2><div class="panel"><div id="gld"><p class="muted">불러오는 중…</p></div></div>
   <h2>기준금리 vs 10년물</h2><div class="panel"><div class="muted">월평균 · FRED (FEDFUNDS·GS10)</div><div id="rfc"><p class="muted">불러오는 중…</p></div></div>
   <h2 id="m_krus">한·미 기준금리 차이</h2><div class="panel"><div class="muted">월별 · 한국은행 ECOS 722Y001(한국) · 미국 FRED FEDFUNDS(미국) · 원/달러 환율 FRED EXKOUS</div><div id="kru"><p class="muted">불러오는 중…</p></div>
   <details class="mexp sm"><summary>설명 보기</summary><p>실선 두 개가 한국은행 기준금리와 미국 연준 기준금리이고, 점선이 그 차이(한국 − 미국, %p)입니다. 옅은 면은 0선과 차이 사이를 칠해 어느 나라가 더 높은지 한눈에 보이게 한 것입니다. 음수(미국이 더 높음)면 자금이 미국으로 갈 유인이 커져 원화 약세·외국인 이탈 압력으로, 양수(한국이 더 높음)면 그 반대로 읽습니다.</p><p>한국은 ECOS 722Y001 항목 0101000 월별 값(아직 공표 전인 이번 달은 일별 최신값으로 채움), 미국은 FRED FEDFUNDS(연방기금 실효금리 월평균)입니다. 위 카드의 한·미 차이는 연준 기준금리 상단(DFEDTARU)을 빼므로 이 그래프의 마지막 달과 0.1%p 안팎 다를 수 있습니다. 참고용으로, 거시 신호등·수비/매수 규칙에는 넣지 않습니다.</p><p>원/달러 환율(FRED EXKOUS 월평균, 오른쪽 축·단위 원)을 같은 기간 겹쳐 기본으로 보여 주고, 범례 옆 <b>원/달러 환율</b>을 눌러 끄고 켤 수 있습니다. 5·10·20년·전체를 바꾸면 오른쪽 축 범위도 그 기간에 맞게 다시 잡습니다. 이번 달 월평균이 아직 공표 전이면 FRED 일별 DEXKOUS(1주 지연)와 야후 원/달러 최신 종가 중 더 최근 값으로 그 달을 채웁니다.</p></details></div>
@@ -4407,6 +4408,51 @@ function tipsHTML(m){
 
 // 11-22 Ben: 중앙은행 금 매입(주요 27개국, thegoldbarometer/IMF 공시). 월별 순증감 + 3년 누적 + 연도별 증감.
 // 월별 순증감은 국가별 교집합(pairwise)으로 계산 — 최신월 보고 국가가 줄면 단순 합계 차이는 수천 톤 왜곡된다
+// 12-29 Ben: '금이 증시보다 먼저 바닥을 찍고 먼저 오른다'(Threads 글) 검증. 참고용, 매매 판정 미반영 (data/gold_lead_study.json, scripts/gold_lead_study.py)
+function goldLeadVerdict(t){
+  if(!t || !t.n) return "검증할 약세장이 없습니다.";
+  const sig = t.p_value!=null && t.p_value<0.1;
+  return `금이 먼저 바닥 ${t.gold_first}/${t.n}번. 금 장기 상승 추세만으로도 ${num(t.expected_first,1)}번은 나오는 구성이라 ${sig? "우연보다 많지만 표본이 작습니다" : "우연과 구분되지 않습니다"}. 금 저점에 나스닥을 샀다면 바닥까지 중앙값 ${num(Math.abs(t.median_further_drop_after_gold_low??0),0)}% 더 빠졌습니다.`;
+}
+function goldLeadChart(el, d){
+  const X=d.indices?.ndx; if(!X || !(d.weekly||[]).length){ el.innerHTML=`<p class="muted">검증 데이터 대기</p>`; return; }
+  const W_=d.weekly, cy=X.cycles||[], t=X.tally_cycles, tl=X.tally_legs, nw=X.now, S=d.indices.spx?.tally_cycles, GC="#b8860b", NC="#2a78d6";
+  const vd = e => e.verdict==="금 먼저"? "dn" : e.verdict==="금 나중"? "up" : "";
+  const rows = cy.map(e=>`<tr><td class="l">${esc(e.peak.slice(0,7))} → ${esc(e.trough.slice(0,7))}${e.ongoing?" (진행 중)":""}${e.partial_gold?"*":""}</td><td>${pct(e.idx_dd,0,false)}</td><td>${esc(e.gold_low)}<br><span class="muted">금 ${pct(e.gold_dd,0,false)}</span></td><td>${esc(e.trough)}</td><td class="${vd(e)}">${e.lead_td>0?"+":""}${e.lead_td}일<br><span class="muted">${esc(e.verdict)}</span></td><td>${e.base_rate}%</td><td>${e.gold_low_to_idx_trough==null?"–":pct(e.gold_low_to_idx_trough,0,false)}</td><td>${cpct(e.idx_12m_from_trough,0)} / ${cpct(e.gold_12m_from_trough,0)}</td></tr>`).join("");
+  const maxLead = Math.max(...cy.filter(e=>!e.ongoing).map(e=>e.lead_td)), minLead = Math.min(...cy.filter(e=>!e.ongoing).map(e=>e.lead_td));
+  el.innerHTML=`<p style="margin:0 0 6px;font-weight:700">${esc(goldLeadVerdict(t))}</p>
+  <div class="lfc"><div class="lg"><span><i style="border-color:${NC}"></i>나스닥 종합 (왼쪽, 로그)</span><span><i style="border-color:${GC}"></i>금 선물 (오른쪽, 로그)</span><span class="muted">붉은 면 = 나스닥 약세장 · ● 금 저점 · ◆ 나스닥 저점</span></div><div class="lfw glw"></div></div>
+  <div class="tbl" style="overflow-x:auto"><table class="cy-tbl"><tr><th class="l">나스닥 약세장</th><th>하락</th><th>금 저점</th><th>나스닥 저점</th><th>시차(거래일)</th><th>우연 확률</th><th>금 저점 뒤 나스닥 추가 하락</th><th>나스닥 저점 후 12개월 나스닥 / 금</th></tr>${rows}</table></div>
+  <div class="lfk"><div><span class="muted">지금 나스닥 (${esc(nw.date)})</span><b>${pct(nw.idx_dd_ath,1,false)}</b><span class="muted">고점 ${esc(nw.idx_ath)} 대비${nw.idx_dd_ath>-20? " · 약세장(−20%) 아님" : ""}</span></div><div><span class="muted">지금 금</span><b>${pct(nw.gold_dd_ath,1,false)}</b><span class="muted">고점 ${esc(nw.gold_ath)} 대비 · 52주 저점(${esc(nw.gold_52w_low)})보다 ${pct(nw.gold_vs_52w_low,1)}</span></div></div>
+  <details class="mexp sm"><summary>설명 보기</summary>
+  <p>나스닥 종합 종가로 20% 하락·20% 반등마다 고점·저점을 잡고, 다음 고점이 이전 고점을 못 넘은 구간은 한 약세장으로 묶었습니다(2000~02년). 금 저점은 '나스닥 고점일 ~ 나스닥 저점 6개월 뒤' 사이 금 선물(GC=F) 최저 종가일입니다. 시차가 +면 금이 먼저입니다.</p>
+  <p>'우연 확률'은 2000년 이후 같은 길이 구간을 아무 때나 잡았을 때 금 최저일이 나스닥 저점 위치보다 앞에 올 확률입니다. 금이 이 기간 장기 상승해서 구간 앞쪽에 최저가 오는 게 원래 흔합니다. 약세장 ${t.n}개 합계 기대치 ${num(t.expected_first,1)}번, 실제 ${t.gold_first}번이고 이 정도 이상이 우연히 나올 확률은 ${Math.round((t.p_value??0)*100)}%입니다. 20% 다리 ${tl.n}개로 쪼개 보면 금 먼저 ${tl.gold_first}번(기대 ${num(tl.expected_first,1)}번, 우연 확률 ${Math.round((tl.p_value??0)*100)}%)이고, 금이 사실상 안 빠진 경우를 빼면 ${tl.gold_first_real}번입니다.</p>
+  <p>금·나스닥 주간 수익률 상관은 전체 ${num(X.corr_weekly_all,2)}, 약세장 중 ${num(X.corr_weekly_bear,2)}로 거의 0입니다. 시차는 ${minLead}~${maxLead}거래일로 들쭉날쭉해 나스닥 바닥 시점 신호로 쓰기 어렵습니다.${S? ` S&amp;P 500 기준으로는 약세장 ${S.n}개 중 금 먼저 ${S.gold_first}번(기대 ${num(S.expected_first,1)}번)입니다.` : ""}</p>
+  <p>* 금 선물 데이터가 2000-08-30부터라 2000~02년 구간은 그 뒤만 봤습니다. 2001년 금 저점은 1980년부터 이어진 20년 금 약세장의 바닥이라 나스닥과 별개 사건입니다. 출처: ${esc(d.src)} · 계산 ${esc(d.generated)}. 매수·수비 규칙에는 넣지 않았습니다.</p></details>`;
+  const box=el.querySelector(".glw"), pts=W_.map(r=>({d:r[0], n:r[1], g:r[2]}));
+  const W=Math.max(320,Math.min(900,box.clientWidth||720)), H=W<560?230:290, L=40, R=44, T=10, Bm=22, N=pts.length-1;
+  const xs=i=>L+i/N*(W-L-R), lg=Math.log10;
+  const rng=k=>{ let lo=Infinity,hi=-Infinity; pts.forEach(p=>{ if(p[k]){ lo=Math.min(lo,p[k]); hi=Math.max(hi,p[k]); } }); return [lg(lo)-0.03, lg(hi)+0.03]; };
+  const [nl,nh]=rng("n"), [gl,gh]=rng("g");
+  const yn=v=>T+(nh-lg(v))/(nh-nl)*(H-T-Bm), yg=v=>T+(gh-lg(v))/(gh-gl)*(H-T-Bm);
+  const idx=ds=>{ const i=pts.findIndex(p=>p.d>=ds); return i<0? N : i; };
+  let g="";
+  cy.forEach(e=>{ const a=idx(e.peak), b=idx(e.trough); g+=`<rect x="${xs(a).toFixed(1)}" y="${T}" width="${Math.max(2,xs(b)-xs(a)).toFixed(1)}" height="${H-T-Bm}" fill="#b42318" opacity=".08"/>`; });
+  [1000,2000,5000,10000,20000].forEach(v=>{ if(lg(v)>=nl&&lg(v)<=nh) g+=`<line x1="${L}" x2="${W-R}" y1="${yn(v)}" y2="${yn(v)}" stroke="#ecebe6"/><text x="${L-5}" y="${yn(v)+4}" text-anchor="end" font-size="10.5" fill="${NC}">${v/1000}k</text>`; });
+  [250,500,1000,2000,4000].forEach(v=>{ if(lg(v)>=gl&&lg(v)<=gh) g+=`<text x="${W-R+5}" y="${yg(v)+4}" font-size="10.5" fill="${GC}">$${v>=1000? v/1000+"k" : v}</text>`; });
+  for(let i=1;i<=N;i++){ const y=pts[i].d.slice(0,4); if(y!==pts[i-1].d.slice(0,4) && +y%4===0) g+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#55534e">${y}</text>`; }
+  const path=(k,f,col)=>`<path d="${pts.map((p,i)=>(i?"L":"M")+xs(i).toFixed(1)+","+f(p[k]).toFixed(1)).join("")}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  let mk=""; cy.forEach(e=>{ const a=idx(e.gold_low), b=idx(e.trough), bx=xs(b), by=yn(pts[b].n);
+    mk+=`<circle cx="${xs(a)}" cy="${yg(pts[a].g)}" r="4" fill="${GC}" stroke="#fff" stroke-width="1.5"/><rect x="${bx-4}" y="${by-4}" width="8" height="8" transform="rotate(45 ${bx} ${by})" fill="${NC}" stroke="#fff" stroke-width="1.5"/>`; });
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="나스닥과 금 가격, 약세장 구간과 저점 표시">${g}${path("n",yn,NC)}${path("g",yg,GC)}${mk}<line class="ch" y1="${T}" y2="${H-Bm}" stroke="#55534e" opacity="0"/></svg><div class="tip"></div>`;
+  const svg=box.querySelector("svg"), tip=box.querySelector(".tip"), ch=svg.querySelector(".ch");
+  svg.addEventListener("pointermove",ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W; let i=Math.round((px-L)/(W-L-R)*N); i=Math.max(0,Math.min(N,i));
+    ch.setAttribute("x1",xs(i)); ch.setAttribute("x2",xs(i)); ch.setAttribute("opacity",".5");
+    tip.innerHTML=`<b>${pts[i].d}</b><br>나스닥 ${num(pts[i].n,0)} · 금 $${num(pts[i].g,0)}`; tip.style.opacity=1;
+    const tx=xs(i)/W*r.width; tip.style.left=Math.min(tx+10, r.width-tip.offsetWidth-4)+"px"; tip.style.top="8px"; });
+  svg.addEventListener("pointerleave",()=>{ tip.style.opacity=0; ch.setAttribute("opacity",0); });
+  stackTables(el);
+}
 function cbGoldHTML(m){
   const c = m.cb_gold;
   if(!c || !(c.series||[]).length) return `<div class="lights"><div class="light"><div class="t">중앙은행 금 매입</div><div class="st n"><span class="dot n"></span>데이터 대기</div><div class="d">thegoldbarometer · IMF 공시</div></div></div>`;
@@ -5193,6 +5239,7 @@ function render(){
   if(view==="share") bindShare();
   if(view==="trade"){ bindTrade(); bindOversold(); }
   if(view==="macro"){ const el=$("#lfc"); (DATA.ml? Promise.resolve(DATA.ml) : getJSON("data/macro_long.json").then(d=>DATA.ml=d)).then(d=>{ const c=$("#cyc"); if(c) cycleRing(c,d); const r=$("#rfc"); if(r) rateCompareChart(r,d); const k=$("#kru"); if(k) krUsRateChart(k,d); liqInflChart(el,d,{yrs:10}); }).catch(e=>{ el.innerHTML=`<p class="muted">장기 거시 데이터 없음 (${esc(e.message)})</p>`; }); }
+  if(view==="macro"){ const gl=$("#gld"); if(gl) (DATA.gl? Promise.resolve(DATA.gl) : getJSON("data/gold_lead_study.json").then(d=>DATA.gl=d)).then(d=>goldLeadChart(gl,d)).catch(e=>{ gl.innerHTML=`<p class="muted">검증 데이터 없음 (${esc(e.message)})</p>`; }); }
   document.querySelectorAll("[data-chart]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openChart(b.dataset.chart); });   // 시세 표는 줄 전체를 눌러도 열림
   if(view==="buffett"){ bindBuffett();   // 12-30 버핏 스크린: 처음 열 때만 data/buffett_screen.json 지연 로드(약 130KB)
     if(!DATA.buffett && !DATA.buffettLoading){
