@@ -1021,6 +1021,85 @@ body.share-clean nav{display:none}
   nav a{padding:11px 9px 9px;font-size:13.5px}
   nav a.key-last{margin-right:8px}
 }
+/* 01-02 Ben: 스윙 탭 — 오늘 결론 히어로 · 매수/매도 눈금 게이지 · 분할매수 사다리 (기존 과매도·위성 25% 카드는 상세 접힘으로) */
+.sw-hero{margin-top:0;padding:14px 16px 13px;border-left:5px solid #b9b6ae}
+.sw-hero.buy{border-left-color:var(--ok);background:#f2f9f5}
+.sw-hero.calm{border-left-color:#d99a00;background:#fff8ec}
+.sw-hero.exit{border-left-color:var(--bad);background:#fef4f3}
+.sw-hero.def{border-left-color:var(--accent);background:var(--accent-soft)}
+.sw-kicker{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink2);font-weight:600}
+.sw-kicker .sw-asof{font-weight:400}
+.sw-q{margin:9px 0 0;font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.2px}
+.sw-q::after{content:"";display:inline-block;width:24px;height:2px;background:var(--brand);opacity:.35;margin-left:8px;vertical-align:3px}
+.sw-verdict{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin:0 0 2px;line-height:1.25}
+.sw-verdict .sw-emo{font-size:24px;line-height:1.1}
+.sw-verdict b{font-size:27px;font-weight:800;letter-spacing:-.6px}
+.sw-hero.buy .sw-verdict b{color:#14532d}
+.sw-hero.calm .sw-verdict b{color:#8a4b00}
+.sw-hero.exit .sw-verdict b{color:var(--bad)}
+.sw-hero.def .sw-verdict b{color:var(--accent)}
+.sw-verdict .sw-cond{font-size:13.5px;font-weight:700;color:var(--ink2)}
+.sw-act{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0 0 10px;word-break:keep-all}
+.sw-nums{display:grid;grid-template-columns:1fr 1.1fr 1.15fr;gap:6px}
+.sw-num{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:8px;padding:7px 8px 6px;min-width:0}
+.sw-hero.buy .sw-num,.sw-hero.calm .sw-num,.sw-hero.exit .sw-num,.sw-hero.def .sw-num{background:#fff}
+.sw-num .k{font-size:11px;color:var(--ink2);line-height:1.3;word-break:keep-all}
+.sw-num .v{font-size:21px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.sw-num .v.ok{color:var(--ok)} .sw-num .v.bad{color:var(--bad)}
+.sw-num .s{font-size:10.5px;color:var(--ink2);line-height:1.35;word-break:keep-all}
+.sw-gauge{padding:12px 14px 10px}
+.sw-ght{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.sw-ght .muted{font-size:11.5px}
+.sw-gitem{padding:7px 0 2px}
+.sw-gitem+.sw-gitem{border-top:1px solid var(--line);margin-top:6px}
+.sw-gh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sw-gh b{font-size:13.5px}
+.sw-gh .sw-gv{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.sw-gh .sw-gv.ok{color:var(--ok)} .sw-gh .sw-gv.bad{color:var(--bad)}
+.sw-gh .tb{margin-left:auto}
+.sw-gitem svg{display:block;width:100%;max-width:460px;height:auto;margin-top:2px}
+.sw-gnote{font-size:11.5px;color:var(--ink2);line-height:1.45;margin:5px 0 0;word-break:keep-all}
+.sw-lad{padding:13px 14px 13px}
+.sw-lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sw-lh b{font-size:15px}
+.sw-lh .sw-cum{font-size:12px;color:var(--ink2)}
+.sw-lh .sw-cum b{font-size:12.5px;color:var(--ink)}
+.sw-wt{display:flex;gap:3px;margin:8px 0 5px}
+.sw-wt .w{height:23px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;border-radius:4px;background:#eef3ef;color:#2b6a49;min-width:0;overflow:hidden;white-space:nowrap}
+.sw-wt .w.on{background:var(--brand);color:#fff;box-shadow:0 0 0 2px #b54708}
+.sw-step{display:flex;flex-direction:column;gap:1px;padding:7px 8px 7px 10px;border-radius:7px;margin-top:5px;background:#f7f6f2;border-left:3px solid transparent}
+.sw-step.hit{background:#e6f2eb;border-left-color:var(--ok)}
+.sw-sl1{display:flex;align-items:center;gap:6px}
+.sw-step .sw-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#e3e1db;color:var(--ink2);font-size:11px;font-weight:800}
+.sw-step.hit .sw-n{background:var(--ok);color:#fff}
+.sw-step .sw-name{font-size:14px;font-weight:700}
+.sw-step .sw-here{font-size:11px;font-weight:800;color:var(--accent);white-space:nowrap}
+.sw-step .sw-w{font-size:12.5px;font-weight:800;margin-left:auto}
+.sw-step .tb{flex:none;min-width:46px;text-align:center}
+.sw-sl2{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);padding-left:23px}
+.sw-sl2 .y{color:#14532d;font-weight:700}
+.sw-sl2 .n{color:#8a877f}
+.sw-next{font-size:12px;color:var(--ink2);margin:8px 0 0;word-break:keep-all}
+.sw-next b{color:var(--ink)}
+.sw-sell{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.sw-sellh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:2px}
+.sw-sellh .muted{font-size:11.5px}
+.sw-sr{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px;border-radius:7px;background:#f7f6f2;border-left:3px solid transparent;margin-top:5px}
+.sw-sr.on{background:#fdecea;border-left-color:var(--bad)}
+.sw-sr .sw-sk{flex:none;font-size:11.5px;font-weight:800;padding:1px 6px;border-radius:4px;background:#e8e6e0;color:var(--ink2)}
+.sw-sr.on .sw-sk{background:var(--bad);color:#fff}
+.sw-sr .sw-sb{flex:1;min-width:0;font-size:12.5px;line-height:1.4}
+.sw-sr .sw-sb b{font-size:13.5px}
+.sw-sr .sw-sb .muted{display:block;font-size:11px}
+.sw-sr .tb{flex:none}
+.sw-h2s{font-weight:400;font-size:12px}
+details.sw-more{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin:20px 0 12px}
+details.sw-more>summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:700;color:var(--brand)}
+details.sw-more>summary .sw-mss{display:block;font-weight:400;font-size:11.5px;color:var(--ink2);margin-top:1px}
+details.sw-more>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+details.sw-more[open]>.sw-more-body{border-top:1px solid var(--line);padding-bottom:4px}
+details.sw-more .sw-more-body>h2:first-child{margin-top:16px}
+@media (max-width:420px){ .sw-verdict b{font-size:25px} .sw-num .v{font-size:19px} .sw-num{padding:6px 7px 5px} }
 </style>
 </head>
 <body>
@@ -2410,6 +2489,186 @@ function csPlanHTML(){
     <p class="note">※ 계좌 5통: ① <b>직투 장기 계좌</b>(코어 70% + BITO 별도 1% 한도) ② <b>직투 위성 계좌</b>(신설 · 스윙 별도, QLD↔SGOV 전용) ③ <b>직투 스윙 계좌</b>(개별주·단타·레버리지, 표 밖 별도) ④ <b>현금 계좌</b>(저수지) ⑤ <b>금현물 계좌</b>(KRX 금 1g · 별도).</p>
   </div>`;
 }
+/* ============================================================
+   01-02 Ben: 스윙(트레이딩) 탭 맨 위 — '오늘 사? 오늘 팔아?' 결론 히어로 · 눈금 게이지 · 분할매수/매도 사다리.
+   기존 4단계 사다리(VIX·RSI)는 그대로 두고 HLDA-S10(신중파) SOXL 룰을 이식:
+     매수: VIX ≥ 30 & RSI(14) ≤ 30 → 20% / 35·28 → 30% / 40·25 → 30% / 45·30 → 20%, 진정 확인 = QQQ 20일 변동성 ≤ 30%
+     매도: VIX ≤ 20 도달 시 분할·전량 익절 청산 / QQQ 20일 변동성 > 30% 재돌파 시 신규 중단 · 비중 축소
+   데이터는 market.json oversold(VIX·RSI·4단계)와 vol_regime(QQQ 20일 변동성)을 그대로 읽는다(빌드 변경 없음).
+   대표 RSI(14) = 스윙 레버리지 SOXL·TQQQ의 RSI(14) 평균.
+   ============================================================ */
+const SWL = { volMax: 30, vixExit: 20, vixBuy: 30 };
+const SWL_LADDER = [
+  {key:"s1", label:"진입", vix_min:30, rsi_max:30, weight:20, cum:20},
+  {key:"s2", label:"심화", vix_min:35, rsi_max:28, weight:30, cum:50},
+  {key:"s3", label:"1차 추매", vix_min:40, rsi_max:25, weight:30, cum:80},
+  {key:"s4", label:"극단 패닉", vix_min:45, rsi_max:30, weight:20, cum:100},
+];
+function swlState(){
+  const oo = ooCur(), vr = vrCur();
+  const vix = E?.vix!=null && isFinite(+E.vix) ? +E.vix
+    : (oo?.cur?.vix!=null && isFinite(+oo.cur.vix) ? +oo.cur.vix
+    : (vr?.vix_now!=null && isFinite(+vr.vix_now) ? +vr.vix_now : null));
+  const vol = vr?.qqq_vol20_pct!=null && isFinite(+vr.qqq_vol20_pct) ? +vr.qqq_vol20_pct : null;
+  const syms = oo?.cur?.symbols || {};
+  const rSOXL = syms.SOXL?.rsi!=null && isFinite(+syms.SOXL.rsi) ? +syms.SOXL.rsi : null;
+  const rTQQQ = syms.TQQQ?.rsi!=null && isFinite(+syms.TQQQ.rsi) ? +syms.TQQQ.rsi : null;
+  const rv = [rSOXL, rTQQQ].filter(v=>v!=null);
+  const rsi = rv.length ? rv.reduce((a,b)=>a+b,0)/rv.length : null;   // 대표 RSI(14) = SOXL·TQQQ 평균
+  const L = oo?.ladder?.steps;
+  const steps = (Array.isArray(L) && L.length>=4)
+    ? L.map(x=>({key:x.key, label:x.label, vix_min:+x.vix_min, rsi_max:+x.rsi_max, weight:+x.weight, cum:+x.cum}))
+    : SWL_LADDER.map(x=>({...x}));
+  // 단계 충족 = VIX ≥ 기준 AND 대표 RSI ≤ 기준 → 충족한 단계 중 가장 깊은 곳이 '지금 여기'
+  let mi = -1;
+  if(vix!=null && rsi!=null) steps.forEach((st,i)=>{ if(vix>=st.vix_min && rsi<=st.rsi_max) mi = i; });
+  const cum = mi>=0 ? steps[mi].cum : 0;
+  const volHi = vol!=null && vol > SWL.volMax;
+  const volPass = !volHi;
+  const vixExit = vix!=null && vix <= SWL.vixExit;
+  // 다음 단계까지 남은 거리
+  let next = null;
+  if(mi < steps.length-1){ const nx = steps[mi+1];
+    next = {i: mi+1, label: nx.label, vix: nx.vix_min, rsi: nx.rsi_max,
+      dv: vix!=null ? Math.max(0, nx.vix_min - vix) : null,
+      dr: rsi!=null ? Math.max(0, rsi - nx.rsi_max) : null}; }
+  // 결론 판정 우선순위:
+  //  ① 사다리 충족 + 변동성 ≤ 30% → 분할 매수  ② 사다리 충족 + 변동성 > 30% → 진정 대기(보수적 분할만)
+  //  ③ 사다리 미충족 + VIX ≤ 20 → 익절 청산(신규 관망)  ④ 사다리 미충족 + 변동성 > 30% → 방어·축소  ⑤ 그 외 → 대기(관망)
+  let key, ico, title, cond, act;
+  if(mi>=0 && volPass){ key="buy"; ico="🟢"; title="분할 매수"; cond=`${mi+1}단계 ${steps[mi].label} · ${steps[mi].weight}%`;
+    act=`스윙 탄약의 ${steps[mi].weight}%만 매수 — 지금까지 누적 ${steps[mi].cum}% 구간입니다.`; }
+  else if(mi>=0 && volHi){ key="calm"; ico="🟡"; title="진정 대기"; cond="변동성 > 30%";
+    act=`사다리 ${mi+1}단계(${steps[mi].label}) 조건은 맞지만 변동성이 30% 위 — 진정되면 보수적으로만 분할하세요.`; }
+  else if(vixExit){ key="exit"; ico="🔴"; title="익절 청산"; cond="VIX ≤ 20";
+    act="신규 매수 없음 — 가진 게 있으면 전량 익절, 없으면 그냥 쉬세요."; }
+  else if(volHi){ key="def"; ico="🛡️"; title="방어 · 축소"; cond="변동성 > 30%";
+    act="신규 매수 중단 — 가진 게 있으면 비중을 줄이세요."; }
+  else { key="wait"; ico="⏸"; title="대기 (관망)"; cond="조건 미충족";
+    act="신규 매수 없음 — 1단계(VIX 30 · RSI 30)를 기다리세요."; }
+  // 기준일 (VIX·변동성 종가 날짜)
+  const d1 = oo?.cur?.vix_date || null;
+  const sp = vr?.qqq_vol20_spark;
+  const d2 = Array.isArray(sp) && sp.length ? sp[sp.length-1][0] : null;
+  const asof = (d1 && d2) ? (d1>d2? d1 : d2) : (d1 || d2 || null);
+  const asofTxt = asof ? String(asof).slice(5).replace("-","/")+" 종가 기준" : "";
+  return {vix, vol, rSOXL, rTQQQ, rsi, steps, mi, cum, volHi, volPass, vixExit, next, key, ico, title, cond, act, asofTxt};
+}
+function swlPinSvg(px, W, label, col){
+  const bw = 46, bx = Math.max(1, Math.min(W-bw-1, px-bw/2)), tx = bx+bw/2;
+  return `<rect x="${bx.toFixed(1)}" y="0" width="${bw}" height="17" rx="5" fill="${col}"/>`
+    + `<text x="${tx.toFixed(1)}" y="12.3" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(label)}</text>`
+    + `<path d="M${(px-4.5).toFixed(1)},17 L${(px+4.5).toFixed(1)},17 L${px.toFixed(1)},25 Z" fill="${col}"/>`;
+}
+function swlVixSvg(vix){
+  const W=334, H=66, x0=4, x1=330, lo=10, hi=50, BY=27, BH=20;
+  const X = v => x0 + (Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(x1-x0);
+  const zones = [[lo,20,"청산 ≤20","#f6c9c4","#7a1a12"],[20,30,"대기","#e9e6df","#55534e"],
+    [30,35,"1단계","#b9ddc8","#14532d"],[35,40,"2단계","#8fceaa","#0b3b24"],
+    [40,45,"3단계","#3f9c6e","#ffffff"],[45,hi,"4단계","#1f7a4d","#ffffff"]];
+  let g = `<defs><clipPath id="swlVixClip"><rect x="${x0}" y="${BY}" width="${x1-x0}" height="${BH}" rx="5"/></clipPath></defs><g clip-path="url(#swlVixClip)">`;
+  zones.forEach(([a,b,lab,fill,fg])=>{ const xa=X(a), xb=X(b), w=xb-xa;
+    g += `<rect x="${xa.toFixed(1)}" y="${BY}" width="${(w+0.6).toFixed(1)}" height="${BH}" fill="${fill}"/>`;
+    g += `<text x="${((xa+xb)/2).toFixed(1)}" y="${BY+13.6}" text-anchor="middle" font-size="${w<46? 8.2 : 9.4}" font-weight="700" fill="${fg}">${lab}</text>`;
+  });
+  g += `</g>`;
+  [20,30,35,40,45].forEach(v=>{ const x=X(v);
+    g += `<line x1="${x.toFixed(1)}" y1="${BY+BH}" x2="${x.toFixed(1)}" y2="${BY+BH+4}" stroke="#b9b6ae" stroke-width="1"/>`;
+    g += `<text x="${x.toFixed(1)}" y="${BY+BH+15}" text-anchor="middle" font-size="9.5" font-weight="${v===30?700:400}" fill="${v===30? "#1c1c1a" : "#8a877f"}">${v}</text>`;
+  });
+  g += `<text x="${x1}" y="${BY+BH+15}" text-anchor="end" font-size="8.5" fill="#8a877f">50+</text>`;
+  if(vix!=null){ const px=X(vix), col = vix<=SWL.vixExit? "#b42318" : vix<SWL.vixBuy? "#1c1c1a" : "#1f7a4d";
+    g += `<line x1="${px.toFixed(1)}" y1="25" x2="${px.toFixed(1)}" y2="${BY}" stroke="${col}" stroke-width="2"/>` + swlPinSvg(px, W, num(vix,1), col); }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="VIX 눈금: 지금 ${num(vix,1)}. 20 이하 청산, 30부터 35·40·45 분할매수 1~4단계">${g}</svg>`;
+}
+function swlVolSvg(vol){
+  const W=334, H=66, x0=4, x1=330, lo=15, hi=45, BY=27, BH=20;
+  const X = v => x0 + (Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(x1-x0);
+  const zones = [[lo,25,"안정 ≤25","#b9ddc8","#14532d"],[25,30,"진정","#dff0e6","#14532d"],[30,hi,"위험 · 방어 >30%","#f6c9c4","#7a1a12"]];
+  let g = `<defs><clipPath id="swlVolClip"><rect x="${x0}" y="${BY}" width="${x1-x0}" height="${BH}" rx="5"/></clipPath></defs><g clip-path="url(#swlVolClip)">`;
+  zones.forEach(([a,b,lab,fill,fg])=>{ const xa=X(a), xb=X(b), w=xb-xa;
+    g += `<rect x="${xa.toFixed(1)}" y="${BY}" width="${(w+0.6).toFixed(1)}" height="${BH}" fill="${fill}"/>`;
+    g += `<text x="${((xa+xb)/2).toFixed(1)}" y="${BY+13.6}" text-anchor="middle" font-size="${w<64? 8.6 : 9.4}" font-weight="700" fill="${fg}">${lab}</text>`;
+  });
+  g += `</g>`;
+  [25,30,40].forEach(v=>{ const x=X(v);
+    g += `<line x1="${x.toFixed(1)}" y1="${BY+BH}" x2="${x.toFixed(1)}" y2="${BY+BH+4}" stroke="#b9b6ae" stroke-width="1"/>`;
+    g += `<text x="${x.toFixed(1)}" y="${BY+BH+15}" text-anchor="middle" font-size="9.5" font-weight="${v===30?700:400}" fill="${v===30? "#1c1c1a" : "#8a877f"}">${v}</text>`;
+  });
+  g += `<text x="${x0}" y="${BY+BH+15}" text-anchor="start" font-size="8.5" fill="#8a877f">15</text>`;
+  g += `<text x="${x1}" y="${BY+BH+15}" text-anchor="end" font-size="8.5" fill="#8a877f">45+</text>`;
+  if(vol!=null){ const px=X(vol), col = vol>SWL.volMax? "#b42318" : "#1f7a4d";
+    g += `<line x1="${px.toFixed(1)}" y1="25" x2="${px.toFixed(1)}" y2="${BY}" stroke="${col}" stroke-width="2"/>` + swlPinSvg(px, W, num(vol,1)+"%", col); }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="QQQ 20일 변동성 눈금: 지금 ${num(vol,1)}%. 30 이하 진정, 30 초과 위험·방어">${g}</svg>`;
+}
+function swlHeroHTML(){
+  const s = swlState();
+  const vCls = s.vix==null? "" : s.vix<=SWL.vixExit? "bad" : s.vix<SWL.vixBuy? "" : "ok";
+  const vSub = s.vix==null? "–" : s.vix<=SWL.vixExit? "청산 구간 ≤20" : s.vix<SWL.vixBuy? "대기 20~30" : "매수 구간 30↑";
+  const wCls = s.vol==null? "" : s.vol>SWL.volMax? "bad" : "ok";
+  const wSub = s.vol==null? "–" : s.vol>SWL.volMax? "위험 (>30)" : s.vol<=25? "안정 (≤25)" : "진정 확인 (≤30)";
+  const rCls = s.rsi==null? "" : s.rsi<=30? "ok" : "";
+  return `<section class="panel sw-hero ${s.key}" aria-label="오늘 스윙 결론">
+  <div class="sw-kicker"><span>스윙 계좌 · 오늘 결론</span><span class="sw-asof">${esc(s.asofTxt)}</span></div>
+  <div class="sw-q">오늘 사? 오늘 팔아?</div>
+  <div class="sw-verdict"><span class="sw-emo" aria-hidden="true">${s.ico}</span><b>${esc(s.title)}</b><span class="sw-cond">${esc(s.cond)}</span></div>
+  <div class="sw-act">${esc(s.act)}</div>
+  <div class="sw-nums">
+    <div class="sw-num"><div class="k">VIX</div><div class="v ${vCls}">${num(s.vix,1)}</div><div class="s">${vSub}</div></div>
+    <div class="sw-num"><div class="k">QQQ 20일 변동성</div><div class="v ${wCls}">${s.vol!=null? num(s.vol,1)+"%" : "–"}</div><div class="s">${wSub}</div></div>
+    <div class="sw-num"><div class="k">대표 RSI(14)</div><div class="v ${rCls}">${num(s.rsi,1)}</div><div class="s">SOXL ${num(s.rSOXL,1)}<br>TQQQ ${num(s.rTQQQ,1)}</div></div>
+  </div>
+</section>`;
+}
+function swlGaugeHTML(){
+  const s = swlState();
+  const vCls = s.vix==null? "" : s.vix<=SWL.vixExit? "bad" : s.vix<SWL.vixBuy? "" : "ok";
+  const vBadge = s.vix==null? "" : s.vix<=SWL.vixExit? `<span class="tb bad">청산 구간</span>` : s.vix<SWL.vixBuy? `<span class="tb">대기 구간</span>` : `<span class="tb ok">매수 구간</span>`;
+  const wCls = s.vol==null? "" : s.vol>SWL.volMax? "bad" : "ok";
+  const wBadge = s.vol==null? "" : s.vol>SWL.volMax? `<span class="tb bad">위험 · 방어</span>` : `<span class="tb ok">진정 확인</span>`;
+  return `<div class="panel sw-gauge">
+  <div class="sw-ght"><b>매수 · 매도 눈금</b><span class="muted">${esc(s.asofTxt)}</span></div>
+  <div class="sw-gitem">
+    <div class="sw-gh"><b>VIX</b><span class="sw-gv ${vCls}">${num(s.vix,1)}</span>${vBadge}</div>
+    ${swlVixSvg(s.vix)}
+  </div>
+  <div class="sw-gitem">
+    <div class="sw-gh"><b>QQQ 20일 변동성</b><span class="sw-gv ${wCls}">${s.vol!=null? num(s.vol,1)+"%" : "–"}</span>${wBadge}</div>
+    ${swlVolSvg(s.vol)}
+  </div>
+  <p class="sw-gnote">VIX 20 이하 = 익절 · 30·35·40·45 = 분할매수 1~4단계 · 변동성 30% 이하 = 진정 통과 (옅은 눈금 25%는 위성 QLD 기준).</p>
+</div>`;
+}
+function swlLadderHTML(){
+  const s = swlState(), steps = s.steps;
+  const wt = steps.map((st,i)=>`<div class="w${i===s.mi? " on":""}" style="flex:${st.weight}">${i+1}단계 ${st.weight}%</div>`).join("");
+  const rows = steps.map((st,i)=>{
+    const vixOk = s.vix!=null && s.vix>=st.vix_min, rsiOk = s.rsi!=null && s.rsi<=st.rsi_max;
+    const met = vixOk && rsiOk, here = i===s.mi;
+    return `<div class="sw-step${here? " hit":""}">
+    <div class="sw-sl1"><span class="sw-n">${i+1}</span><span class="sw-name">${esc(st.label)}</span>${here? `<span class="sw-here">📍 지금 여기</span>`:""}<span class="sw-w">${st.weight}%</span><span class="tb ${met? "ok":""}">${met? "충족":"미충족"}</span></div>
+    <div class="sw-sl2"><span class="${vixOk? "y":"n"}">VIX ≥ ${num(st.vix_min,0)} ${vixOk? "✓":"✗"}</span><span class="${rsiOk? "y":"n"}">대표 RSI ≤ ${num(st.rsi_max,0)} ${rsiOk? "✓":"✗"}</span></div>
+  </div>`;
+  }).join("");
+  let nextTxt = "";
+  if(s.next){ const nx = s.next;
+    const vBit = nx.dv>0 ? `VIX ${num(nx.vix,0)}까지 <b>+${num(nx.dv,1)}</b>` : "VIX <b>충족</b>";
+    const rBit = nx.dr>0 ? `대표 RSI ${num(nx.rsi,0)}까지 <b>−${num(nx.dr,1)}</b>` : "대표 RSI <b>충족</b>";
+    nextTxt = `<p class="sw-next">다음 <b>${nx.i+1}단계 ${esc(nx.label)}</b>까지 — ${vBit} · ${rBit}</p>`;
+  }
+  const ex = s.vix!=null && s.vix<=SWL.vixExit, df = s.vol!=null && s.vol>SWL.volMax;
+  return `<div class="panel sw-lad">
+  <div class="sw-lh"><b>분할매수 4단계 사다리</b><span class="sw-cum">누적 <b>${s.cum}%</b> · 여력 <b>${100-s.cum}%</b></span></div>
+  <div class="sw-wt" role="img" aria-label="단계별 분할 비중: ${steps.map((st,i)=>`${i+1}단계 ${st.weight}%`).join(", ")}">${wt}</div>
+  ${rows}
+  ${nextTxt}
+  <div class="sw-sell">
+    <div class="sw-sellh"><b>분할매도 · 방어</b><span class="muted">보유 중일 때</span></div>
+    <div class="sw-sr${ex? " on":""}"><span class="sw-sk">익절</span><div class="sw-sb"><b>VIX ≤ 20</b> 도달 시 분할·전량 청산<span class="muted">지금 VIX ${num(s.vix,1)}</span></div><span class="tb ${ex? "bad":""}">${ex? "충족":"미충족"}</span></div>
+    <div class="sw-sr${df? " on":""}"><span class="sw-sk">방어</span><div class="sw-sb"><b>변동성 &gt; 30%</b> 재돌파 시 신규 중단 · 비중 축소<span class="muted">지금 ${s.vol!=null? num(s.vol,1)+"%" : "–"}</span></div><span class="tb ${df? "bad":""}">${df? "충족":"미충족"}</span></div>
+  </div>
+</div>`;
+}
 function vTrade(){
   const sig = swingSignals(E), sw = planSwing(E), so = swingOrders(E), lx = levExposure(E);
   const on = sig.filter(s=>s.on), near = sig.filter(s=>s.near);
@@ -2428,16 +2687,10 @@ function vTrade(){
     <td class="l"><span class="inline"><input type="number" step="0.01" min="0" placeholder="매도가" aria-label="${esc(p.t)} 매도가" data-sp="${esc(p.id)}"><input type="number" step="1" min="1" value="${num(e.rem,0).replace(/,/g,"")}" aria-label="${esc(p.t)} 매도 수량" data-sq="${esc(p.id)}"><button type="button" class="ghost" data-sell="${esc(p.id)}">매도 기록</button><button type="button" class="ghost" data-del="${esc(p.id)}" aria-label="${esc(p.t)} 삭제">삭제</button></span></td></tr>`;
   const today = todayYmd();
   return `
-  ${oversoldHTML()}
-  ${volRegimeHTML()}
-  <h2>지금 신호</h2>
-  <div class="panel"><p><b>진입 ${on.length}</b> · 근접 ${near.length} · 감시 ${sig.length}종목 · 거시 ${esc(E.mode.name)}${sw?.scale<1? " (1회 금액 절반)":""}${sw?.panic? ` · <b class="dn">공황 구간(나스닥 −3%일 23일 내 4회↑)</b>`:""}</p>
-  ${on.length||near.length? `<div class="tbl"><table>${head}${[...on,...near].map(row).join("")}</table></div>` : `<p class="muted">진입·근접 신호 없음. 스윙은 폭락기에만 켜집니다(2000년 이후 평균 연 12회, 평균 보유 6일).</p>`}
-  ${lx? `<p class="${lx.pct>30?"alert":"muted"}">레버리지 합산 (장투+스윙+현금 계좌): <b>${won(lx.v)}</b> = 직투 자산의 <b>${pct(lx.pct,1,false)}</b>${lx.pct>30? " — 30% 초과. 새 QLD·3배 진입 전에 한 번 더 확인하세요(규칙은 그대로).":""}${Object.keys(lx.by).length? " · "+Object.entries(lx.by).map(([k,v])=>`${ACC_LABEL[k]} ${won(v)}`).join(" · "):""}</p>`:""}
-  <details class="mexp sm"><summary>감시 종목 전체 보기</summary><div class="tbl"><table>${head}${sig.map(row).join("")}</table></div></details></div>
-  ${so? swingOrdersHTML(so, "오늘 주문 — 스윙 계좌") : `<p class="note">스윙 계좌 보유 내역이 열리면 오늘 살 주수까지 계산합니다(규칙 탭 맨 아래 키 등록).</p>`}
+  ${swlHeroHTML()}
+  ${swlGaugeHTML()}
+  ${swlLadderHTML()}
 
-  ${reboundHTML(E)}
   <h2>보유 포지션</h2>
   <div class="panel">
   ${open.length? `<div class="tbl"><table style="min-width:900px"><tr><th class="l">포지션</th><th>현재</th><th class="l">익절가</th><th>손절가</th><th>만기일</th><th class="l">오늘 할 일</th><th class="l">기록</th></tr>${open.map(posRow).join("")}</table></div>` : `<p class="muted">기록된 스윙 포지션 없음. 사면 아래에 입력하세요.</p>`}
@@ -2454,20 +2707,37 @@ function vTrade(){
   <p class="note" id="tp_msg"></p>
   </div>
 
+  ${so? swingOrdersHTML(so, "오늘 주문 — 스윙 계좌") : `<p class="note">스윙 계좌 보유 내역이 열리면 오늘 살 주수까지 계산합니다(규칙 탭 맨 아래 키 등록).</p>`}
+
+  <h2>지금 신호 <span class="muted sw-h2s">개별 종목 · 1년 고점 대비 낙폭 + RSI</span></h2>
+  <div class="panel"><p><b>진입 ${on.length}</b> · 근접 ${near.length} · 감시 ${sig.length}종목 · 거시 ${esc(E.mode.name)}${sw?.scale<1? " (1회 금액 절반)":""}${sw?.panic? ` · <b class="dn">공황 구간(나스닥 −3%일 23일 내 4회↑)</b>`:""}</p>
+  ${on.length||near.length? `<div class="tbl"><table>${head}${[...on,...near].map(row).join("")}</table></div>` : `<p class="muted">진입·근접 신호 없음. 스윙은 폭락기에만 켜집니다(2000년 이후 평균 연 12회, 평균 보유 6일).</p>`}
+  ${lx? `<p class="${lx.pct>30?"alert":"muted"}">레버리지 합산 (장투+스윙+현금 계좌): <b>${won(lx.v)}</b> = 직투 자산의 <b>${pct(lx.pct,1,false)}</b>${lx.pct>30? " — 30% 초과. 새 QLD·3배 진입 전에 한 번 더 확인하세요(규칙은 그대로).":""}${Object.keys(lx.by).length? " · "+Object.entries(lx.by).map(([k,v])=>`${ACC_LABEL[k]} ${won(v)}`).join(" · "):""}</p>`:""}
+  <details class="mexp sm"><summary>감시 종목 전체 보기</summary><div class="tbl"><table>${head}${sig.map(row).join("")}</table></div></details></div>
+
   <h2>성과 (청산분) vs 같은 기간 QQQM</h2>
   <div class="panel" id="tp_perf"><p class="muted">계산 중…</p></div>
   ${closed.length? `<details class="mexp sm"><summary>청산 완료 ${closed.length}건 보기</summary><div class="tbl"><table><tr><th class="l">종목</th><th>매수</th><th class="l">매도</th><th></th></tr>${closed.map(({p})=>`<tr><td class="l"><b>${esc(p.t)}</b> <span class="muted">${esc(p.d)}</span></td><td>${usd(+p.px)} × ${num(+p.q,0)}</td><td class="l">${(p.sells||[]).map(s=>`${esc(s.d)} ${usd(+s.px)}×${num(+s.q,0)}`).join("<br>")}</td><td><button type="button" class="ghost" data-del="${esc(p.id)}">삭제</button></td></tr>`).join("")}</table></div></details>`:""}
+
+  ${reboundHTML(E)}
+
+  <details class="sw-more"><summary><span class="sw-ms">상세 통계 · 규칙 근거 보기</span><span class="sw-mss">과매도 승률표 · 변동성 25% 위성 필터 · 스윙 규칙</span></summary>
+    <div class="sw-more-body">
+      ${oversoldHTML()}
+      ${volRegimeHTML()}
+      <details class="mexp sm"><summary>스윙 규칙 보기</summary>
+        <p><b>스윙 결론 규칙 (2027-01-02 개편)</b>: VIX·대표 RSI(14) 4단계 사다리 — 진입 VIX ≥ 30·RSI ≤ 30 → 20%, 심화 35·28 → 30%, 1차 추매 40·25 → 30%, 극단 패닉 45·30 → 20%. 진정 확인은 <b>QQQ 20일 연율화 변동성 ≤ 30%</b>일 때만 통과이고 30%를 넘으면 진정 대기(보수적 분할만)입니다. 분할매도는 <b>VIX ≤ 20</b> 도달 시 분할·전량 익절 청산, <b>변동성 > 30%</b> 재돌파 시 신규 매수 중단·비중 축소입니다. 대표 RSI(14)는 SOXL·TQQQ RSI(14) 평균입니다.</p>
+        <p><b>일반 스윙</b>: 1년 고점 대비 빅테크 −30%, QLD −40%, TQQQ·SOXL −55%, 성장주 −70% + 그 종목 RSI ≤ 30. 1회 계좌 25%(성장주 12.5%), 동시 4개. ${esc(SWING_EXIT)}.</p>
+        <p><b>QLD 반등 C안</b>: QQQ 40주 데드 + 40주선 −10% 이하 + RSI ≤ 30. ${esc(BOUNCE_EXIT)}.</p>
+        <p>거시 수비(빨강 2개 3주 연속)면 1회 금액 절반. 신호 있는 달만 월 적립에서 20만 배정, 다 정리하면 이익 50%는 장투로.</p>
+      </details>
+    </div>
+  </details>
 
   <details class="mexp sm"><summary>다른 기기로 옮기기 (내보내기·가져오기)</summary>
     <p class="muted">포지션은 이 기기 브라우저에만 저장됩니다. 아래 글을 복사해 다른 기기의 같은 칸에 붙여 넣고 '가져오기'를 누르세요.</p>
     <textarea id="tp_io" rows="4" style="width:100%">${esc(JSON.stringify(tpLoad()))}</textarea>
     <p><button type="button" class="ghost" id="tp_import">가져오기 (덮어쓰기)</button></p>
-  </details>
-
-  <details class="mexp sm"><summary>규칙 보기</summary>
-    <p><b>일반 스윙</b>: 1년 고점 대비 빅테크 −30%, QLD −40%, TQQQ·SOXL −55%, 성장주 −70% + 그 종목 RSI ≤ 30. 1회 계좌 25%(성장주 12.5%), 동시 4개. ${esc(SWING_EXIT)}.</p>
-    <p><b>QLD 반등 C안</b>: QQQ 40주 데드 + 40주선 −10% 이하 + RSI ≤ 30. ${esc(BOUNCE_EXIT)}.</p>
-    <p>거시 수비(빨강 2개 3주 연속)면 1회 금액 절반. 신호 있는 달만 월 적립에서 20만 배정, 다 정리하면 이익 50%는 장투로.</p>
   </details>`;
 }
 async function tradePerf(){
